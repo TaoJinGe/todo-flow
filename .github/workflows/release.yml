@@ -108,9 +108,9 @@ jobs:
           $lines | Set-Content bin/SHA256SUMS.txt -Encoding ascii
           Get-Content bin/SHA256SUMS.txt
       - name: 签名校验清单（配置密钥时）
-        if: ${{ secrets.UPDATE_SIGNING_KEY != '' }}
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        if: ${{ env.UPDATE_SIGNING_KEY != '' }}
         run: go run ./tools/sign-update -in bin/SHA256SUMS.txt -out bin/SHA256SUMS.txt.sig
       - uses: actions/upload-artifact@v4
         with:

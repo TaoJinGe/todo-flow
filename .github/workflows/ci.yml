@@ -36,6 +36,10 @@ jobs:
             echo "$unformatted"
             exit 1
           fi
+      - name: 校验 GitHub Actions 工作流
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          "$(go env GOPATH)/bin/actionlint" .github/workflows/*.yml
 
   server:
     name: 服务端测试
