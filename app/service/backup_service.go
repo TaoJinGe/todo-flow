@@ -126,34 +126,39 @@ func (s *BackupService) AutoBackupIfDue() (string, error) {
 	return s.manager.AutoBackupIfDue()
 }
 
-// ImportFile 导入 JSON / TickTick CSV / ICS。apply=false 时只做预览。
+// ImportFile 导入 JSON / TickTick CSV / ICS。apply=false 时只做预览；apply=true 失败时整体回滚。
 func (s *BackupService) ImportFile(path string, apply bool) (backup.ImportResult, error) {
 	ext := strings.ToLower(filepath.Ext(path))
-	var result backup.ImportResult
-	var err error
-	if apply {
-		if _, backupErr := s.manager.Snapshot(); backupErr != nil {
-			return result, fmt.Errorf("导入前备份失败，已中止: %w", backupErr)
+	if !apply {
+		switch ext {
+		case ".json":
+			return s.importer.FromJSON(path, false)
+		case ".csv":
+			return s.csv.Import(path, false)
+		case ".ics":
+			return s.ics.Import(path, false)
+		default:
+			return backup.ImportResult{}, fmt.Errorf("仅支持 .json、.csv、.ics 文件")
 		}
 	}
-	switch ext {
-	case ".json":
-		result, err = s.importer.FromJSON(path, apply)
-	case ".csv":
-		result, err = s.csv.Import(path, apply)
-	case ".ics":
-		result, err = s.ics.Import(path, apply)
-	default:
-		return result, fmt.Errorf("仅支持 .json、.csv、.ics 文件")
-	}
+	result, err := backup.ApplyWithRollback(s.manager, func() (backup.ImportResult, error) {
+		switch ext {
+		case ".json":
+			return s.importer.FromJSON(path, true)
+		case ".csv":
+			return s.csv.Import(path, true)
+		case ".ics":
+			return s.ics.Import(path, true)
+		default:
+			return backup.ImportResult{}, fmt.Errorf("仅支持 .json、.csv、.ics 文件")
+		}
+	})
 	if err != nil {
 		return result, err
 	}
-	if apply {
-		s.hub.TasksChanged()
-		s.hub.ListsChanged()
-		s.hub.TagsChanged()
-	}
+	s.hub.TasksChanged()
+	s.hub.ListsChanged()
+	s.hub.TagsChanged()
 	return result, nil
 }
 

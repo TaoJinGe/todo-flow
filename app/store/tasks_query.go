@@ -108,6 +108,16 @@ func buildTaskOrder(q model.TaskQuery) string {
 }
 
 // List 查询任务列表。
+// ExistsByTitleDue 判断是否存在同标题且同截止日期的未删除任务，用于导入去重。
+func (s *TaskStore) ExistsByTitleDue(title, dueDate string) (bool, error) {
+	var count int
+	err := s.db.SQL.QueryRow(
+		`SELECT COUNT(*) FROM tasks WHERE deleted_at = '' AND title = ? AND due_date = ?`,
+		title, dueDate,
+	).Scan(&count)
+	return count > 0, err
+}
+
 func (s *TaskStore) List(q model.TaskQuery) ([]model.Task, error) {
 	where, args := buildTaskWhere(q)
 	query := `SELECT ` + taskColumns + ` FROM tasks ` + where + ` ` + buildTaskOrder(q)

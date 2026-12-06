@@ -34,13 +34,14 @@ type BackupFile struct {
 
 // ImportResult 是导入统计。
 type ImportResult struct {
-	Lists   int      `json:"lists"`
-	Tags    int      `json:"tags"`
-	Tasks   int      `json:"tasks"`
-	Habits  int      `json:"habits"`
-	Logs    int      `json:"logs"`
-	Skipped int      `json:"skipped"`
-	Errors  []string `json:"errors"`
-	Source  string   `json:"source"`
-	Preview int      `json:"preview"` // 预览阶段仅统计，不写库
+	Lists      int      `json:"lists"`
+	Tags       int      `json:"tags"`
+	Tasks      int      `json:"tasks"`
+	Habits     int      `json:"habits"`
+	Logs       int      `json:"logs"`
+	Skipped    int      `json:"skipped"`
+	Errors     []string `json:"errors"`
+	Source     string   `json:"source"`
+	Preview    int      `json:"preview"` // 预览阶段仅统计，不写库
+	RolledBack bool     `json:"rolledBack"`
 }

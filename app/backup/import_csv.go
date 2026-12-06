@@ -101,6 +101,10 @@ func (im *TickTickCSVImporter) Import(path string, apply bool) (ImportResult, er
 		priority := parsePriority(row["priority"])
 		task.Priority = &priority
 		dueDate, dueTime, allDay := parseDue(row["due date"], row["is all day"])
+		if exists, checkErr := im.tasks.ExistsByTitleDue(title, dueDate); checkErr == nil && exists {
+			result.Skipped++
+			continue
+		}
 		if dueDate != "" {
 			task.DueDate = &dueDate
 			if dueTime != "" {

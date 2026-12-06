@@ -8,14 +8,14 @@ import (
 	"github.com/TaoJinGe/todo-flow/app/model"
 )
 
-// TestLargeDatasetPerformance 建立 2000 个任务，验证列表查询与搜索在合理时间内完成。
+// TestLargeDatasetPerformance 建立 5000 个任务，验证列表查询与搜索在合理时间内完成。
 // 仅作为性能回归基线，不写入任何用户数据。
 func TestLargeDatasetPerformance(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skip large dataset in -short")
 	}
 	f := newFixture(t)
-	const total = 2000
+	const total = 5000
 	start := time.Now()
 	for i := 0; i < total; i++ {
 		title := fmt.Sprintf("性能任务 %d", i)
@@ -34,7 +34,7 @@ func TestLargeDatasetPerformance(t *testing.T) {
 	}
 
 	queryStart := time.Now()
-	tasks, err := f.tasks.List(model.TaskQuery{View: "all", Limit: 3000, SortBy: "due"})
+	tasks, err := f.tasks.List(model.TaskQuery{View: "all", Limit: 6000, SortBy: "due"})
 	if err != nil {
 		t.Fatalf("list: %v", err)
 	}
