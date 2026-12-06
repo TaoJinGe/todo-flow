@@ -13,10 +13,13 @@ const { t } = useI18n();
 
 const draft = ref(props.task.title);
 const saving = ref(false);
+const input = ref<HTMLTextAreaElement | null>(null);
 
+// 同步或冲突可能替换任务标题：输入框未聚焦时跟随远端，聚焦时不打断用户输入。
 watch(
-  () => props.task.id,
+  () => [props.task.id, props.task.title, props.task.updatedAt],
   () => {
+    if (document.activeElement === input.value) return;
     draft.value = props.task.title;
   },
 );
@@ -46,6 +49,7 @@ async function toggle() {
   <div class="title-block">
     <TaskCheckbox :done="done" :title="t('task.complete')" @toggle="toggle" />
     <textarea
+      ref="input"
       v-model="draft"
       class="title-input"
       rows="1"

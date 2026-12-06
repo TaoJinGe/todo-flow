@@ -69,6 +69,10 @@ export async function pushAll(deps: TransferDeps): Promise<number> {
     total += processed.size;
     if (conflicts > 0) {
       await deps.bus.emit("app:notify", `同步冲突 ${conflicts} 条：已采用服务端较新版本`);
+      // 冲突采纳的远端版本已写入 IndexedDB，通知界面刷新，避免详情停留在本地旧值。
+      void deps.bus.emit("tasks:changed");
+      void deps.bus.emit("lists:changed");
+      void deps.bus.emit("tags:changed");
     }
     if (processed.size === 0 || batch.length < PUSH_BATCH) break;
   }

@@ -43,6 +43,8 @@ export function useAppBootstrap() {
       if (tasks.lastQuery.view) await tasks.refresh();
       await tasks.loadCounts();
       await lists.load();
+      // 同步/冲突可能更新当前任务，刷新详情避免输入框与列表不一致。
+      if (tasks.selectedId) await tasks.reloadSelection();
     }, 120);
   }
 
