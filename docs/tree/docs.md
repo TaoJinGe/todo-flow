@@ -11,3 +11,4 @@ docs/server-deployment.md —— 服务端运行部署：验证状态、环境�
 docs/release-guide.md —— 发布流程：发布前准备、打标签、五语言发布说明与校验（影响正式发布）
 scripts/ui-smoke.mjs —— 真实桌面界面冒烟测试脚本（影响发布前 UI 验收，关联 FLOW_ID：SETTINGS_LANGUAGE_001）
 docs/web-client.md —— Web 客户端启动、部署、限制与安全说明（影响自托管使用文档）
+docs/research.md —— 竞品与开源项目调研、许可证边界与借鉴结论（影响架构决策）

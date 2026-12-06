@@ -59,9 +59,11 @@
 - 已交付：Wails 3 桌面端（SQLite、任务/清单/看板/日历/四象限/专注/习惯/统计/设置中心/备份/同步/更新）、Vue 3 五语言前端、浏览器 Web 客户端（IndexedDB 本地优先 + 同步协议）、Go + Gin + PostgreSQL 同步服务端、Docker 配置、CI/发布工作流、四类索引（4 ROOT_MAP / 66 TREE_MAP / 3 FLOW_ROOT / 17 FLOW_TREE，99 个 FLOW_ID）、五语言 README 与 Web 客户端文档。
 - 已实测：Windows 构建与运行、全局快捷键（默认与自定义）、快捷键冲突回退、托盘初始化、单实例、开机自启注册/移除、关闭/最小化/启动方式、置顶与窗口状态、UI 冒烟 28 项、看板任务跨列拖拽/列排序/折叠/隐藏空列、设置搜索、专注悬浮窗与记录落库、双设备同步 e2e（真实 PostgreSQL + 服务端）、Web 客户端真实登录/创建/刷新/同步（无头 Chrome + 真实 PostgreSQL）、NSIS 安装包静默安装/启动/卸载、绿色版 zip 与 SHA256SUMS、Ed25519 签名工具与验签测试。
 - 测试：Go 全部包通过、服务端全部包通过、前端 57 个单元测试与类型检查通过；5000 任务列表查询 79 ms、搜索 2 ms；冷启动 538 ms；快捷键响应约 125 ms；隐藏常驻 CPU 空闲 0 ms/10s、内存约 40 MB。
-- 待完成：Docker 实际容器启动验证、macOS/Linux/ARM64 构建验证、更新签名密钥配置、五语言发布说明与正式 Release（需用户授权）、拖拽/附件/通知等少数交互的人工复核。
+- 待完成：GitHub Actions 因账户计费限制无法启动（代码无关）、Docker 实际容器启动验证、macOS/Linux/ARM64 实机运行、更新签名密钥配置、五语言发布说明与正式 Release（需用户授权）、附件文件对话框/系统通知外观等人工复核。
 
 ## 阻塞与例外
 
-- 当前环境无 Docker，`docker compose` 只能做静态校验与文档化，实际容器启动需在具备 Docker 的机器验证（不影响其余任务）。
-- 当前环境未安装 NSIS，Windows 安装包需在具备 NSIS 的 CI Runner（windows-latest 自带）构建；本地仅验证绿色版构建。
+- 当前环境无 Docker 守护进程：`docker compose config` 已通过官方 Compose v5.8.1 校验，镜像构建与容器启动需在具备 Docker 的机器验证。
+- GitHub Actions 工作流已通过 `actionlint` 语法检查，本地等价命令（构建、测试、交叉编译、安装包）均通过；但私有仓库的 Actions 任务因账户“最近付款失败或消费限额”未启动（run 47668173806 注解可查），无法在本机验证云端运行结果。
+- NSIS 已在本机安装并完成构建/静默安装/启动/卸载验证；macOS/Linux/ARM64 仅交叉编译通过，未实机运行。
+- 正式 Release 与五语言发布说明需用户明确授权后执行，当前不发布。
