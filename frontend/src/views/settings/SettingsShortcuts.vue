@@ -79,6 +79,16 @@ async function resetOne(key: string) {
   }
 }
 
+async function disableOne(key: string) {
+  try {
+    await settings.set(key, "");
+    await refreshRegistered();
+    ui.toast(t("settings.actions.clear"), "success");
+  } catch (err) {
+    ui.toast(t("settings.shortcutResetFailed", { message: errorText(err) }), "error", 5200);
+  }
+}
+
 async function onSaved() {
   await refreshRegistered();
 }
@@ -110,6 +120,14 @@ async function onSaved() {
           :disabled="!enabled"
           @saved="onSaved"
         />
+        <button
+          type="button"
+          class="icon-btn"
+          :title="t('settings.actions.clear')"
+          @click="disableOne(`shortcuts.global.${action}`)"
+        >
+          <AppIcon name="x" :size="14" />
+        </button>
         <button
           type="button"
           class="icon-btn"

@@ -236,6 +236,39 @@ func TestPurgeTaskWritesHardTombstone(t *testing.T) {
 	}
 }
 
+func TestAttachmentLifecycle(t *testing.T) {
+	f := newFixture(t)
+	task, _ := f.tasks.Create(model.TaskInput{Title: str("带附件任务")}, true)
+	attachment, err := f.tasks.AddAttachment(task.ID, "note.txt", "/tmp/note.txt", "text/plain", 12)
+	if err != nil {
+		t.Fatalf("add attachment: %v", err)
+	}
+	loaded, err := f.tasks.GetAttachment(attachment.ID)
+	if err != nil || loaded.Name != "note.txt" || loaded.Size != 12 {
+		t.Fatalf("get attachment: %v %+v", err, loaded)
+	}
+	list, err := f.tasks.ListAttachments(task.ID)
+	if err != nil || len(list) != 1 {
+		t.Fatalf("list attachments: %v %d", err, len(list))
+	}
+	if err := f.tasks.DeleteAttachment(attachment.ID); err != nil {
+		t.Fatalf("delete attachment: %v", err)
+	}
+	if _, err := f.tasks.GetAttachment(attachment.ID); err == nil {
+		t.Fatal("attachment should be gone")
+	}
+	changes, _ := f.changes.Pending(50)
+	found := false
+	for _, change := range changes {
+		if change.Entity == "attachment" && change.EntityID == attachment.ID {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("attachment change not recorded")
+	}
+}
+
 func TestListDeleteMovesTasksToInbox(t *testing.T) {
 	f := newFixture(t)
 	list, err := f.lists.Create(model.ListInput{Name: str("项目 A")})
