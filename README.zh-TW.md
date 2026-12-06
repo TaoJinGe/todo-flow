@@ -45,6 +45,12 @@ Todo Flow 以本機 SQLite 為事實來源，斷網時仍可完整使用；需�
 
 - 可選的自建 Go + PostgreSQL 同步伺服器；多裝置增量同步；Docker Compose 部署設定。
 
+### Web 用戶端
+
+- 同一套 Vue 前端可部署到瀏覽器，使用 IndexedDB 本地優先儲存，並透過自架服務端同步。
+- 支援登入/註冊、任務/清單/看板/搜尋、專注/習慣/統計與五語言介面；快捷鍵、托盤、備份、更新、附件等桌面專屬能力在 Web 端隱藏或明確提示。
+- 建置並靜態託管：`cd frontend && npm run build`，詳見 [docs/web-client.md](docs/web-client.md)。
+
 ### 介面語言
 
 - 簡體中文、English、Español、繁體中文、日本語。

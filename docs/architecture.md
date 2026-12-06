@@ -57,6 +57,16 @@ Windows 桌面进程 (todoflow.exe)
 
 服务端为独立 Go module（`server/`），与桌面端仅通过 HTTP 协议交互。
 
+### 3.1 Web 客户端
+
+`frontend/src/platform/web/` 是浏览器端平台层，复用同一套 Vue 视图：
+
+- 本地事实源为 IndexedDB（`todoflow-web`：tasks/lists/tags/settings/outbox/meta/reminders/habits/habitLogs/focusSessions）。
+- 写操作与 outbox 在同一事务；同步引擎按 `docs/sync-protocol.md` 推送/拉取，服务端不新增 CRUD 接口。
+- 消息合并、查询、重复规则、统计为纯函数并有 Vitest 覆盖；登录凭据只写 IndexedDB。
+- 浏览器专属限制（无托盘/快捷键/自动更新/本地备份/后台提醒/附件）在界面隐藏或明确提示，见 `docs/web-client.md`。
+- 平台判定同步依据 WebView2 `window.chrome.webview`、WebKit `messageHandlers` 或 `wails.localhost`，避免 Wails 运行时异步注入 `_wails.environment` 造成误判。
+
 ## 4. 本地数据
 
 - 数据库路径：`<用户数据目录>/TodoFlow/todoflow.db`（Windows 为 `%LOCALAPPDATA%\TodoFlow`）。

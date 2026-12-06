@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from "vue-router";
 import ListView from "../views/ListView.vue";
+import WebLoginView from "../views/web/WebLoginView.vue";
 
 // 非首屏页面按需加载，降低冷启动体积。
 const TrashView = () => import("../views/TrashView.vue");
@@ -16,6 +17,7 @@ export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: "/", redirect: "/today" },
+    { path: "/login", name: "login", component: WebLoginView, meta: { title: "sync.login" } },
     { path: "/today", name: "today", component: ListView, meta: { view: "today", title: "nav.today" } },
     { path: "/inbox", name: "inbox", component: ListView, meta: { view: "inbox", title: "nav.inbox" } },
     { path: "/tomorrow", name: "tomorrow", component: ListView, meta: { view: "tomorrow", title: "nav.tomorrow" } },

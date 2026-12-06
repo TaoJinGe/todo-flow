@@ -10,3 +10,4 @@ docs/sync-protocol.md —— 同步协议 v1：实体、认证、推送/拉取�
 docs/server-deployment.md —— 服务端运行部署：验证状态、环境变量、数据库、Docker 与运维（影响部署）
 docs/release-guide.md —— 发布流程：发布前准备、打标签、五语言发布说明与校验（影响正式发布）
 scripts/ui-smoke.mjs —— 真实桌面界面冒烟测试脚本（影响发布前 UI 验收，关联 FLOW_ID：SETTINGS_LANGUAGE_001）
+docs/web-client.md —— Web 客户端启动、部署、限制与安全说明（影响自托管使用文档）

@@ -11,3 +11,4 @@ frontend/src/views/StatsView.vue —— 统计页：完成趋势、专注与习�
 frontend/src/views/SearchView.vue —— 搜索页：关键词检索任务并打开详情（影响搜索入口）（关联 FLOW_ID：TASK_SEARCH_001）
 frontend/src/views/TrashView.vue —— 回收站：恢复、彻底删除与清空（影响删除恢复）（关联 FLOW_ID：TASK_RESTORE_001、TASK_EMPTY_TRASH_001）
 frontend/src/views/FocusFloating.vue —— 专注悬浮窗：只展示计时状态与操作，不持有业务计时逻辑（影响专注悬浮窗）
+frontend/src/views/web/WebLoginView.vue —— Web 登录页容器与登录后跳转（影响浏览器端入口）

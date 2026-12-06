@@ -5,3 +5,5 @@
 > 需要定位功能链路时，直接读 `docs/flow-root/FLOW_ROOT_MAP_*.md` 再进对应 `docs/flow-tree/*.md`。
 
 （本文件不登记具体文件条目，理由：目录内容由另一索引流程并发生成，登记即失效。）
+docs/flow-tree/web.md —— Web 客户端功能链路（登录/任务写入/推送/拉取/离线队列/设置）
+

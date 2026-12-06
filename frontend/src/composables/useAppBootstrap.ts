@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { platform } from "../platform";
+import { platform, isWeb } from "../platform";
 import { setLocale } from "../i18n";
 import { useSettingsStore } from "../stores/settings";
 import { useListsStore } from "../stores/lists";
@@ -46,15 +46,27 @@ export function useAppBootstrap() {
     }, 120);
   }
 
+  async function webStartup() {
+    await Promise.all([lists.load(), tags.load(), tasks.loadCounts()]);
+    restoreRoute();
+  }
+
   async function bootstrap() {
     await settings.load();
     applyTheme();
     applyLanguage();
     settings.applyPlatformEffects();
-    await Promise.all([lists.load(), tags.load(), tasks.loadCounts(), sync.load()]);
-    restoreRoute();
+    await sync.load();
     subscribeEvents();
     registerHotkeys();
+    if (isWeb) {
+      if (window.innerWidth <= 900) ui.sidebarVisible = false;
+      if (!sync.status.loggedIn) return;
+      await webStartup();
+      return;
+    }
+    await Promise.all([lists.load(), tags.load(), tasks.loadCounts()]);
+    restoreRoute();
   }
 
   function restoreRoute() {
@@ -185,6 +197,13 @@ export function useAppBootstrap() {
     disposers.push(() => window.removeEventListener("keydown", handler));
   }
 
+  watch(
+    () => sync.status.loggedIn,
+    async (loggedIn) => {
+      if (!isWeb || !loggedIn) return;
+      await webStartup();
+    },
+  );
   watch(
     () => settings.values["appearance.theme"],
     () => applyTheme(),

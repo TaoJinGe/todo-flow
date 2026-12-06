@@ -6,6 +6,7 @@ import SectionShell from "../../components/settings/SectionShell.vue";
 import SettingNumber from "../../components/settings/SettingNumber.vue";
 import SettingRow from "../../components/settings/SettingRow.vue";
 import SettingToggle from "../../components/settings/SettingToggle.vue";
+import { isDesktop } from "../../platform";
 
 const { t } = useI18n();
 </script>
@@ -55,7 +56,7 @@ const { t } = useI18n();
     <SettingRow setting-key="focus.sound">
       <SettingToggle setting-key="focus.sound" />
     </SettingRow>
-    <SettingRow setting-key="focus.floatingWindow">
+    <SettingRow v-if="isDesktop" setting-key="focus.floatingWindow">
       <SettingToggle setting-key="focus.floatingWindow" />
     </SettingRow>
   </SectionShell>

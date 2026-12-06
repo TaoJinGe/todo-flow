@@ -92,8 +92,8 @@ function openUpdates() {
     <GroupHead :title="t('about.applicationInfo')" />
     <InfoGrid :items="appItems" />
 
-    <GroupHead :title="t('about.buildInfo')" />
-    <InfoGrid :items="buildItems" />
+    <GroupHead v-if="isDesktop" :title="t('about.buildInfo')" />
+    <InfoGrid v-if="isDesktop" :items="buildItems" />
 
     <GroupHead :title="t('about.thirdParty')" :hint="t('about.dependenciesHint')" />
     <ul class="deps">
@@ -121,7 +121,7 @@ function openUpdates() {
         <AppIcon name="info" :size="13" />
         {{ t("about.licenseName") }}
       </button>
-      <button type="button" class="btn-ghost act accent" @click="openUpdates">
+      <button v-if="isDesktop" type="button" class="btn-ghost act accent" @click="openUpdates">
         <AppIcon name="download" :size="13" />
         {{ t("about.viewUpdates") }}
       </button>

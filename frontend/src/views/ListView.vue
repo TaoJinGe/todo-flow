@@ -135,16 +135,30 @@ function toggleSelect(id: string) {
 }
 
 async function bulkComplete() {
-  await tasks.bulk(selected.value, taskInput({ status: "done" }));
+  const ids = [...selected.value];
+  await tasks.bulk(ids, taskInput({ status: "done" }));
   selected.value = [];
-  ui.toast(t("toast.taskCompleted"), "success");
+  ui.toast(t("toast.taskCompleted"), "success", 6000, {
+    label: t("common.undo"),
+    run: async () => {
+      await tasks.bulk(ids, taskInput({ status: "todo" }));
+      ui.toast(t("common.undo"), "success");
+    },
+  });
 }
 
 async function bulkDelete() {
-  const ok = await ui.askConfirm({ title: t("task.deleteSelected"), message: `${selected.value.length}`, danger: true });
+  const ids = [...selected.value];
+  const ok = await ui.askConfirm({ title: t("task.deleteSelected"), message: `${ids.length}`, danger: true });
   if (!ok) return;
-  for (const id of selected.value) await tasks.remove(id);
-  ui.toast(t("toast.taskDeleted"), "success");
+  for (const id of ids) await tasks.remove(id);
+  ui.toast(t("toast.taskDeleted"), "success", 8000, {
+    label: t("common.undo"),
+    run: async () => {
+      for (const id of ids) await tasks.restore(id);
+      ui.toast(t("toast.taskRestored"), "success");
+    },
+  });
   selected.value = [];
 }
 

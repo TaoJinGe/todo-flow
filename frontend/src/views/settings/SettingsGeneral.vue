@@ -61,19 +61,19 @@ const autostartLabel = computed(() => {
     <SettingRow setting-key="general.language">
       <SettingSelect setting-key="general.language" options-key="languages" />
     </SettingRow>
-    <SettingRow setting-key="general.startAtLogin">
+    <SettingRow v-if="isDesktop" setting-key="general.startAtLogin">
       <SettingToggle setting-key="general.startAtLogin" />
     </SettingRow>
-    <SettingRow :label="t('settings.autostartState')" :description="info?.autostartPath || infoError">
+    <SettingRow v-if="isDesktop" :label="t('settings.autostartState')" :description="info?.autostartPath || infoError">
       <span class="state" :class="{ on: info?.autostart }">{{ autostartLabel }}</span>
       <button class="icon-btn" type="button" :title="t('settings.actions.refresh')" @click="refreshInfo">
         <AppIcon name="refresh" :size="14" />
       </button>
     </SettingRow>
-    <SettingRow setting-key="general.singleInstance">
+    <SettingRow v-if="isDesktop" setting-key="general.singleInstance">
       <SettingToggle setting-key="general.singleInstance" />
     </SettingRow>
-    <SettingRow setting-key="general.backgroundPersist">
+    <SettingRow v-if="isDesktop" setting-key="general.backgroundPersist">
       <SettingToggle setting-key="general.backgroundPersist" />
     </SettingRow>
 
@@ -93,7 +93,7 @@ const autostartLabel = computed(() => {
     <SettingRow setting-key="general.restoreLastList">
       <SettingToggle setting-key="general.restoreLastList" />
     </SettingRow>
-    <SettingRow setting-key="general.checkUpdateOnStart">
+    <SettingRow v-if="isDesktop" setting-key="general.checkUpdateOnStart">
       <SettingToggle setting-key="general.checkUpdateOnStart" />
     </SettingRow>
   </SectionShell>

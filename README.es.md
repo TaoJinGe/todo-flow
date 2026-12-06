@@ -45,6 +45,12 @@ Todo Flow usa SQLite local como fuente de verdad, por lo que funciona por comple
 
 - Servidor de sincronización autoalojado opcional en Go + PostgreSQL; sincronización incremental entre dispositivos; configuración de despliegue con Docker Compose.
 
+### Cliente web
+
+- El mismo frontend Vue se ejecuta en el navegador con almacenamiento local IndexedDB y sincronización mediante tu servidor autoalojado.
+- Incluye inicio de sesión/registro, tareas, listas, tablero, búsqueda, enfoque, hábitos, estadísticas y cinco idiomas. Las funciones exclusivas del escritorio (atajos, bandeja, copias, actualizaciones, adjuntos) se ocultan o se indican como no disponibles.
+- Compila y aloja los archivos estáticos con `cd frontend && npm run build`; consulta [docs/web-client.md](docs/web-client.md).
+
 ### Idiomas de la interfaz
 
 - Chino simplificado, inglés, español, chino tradicional y japonés.

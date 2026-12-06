@@ -4,6 +4,7 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import AppIcon from "../common/AppIcon.vue";
 import { sectionForKey, type SectionKey } from "./catalog";
+import { isDesktop } from "../../platform";
 import { useSettingText } from "./useSettingControls";
 
 interface SearchHit {
@@ -21,6 +22,8 @@ const query = ref("");
 const focused = ref(false);
 const active = ref(0);
 
+const WEB_HIDDEN_SECTIONS: readonly SectionKey[] = ["launch", "window", "shortcuts", "data", "update"];
+
 const hits = computed<SearchHit[]>(() => {
   void locale.value;
   const keyword = query.value.trim().toLowerCase();
@@ -32,6 +35,7 @@ const hits = computed<SearchHit[]>(() => {
     if (!text.toLowerCase().includes(keyword) && !key.toLowerCase().includes(keyword)) continue;
     const target = sectionForKey(key);
     if (!target) continue;
+    if (!isDesktop && WEB_HIDDEN_SECTIONS.includes(target)) continue;
     result.push({ key, label: text, section: target });
   }
   return result;

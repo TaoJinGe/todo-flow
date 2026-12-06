@@ -85,7 +85,11 @@ jobs:
         shell: pwsh
         run: |
           wails3 task windows:create:nsis:installer ARCH=amd64
-          Get-ChildItem build\windows\nsis\*.exe | Format-List Name,Length
+          $installer = Get-ChildItem build\windows\nsis\*-installer.exe | Select-Object -First 1
+          if (-not $installer) { throw "NSIS 安装包未生成" }
+          $version = "${env:GITHUB_REF_NAME}".TrimStart("v")
+          Copy-Item $installer.FullName "bin/todoflow-$version-windows-amd64-setup.exe"
+          Get-Item "bin/todoflow-$version-windows-amd64-setup.exe" | Format-List Name,Length
       - name: 生成 SHA256SUMS
         shell: pwsh
         run: |
@@ -100,9 +104,9 @@ jobs:
         with:
           name: windows-release
           path: |
-            bin/todoflow-*.zip
+            bin/*.zip
+            bin/*-setup.exe
             bin/SHA256SUMS.txt
-            build/windows/nsis/*.exe
           if-no-files-found: error
 
   server:
@@ -159,6 +163,6 @@ jobs:
             --title "Todo Flow ${TAG}" \
             --notes-file "docs/releases/${TAG}/README.md" \
             artifacts/todoflow-*.zip \
+            artifacts/todoflow-*-setup.exe \
             artifacts/SHA256SUMS*.txt \
-            artifacts/todoflow-server-* \
-            $(find artifacts -name "*.exe" -path "*nsis*" -print)
+            artifacts/todoflow-server-*

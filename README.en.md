@@ -45,6 +45,12 @@ Todo Flow uses local SQLite as its source of truth, so it remains fully usable o
 
 - Optional self-hosted sync server written in Go + PostgreSQL; incremental multi-device sync; Docker Compose deployment configuration.
 
+### Web client
+
+- The same Vue frontend runs in a browser with IndexedDB local-first storage and syncs through your self-hosted server.
+- Sign-in/registration, tasks, lists, board, search, focus, habits, statistics, and five UI languages are supported. Desktop-only features (shortcuts, tray, backup, updates, attachments) are hidden or explicitly reported as unsupported.
+- Build and host the static files with `cd frontend && npm run build`; see [docs/web-client.md](docs/web-client.md).
+
 ### Interface languages
 
 - Simplified Chinese, English, Spanish, Traditional Chinese, and Japanese.

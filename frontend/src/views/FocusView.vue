@@ -2,7 +2,7 @@
 // 专注视图：组合计时器、任务关联与今日记录持久化。
 import { onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { platform } from "../platform";
+import { platform, isDesktop } from "../platform";
 import { errorText, useSettingsStore } from "../stores/settings";
 import { useUiStore } from "../stores/ui";
 import { useFocusTimer, type FocusSessionResult } from "../components/focus/useFocusTimer";
@@ -76,7 +76,7 @@ async function onFinished(result: FocusSessionResult) {
     if (result.completed) {
       ui.toast(t("focus.breakDone"), "success");
       if (settings.bool("focus.sound")) playChime();
-      if (settings.bool("notifications.focusEnd")) {
+      if (isDesktop && settings.bool("notifications.focusEnd")) {
         void platform.desktop.notify(t("focus.title"), t("focus.breakDone"));
       }
     }
@@ -87,7 +87,7 @@ async function onFinished(result: FocusSessionResult) {
       await platform.focus.save(toSession(result));
       ui.toast(result.completed ? t("focus.sessionDone") : t("toast.focusSaved"), "success");
       if (result.completed && settings.bool("focus.sound")) playChime();
-      if (result.completed && settings.bool("notifications.focusEnd")) {
+      if (isDesktop && result.completed && settings.bool("notifications.focusEnd")) {
         void platform.desktop.notify(t("focus.title"), t("focus.sessionDone"));
       }
     } catch (err) {
@@ -132,7 +132,7 @@ watch([displayTime, phase, running, mode, progress], broadcast);
 
 function handleStart() {
   start();
-  if (settings.bool("focus.floatingWindow")) {
+  if (isDesktop && settings.bool("focus.floatingWindow")) {
     void platform.desktop.openFocusFloating();
   }
   broadcast();
@@ -141,6 +141,7 @@ function handleStart() {
 watch(
   () => settings.bool("focus.floatingWindow"),
   (enabled) => {
+    if (!isDesktop) return;
     if (!enabled) void platform.desktop.closeFocusFloating();
     else if (running.value) void platform.desktop.openFocusFloating();
   },

@@ -293,9 +293,5 @@ async function createTaskFor(list: List) {
   color: var(--text-muted);
   font-size: 12px;
 }
-.smart-section {
-  margin-top: 6px;
-  border-top: 1px solid var(--border);
-  padding-top: 4px;
-}
+.smart-section { margin-top: 6px; border-top: 1px solid var(--border); padding-top: 4px; }
 </style>

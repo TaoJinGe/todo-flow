@@ -24,10 +24,6 @@ const digestOn = computed(() => settings.values["notifications.dailyDigest"] ===
 const dndOn = computed(() => settings.values["notifications.dndEnabled"] === "true");
 
 async function testNotification() {
-  if (!isDesktop) {
-    ui.toast(t("settings.desktopOnly"), "error");
-    return;
-  }
   testing.value = true;
   try {
     await platform.desktop.testNotification();
@@ -43,16 +39,16 @@ async function testNotification() {
 <template>
   <SectionShell section="notifications">
     <GroupHead :title="t('settings.groups.notificationChannel')" />
-    <SettingRow setting-key="notifications.enabled">
+    <SettingRow v-if="isDesktop" setting-key="notifications.enabled">
       <SettingToggle setting-key="notifications.enabled" />
     </SettingRow>
-    <SettingRow setting-key="notifications.sound">
+    <SettingRow v-if="isDesktop" setting-key="notifications.sound">
       <SettingToggle setting-key="notifications.sound" />
     </SettingRow>
-    <SettingRow setting-key="notifications.soundName">
+    <SettingRow v-if="isDesktop" setting-key="notifications.soundName">
       <SettingSelect setting-key="notifications.soundName" options-key="soundName" :disabled="!soundOn" />
     </SettingRow>
-    <SettingRow setting-key="notifications.hideContent">
+    <SettingRow v-if="isDesktop" setting-key="notifications.hideContent">
       <SettingToggle setting-key="notifications.hideContent" />
     </SettingRow>
     <SettingRow :label="t('settings.actions.testNotification')" :description="t('settings.notifyPermissionHint')">
@@ -88,7 +84,7 @@ async function testNotification() {
     <SettingRow setting-key="notifications.habitReminder">
       <SettingToggle setting-key="notifications.habitReminder" />
     </SettingRow>
-    <SettingRow setting-key="notifications.focusEnd">
+    <SettingRow v-if="isDesktop" setting-key="notifications.focusEnd">
       <SettingToggle setting-key="notifications.focusEnd" />
     </SettingRow>
     <SettingRow setting-key="notifications.repeatIntervalMinutes">

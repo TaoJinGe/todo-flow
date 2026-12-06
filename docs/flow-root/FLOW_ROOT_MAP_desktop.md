@@ -68,3 +68,5 @@
 - 主要入口页面：任务详情“提醒”区；`/settings/notifications`；应用内 toast 的“稍后提醒”动作。
 - 高影响提示：写 `reminders.sent`、`reminders.remind_at`、`sync_state` 去重键；触发依赖 `notifications.*` 设置与免打扰时段，不改变任务状态。
 - 关联 FLOW_ID：REMINDER_CREATE_001、REMINDER_DELETE_001、REMINDER_FIRE_001、REMINDER_SNOOZE_001、REMINDER_OVERDUE_001、REMINDER_DIGEST_001、REMINDER_HABIT_001、NOTIFY_TEST_001。
+- Web 客户端链路 —— 浏览器登录/注册、IndexedDB 本地优先任务、离线 outbox、增量 push/pull、Web 设置与桌面专属项隐藏。详见 `/docs/flow-tree/web.md`（影响浏览器端认证、数据一致性、离线与同步）
+

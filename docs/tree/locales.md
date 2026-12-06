@@ -20,3 +20,4 @@ frontend/src/locales/zh-TW.settings.ts —— 繁体中文设置项文案资源�
 frontend/src/locales/additions/calendar.ts —— 日历模块补充文案，合并进 zh-CN（影响日历页文案）
 frontend/src/locales/additions/settings.ts —— 设置中心补充文案，合并进 zh-CN（影响设置页文案）
 frontend/src/locales/additions/wellness.ts —— 专注/习惯模块补充文案，合并进 zh-CN（影响专注与习惯页文案）
+frontend/src/locales/additions/web.ts —— Web 客户端补充文案（登录/同步/浏览器限制），由 i18n 合并（影响 Web 文案）

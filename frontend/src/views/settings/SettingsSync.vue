@@ -12,11 +12,14 @@ import SettingToggle from "../../components/settings/SettingToggle.vue";
 import SyncAccountForm from "../../components/settings/SyncAccountForm.vue";
 import SyncDeviceList from "../../components/settings/SyncDeviceList.vue";
 import SyncStatusPanel from "../../components/settings/SyncStatusPanel.vue";
+import { useWebText } from "../../components/web/useWebText";
+import { isWeb } from "../../platform";
 import { errorText, useSettingsStore } from "../../stores/settings";
 import { useSyncStore } from "../../stores/sync";
 import { useUiStore } from "../../stores/ui";
 
 const { t } = useI18n();
+const w = useWebText();
 const settings = useSettingsStore();
 const sync = useSyncStore();
 const ui = useUiStore();
@@ -152,8 +155,8 @@ async function refreshStatus() {
 <template>
   <SectionShell section="sync">
     <div class="local-card">
-      <strong>{{ t("sync.localMode") }}</strong>
-      <p>{{ t("sync.localHint") }}</p>
+      <strong>{{ isWeb ? w("localMode") : t("sync.localMode") }}</strong>
+      <p>{{ isWeb ? w("localHint") : t("sync.localHint") }}</p>
     </div>
 
     <template v-if="!sync.isLoggedIn">
@@ -186,13 +189,13 @@ async function refreshStatus() {
         <button type="button" class="btn-ghost act danger" @click="logout">{{ t("sync.logout") }}</button>
       </div>
 
-      <SettingRow setting-key="sync.enabled">
+      <SettingRow v-if="!isWeb" setting-key="sync.enabled">
         <SettingToggle setting-key="sync.enabled" />
       </SettingRow>
       <SettingRow setting-key="sync.autoSync">
         <SettingToggle setting-key="sync.autoSync" />
       </SettingRow>
-      <SettingRow setting-key="sync.intervalSeconds" :description="t('sync.intervalHint')">
+      <SettingRow v-if="!isWeb" setting-key="sync.intervalSeconds" :description="t('sync.intervalHint')">
         <SettingNumber
           setting-key="sync.intervalSeconds"
           :min="30"
@@ -201,6 +204,7 @@ async function refreshStatus() {
           unit-key="settings.units.seconds"
         />
       </SettingRow>
+      <p v-else class="web-hint">{{ w("fixedInterval") }}</p>
 
       <GroupHead :title="t('settings.groups.devices')" />
       <SyncDeviceList
@@ -233,6 +237,11 @@ async function refreshStatus() {
   display: flex;
   justify-content: flex-end;
   padding: 2px 0 6px;
+}
+.web-hint {
+  margin: 2px 0 8px;
+  font-size: 12px;
+  color: var(--text-muted);
 }
 .status-actions {
   display: flex;

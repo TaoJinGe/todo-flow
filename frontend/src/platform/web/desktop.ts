@@ -1,0 +1,58 @@
+// Web 桌面能力：仅开放浏览器可实现的打开链接与系统通知，其余明确报不支持。
+import type { PlatformAdapter } from "../types";
+
+export const WEB_UNSUPPORTED = "Web 端不支持，请使用桌面客户端";
+
+function unsupported<T>(): Promise<T> {
+  return Promise.reject(new Error(WEB_UNSUPPORTED));
+}
+
+async function notificationsAvailable(): Promise<typeof Notification> {
+  if (typeof Notification === "undefined") {
+    throw new Error("当前浏览器不支持系统通知");
+  }
+  if (Notification.permission === "denied") {
+    throw new Error("通知权限已被拒绝，请在浏览器设置中允许本站发送通知");
+  }
+  if (Notification.permission === "default") {
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") throw new Error("通知权限未授予");
+  }
+  return Notification;
+}
+
+async function showNotification(title: string, body: string): Promise<void> {
+  const api = await notificationsAvailable();
+  new api(title, { body });
+}
+
+export function createWebDesktop(): PlatformAdapter["desktop"] {
+  const methods = {
+    info: () => unsupported(),
+    showWindow: () => unsupported(),
+    hideWindow: () => unsupported(),
+    quit: () => unsupported(),
+    minimise: () => unsupported(),
+    toggleMaximise: () => unsupported(),
+    toggleFullscreen: () => unsupported(),
+    openDataDir: () => unsupported(),
+    openPath: () => unsupported(),
+    openUrl: async (url: string) => {
+      window.open(url, "_blank", "noopener");
+    },
+    testNotification: async () => {
+      await showNotification("Todo Flow", "通知已成功发送");
+    },
+    notify: () => unsupported(),
+    openFocusFloating: () => unsupported(),
+    closeFocusFloating: () => unsupported(),
+    validateShortcut: () => unsupported(),
+    registeredShortcuts: () => unsupported(),
+    addAttachment: () => unsupported(),
+    openAttachment: () => unsupported(),
+    deleteAttachment: () => unsupported(),
+    pickFolder: () => unsupported(),
+    pickSaveFile: () => unsupported(),
+  };
+  return methods as unknown as PlatformAdapter["desktop"];
+}

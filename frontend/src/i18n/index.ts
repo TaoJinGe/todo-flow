@@ -1,4 +1,4 @@
-﻿import { createI18n } from "vue-i18n";
+import { createI18n } from "vue-i18n";
 import zhCN from "../locales/zh-CN";
 import zhCNSettings from "../locales/zh-CN.settings";
 import zhModules from "../locales/zh-CN.modules";
@@ -17,6 +17,7 @@ import jaModules from "../locales/ja.modules";
 import calendarAdditions from "../locales/additions/calendar";
 import wellnessAdditions from "../locales/additions/wellness";
 import settingsAdditions from "../locales/additions/settings";
+import webAdditions from "../locales/additions/web";
 
 export const SUPPORTED_LOCALES = ["zh-CN", "en", "es", "zh-TW", "ja"] as const;
 export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
@@ -55,7 +56,7 @@ function deepMerge(base: Record<string, any>, extra: Record<string, any>): Recor
 const zhBase = build(zhCN as Record<string, any>, zhCNSettings as Record<string, any>);
 const zhExtra = deepMerge(
   deepMerge(calendarAdditions as Record<string, any>, wellnessAdditions as Record<string, any>),
-  settingsAdditions as Record<string, any>,
+  deepMerge(settingsAdditions as Record<string, any>, webAdditions as Record<string, any>),
 );
 
 const messages = {

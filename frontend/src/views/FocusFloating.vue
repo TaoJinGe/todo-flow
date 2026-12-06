@@ -2,7 +2,7 @@
 // 专注悬浮窗：只显示计时状态，不持有业务计时逻辑。
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { platform } from "../platform";
+import { platform, isDesktop } from "../platform";
 import AppIcon from "../components/common/AppIcon.vue";
 
 interface FocusState {
@@ -32,7 +32,7 @@ onMounted(() => {
 onBeforeUnmount(() => dispose?.());
 
 function close() {
-  void platform.desktop.closeFocusFloating();
+  if (isDesktop) void platform.desktop.closeFocusFloating();
 }
 </script>
 

@@ -1,0 +1,754 @@
+[
+  {
+    "key": "general.language",
+    "type": "string",
+    "default": "zh-CN",
+    "scope": "synced",
+    "category": "general",
+    "restart": false
+  },
+  {
+    "key": "general.startAtLogin",
+    "type": "boolean",
+    "default": "false",
+    "scope": "local",
+    "category": "general",
+    "restart": false
+  },
+  {
+    "key": "general.singleInstance",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "general",
+    "restart": true
+  },
+  {
+    "key": "general.backgroundPersist",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "general",
+    "restart": false
+  },
+  {
+    "key": "general.defaultPage",
+    "type": "string",
+    "default": "today",
+    "scope": "synced",
+    "category": "general",
+    "restart": false
+  },
+  {
+    "key": "general.defaultListId",
+    "type": "string",
+    "default": "inbox",
+    "scope": "synced",
+    "category": "general",
+    "restart": false
+  },
+  {
+    "key": "general.defaultView",
+    "type": "string",
+    "default": "board",
+    "scope": "synced",
+    "category": "general",
+    "restart": false
+  },
+  {
+    "key": "general.restoreLastLocation",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "general",
+    "restart": false
+  },
+  {
+    "key": "general.restoreLastList",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "general",
+    "restart": false
+  },
+  {
+    "key": "general.checkUpdateOnStart",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "general",
+    "restart": false
+  },
+  {
+    "key": "launch.mode",
+    "type": "string",
+    "default": "normal",
+    "scope": "local",
+    "category": "launch",
+    "restart": true
+  },
+  {
+    "key": "window.closeAction",
+    "type": "string",
+    "default": "tray",
+    "scope": "local",
+    "category": "window",
+    "restart": false
+  },
+  {
+    "key": "window.minimizeAction",
+    "type": "string",
+    "default": "taskbar",
+    "scope": "local",
+    "category": "window",
+    "restart": false
+  },
+  {
+    "key": "window.alwaysOnTop",
+    "type": "boolean",
+    "default": "false",
+    "scope": "local",
+    "category": "window",
+    "restart": false
+  },
+  {
+    "key": "window.activateOnShow",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "window",
+    "restart": false
+  },
+  {
+    "key": "window.restoreLastState",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "window",
+    "restart": false
+  },
+  {
+    "key": "window.rememberSize",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "window",
+    "restart": false
+  },
+  {
+    "key": "window.rememberPosition",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "window",
+    "restart": false
+  },
+  {
+    "key": "window.showOnCurrentMonitor",
+    "type": "boolean",
+    "default": "false",
+    "scope": "local",
+    "category": "window",
+    "restart": false
+  },
+  {
+    "key": "shortcuts.enabled",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "shortcuts",
+    "restart": false
+  },
+  {
+    "key": "shortcuts.global.toggleMain",
+    "type": "string",
+    "default": "Ctrl+Shift+Space",
+    "scope": "local",
+    "category": "shortcuts",
+    "restart": false
+  },
+  {
+    "key": "shortcuts.global.quickAdd",
+    "type": "string",
+    "default": "Ctrl+Shift+A",
+    "scope": "local",
+    "category": "shortcuts",
+    "restart": false
+  },
+  {
+    "key": "shortcuts.global.inbox",
+    "type": "string",
+    "default": "Ctrl+Shift+I",
+    "scope": "local",
+    "category": "shortcuts",
+    "restart": false
+  },
+  {
+    "key": "shortcuts.global.today",
+    "type": "string",
+    "default": "Ctrl+Shift+T",
+    "scope": "local",
+    "category": "shortcuts",
+    "restart": false
+  },
+  {
+    "key": "shortcuts.global.search",
+    "type": "string",
+    "default": "Ctrl+Shift+F",
+    "scope": "local",
+    "category": "shortcuts",
+    "restart": false
+  },
+  {
+    "key": "shortcuts.global.settings",
+    "type": "string",
+    "default": "Ctrl+Shift+,",
+    "scope": "local",
+    "category": "shortcuts",
+    "restart": false
+  },
+  {
+    "key": "appearance.theme",
+    "type": "string",
+    "default": "system",
+    "scope": "synced",
+    "category": "appearance",
+    "restart": false
+  },
+  {
+    "key": "appearance.accent",
+    "type": "string",
+    "default": "#3b82f6",
+    "scope": "synced",
+    "category": "appearance",
+    "restart": false
+  },
+  {
+    "key": "appearance.fontSize",
+    "type": "number",
+    "default": "14",
+    "scope": "synced",
+    "category": "appearance",
+    "restart": false
+  },
+  {
+    "key": "appearance.zoom",
+    "type": "number",
+    "default": "1",
+    "scope": "synced",
+    "category": "appearance",
+    "restart": false
+  },
+  {
+    "key": "appearance.density",
+    "type": "string",
+    "default": "normal",
+    "scope": "synced",
+    "category": "appearance",
+    "restart": false
+  },
+  {
+    "key": "appearance.sidebarVisible",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "appearance",
+    "restart": false
+  },
+  {
+    "key": "appearance.detailVisible",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "appearance",
+    "restart": false
+  },
+  {
+    "key": "appearance.boardColumnWidth",
+    "type": "number",
+    "default": "300",
+    "scope": "synced",
+    "category": "appearance",
+    "restart": false
+  },
+  {
+    "key": "appearance.cardFields",
+    "type": "json",
+    "default": "[\"date\",\"priority\",\"tags\",\"subtasks\"]",
+    "scope": "synced",
+    "category": "appearance",
+    "restart": false
+  },
+  {
+    "key": "appearance.showTaskCounts",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "appearance",
+    "restart": false
+  },
+  {
+    "key": "appearance.showCompleted",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "appearance",
+    "restart": false
+  },
+  {
+    "key": "appearance.animations",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "appearance",
+    "restart": false
+  },
+  {
+    "key": "tasks.defaultListId",
+    "type": "string",
+    "default": "inbox",
+    "scope": "synced",
+    "category": "tasks",
+    "restart": false
+  },
+  {
+    "key": "tasks.defaultPriority",
+    "type": "number",
+    "default": "0",
+    "scope": "synced",
+    "category": "tasks",
+    "restart": false
+  },
+  {
+    "key": "tasks.defaultDue",
+    "type": "string",
+    "default": "none",
+    "scope": "synced",
+    "category": "tasks",
+    "restart": false
+  },
+  {
+    "key": "tasks.defaultReminderMinutes",
+    "type": "number",
+    "default": "0",
+    "scope": "synced",
+    "category": "tasks",
+    "restart": false
+  },
+  {
+    "key": "tasks.defaultSort",
+    "type": "string",
+    "default": "manual",
+    "scope": "synced",
+    "category": "tasks",
+    "restart": false
+  },
+  {
+    "key": "tasks.defaultGroup",
+    "type": "string",
+    "default": "none",
+    "scope": "synced",
+    "category": "tasks",
+    "restart": false
+  },
+  {
+    "key": "tasks.insertAtTop",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "tasks",
+    "restart": false
+  },
+  {
+    "key": "tasks.hideCompleted",
+    "type": "boolean",
+    "default": "false",
+    "scope": "synced",
+    "category": "tasks",
+    "restart": false
+  },
+  {
+    "key": "tasks.naturalLanguage",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "tasks",
+    "restart": false
+  },
+  {
+    "key": "tasks.confirmComplete",
+    "type": "boolean",
+    "default": "false",
+    "scope": "synced",
+    "category": "tasks",
+    "restart": false
+  },
+  {
+    "key": "tasks.confirmDelete",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "tasks",
+    "restart": false
+  },
+  {
+    "key": "tasks.trashRetentionDays",
+    "type": "number",
+    "default": "30",
+    "scope": "local",
+    "category": "tasks",
+    "restart": false
+  },
+  {
+    "key": "datetime.dateFormat",
+    "type": "string",
+    "default": "YYYY-MM-DD",
+    "scope": "synced",
+    "category": "datetime",
+    "restart": false
+  },
+  {
+    "key": "datetime.timeFormat",
+    "type": "string",
+    "default": "24",
+    "scope": "synced",
+    "category": "datetime",
+    "restart": false
+  },
+  {
+    "key": "datetime.weekStart",
+    "type": "number",
+    "default": "1",
+    "scope": "synced",
+    "category": "datetime",
+    "restart": false
+  },
+  {
+    "key": "datetime.followSystemTimezone",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "datetime",
+    "restart": false
+  },
+  {
+    "key": "datetime.timezone",
+    "type": "string",
+    "default": "",
+    "scope": "synced",
+    "category": "datetime",
+    "restart": false
+  },
+  {
+    "key": "datetime.showLunar",
+    "type": "boolean",
+    "default": "false",
+    "scope": "synced",
+    "category": "datetime",
+    "restart": false
+  },
+  {
+    "key": "datetime.showHolidays",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "datetime",
+    "restart": false
+  },
+  {
+    "key": "datetime.workdays",
+    "type": "json",
+    "default": "[1,2,3,4,5]",
+    "scope": "synced",
+    "category": "datetime",
+    "restart": false
+  },
+  {
+    "key": "datetime.workStart",
+    "type": "string",
+    "default": "09:00",
+    "scope": "synced",
+    "category": "datetime",
+    "restart": false
+  },
+  {
+    "key": "datetime.workEnd",
+    "type": "string",
+    "default": "18:00",
+    "scope": "synced",
+    "category": "datetime",
+    "restart": false
+  },
+  {
+    "key": "notifications.enabled",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "notifications.sound",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "notifications.soundName",
+    "type": "string",
+    "default": "default",
+    "scope": "local",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "notifications.defaultLeadMinutes",
+    "type": "number",
+    "default": "0",
+    "scope": "synced",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "notifications.overdue",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "notifications.dailyDigest",
+    "type": "boolean",
+    "default": "false",
+    "scope": "synced",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "notifications.dailyDigestTime",
+    "type": "string",
+    "default": "09:00",
+    "scope": "synced",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "notifications.habitReminder",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "notifications.focusEnd",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "notifications.dndEnabled",
+    "type": "boolean",
+    "default": "false",
+    "scope": "synced",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "notifications.dndStart",
+    "type": "string",
+    "default": "22:00",
+    "scope": "synced",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "notifications.dndEnd",
+    "type": "string",
+    "default": "08:00",
+    "scope": "synced",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "notifications.repeatIntervalMinutes",
+    "type": "number",
+    "default": "0",
+    "scope": "synced",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "notifications.snoozeMinutes",
+    "type": "number",
+    "default": "10",
+    "scope": "synced",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "notifications.hideContent",
+    "type": "boolean",
+    "default": "false",
+    "scope": "local",
+    "category": "notifications",
+    "restart": false
+  },
+  {
+    "key": "focus.pomodoroMinutes",
+    "type": "number",
+    "default": "25",
+    "scope": "synced",
+    "category": "focus",
+    "restart": false
+  },
+  {
+    "key": "focus.shortBreakMinutes",
+    "type": "number",
+    "default": "5",
+    "scope": "synced",
+    "category": "focus",
+    "restart": false
+  },
+  {
+    "key": "focus.longBreakMinutes",
+    "type": "number",
+    "default": "15",
+    "scope": "synced",
+    "category": "focus",
+    "restart": false
+  },
+  {
+    "key": "focus.longBreakEvery",
+    "type": "number",
+    "default": "4",
+    "scope": "synced",
+    "category": "focus",
+    "restart": false
+  },
+  {
+    "key": "focus.autoNext",
+    "type": "boolean",
+    "default": "false",
+    "scope": "synced",
+    "category": "focus",
+    "restart": false
+  },
+  {
+    "key": "focus.sound",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "focus",
+    "restart": false
+  },
+  {
+    "key": "focus.floatingWindow",
+    "type": "boolean",
+    "default": "false",
+    "scope": "local",
+    "category": "focus",
+    "restart": false
+  },
+  {
+    "key": "sync.enabled",
+    "type": "boolean",
+    "default": "false",
+    "scope": "local",
+    "category": "sync",
+    "restart": false
+  },
+  {
+    "key": "sync.serverURL",
+    "type": "string",
+    "default": "",
+    "scope": "local",
+    "category": "sync",
+    "restart": false
+  },
+  {
+    "key": "sync.email",
+    "type": "string",
+    "default": "",
+    "scope": "local",
+    "category": "sync",
+    "restart": false
+  },
+  {
+    "key": "sync.autoSync",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "sync",
+    "restart": false
+  },
+  {
+    "key": "sync.intervalSeconds",
+    "type": "number",
+    "default": "120",
+    "scope": "local",
+    "category": "sync",
+    "restart": false
+  },
+  {
+    "key": "sync.deviceName",
+    "type": "string",
+    "default": "",
+    "scope": "local",
+    "category": "sync",
+    "restart": false
+  },
+  {
+    "key": "data.backupDir",
+    "type": "string",
+    "default": "",
+    "scope": "local",
+    "category": "data",
+    "restart": false
+  },
+  {
+    "key": "data.autoBackup",
+    "type": "boolean",
+    "default": "true",
+    "scope": "local",
+    "category": "data",
+    "restart": false
+  },
+  {
+    "key": "data.backupIntervalHours",
+    "type": "number",
+    "default": "24",
+    "scope": "local",
+    "category": "data",
+    "restart": false
+  },
+  {
+    "key": "data.backupKeep",
+    "type": "number",
+    "default": "10",
+    "scope": "local",
+    "category": "data",
+    "restart": false
+  },
+  {
+    "key": "update.autoCheck",
+    "type": "boolean",
+    "default": "true",
+    "scope": "synced",
+    "category": "update",
+    "restart": false
+  },
+  {
+    "key": "update.autoDownload",
+    "type": "boolean",
+    "default": "false",
+    "scope": "local",
+    "category": "update",
+    "restart": false
+  }
+]

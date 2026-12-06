@@ -6,6 +6,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import AppIcon from "../../components/common/AppIcon.vue";
 import { SECTION_ICONS, SECTION_ORDER, isSection, type SectionKey } from "../../components/settings/catalog";
+import { isDesktop } from "../../platform";
 import SettingsSearch from "../../components/settings/SettingsSearch.vue";
 import SettingsAbout from "./SettingsAbout.vue";
 import SettingsAppearance from "./SettingsAppearance.vue";
@@ -41,23 +42,42 @@ const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
 
+const DESKTOP_ONLY: readonly SectionKey[] = ["launch", "window", "shortcuts", "data", "update"];
+
 const section = computed<SectionKey>(() => {
   const raw = String(route.params.section ?? "");
   return isSection(raw) ? raw : "general";
 });
 
+/** Web 模式隐藏桌面专属分类（启动方式、窗口行为、快捷键、数据管理、软件更新）。 */
+const visibleSections = computed(() =>
+  SECTION_ORDER.filter((item) => isDesktop || !DESKTOP_ONLY.includes(item)),
+);
+
 const currentView = computed(() => VIEWS[section.value]);
+
+function ensureAllowed() {
+  const raw = String(route.params.section ?? "");
+  if (!raw || !isSection(raw)) {
+    router.replace("/settings/general");
+    return;
+  }
+  if (!isDesktop && DESKTOP_ONLY.includes(raw)) router.replace("/settings/general");
+}
 
 watch(
   () => route.params.section,
   (raw) => {
     if (!raw || !isSection(String(raw))) router.replace("/settings/general");
+    else if (!isDesktop && DESKTOP_ONLY.includes(String(raw) as SectionKey)) {
+      router.replace("/settings/general");
+    }
   },
   { immediate: true },
 );
 
 onMounted(() => {
-  if (!route.params.section) router.replace("/settings/general");
+  ensureAllowed();
 });
 
 function navigate(target: SectionKey) {
@@ -73,7 +93,7 @@ function navigate(target: SectionKey) {
     <div class="body">
       <aside class="nav">
         <button
-          v-for="item in SECTION_ORDER"
+          v-for="item in visibleSections"
           :key="item"
           type="button"
           class="nav-item"

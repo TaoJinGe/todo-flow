@@ -58,3 +58,6 @@ frontend/src/stores/tasks.ts —— 任务全局状态与动作，修改影响�
 frontend/src/stores/settings.ts —— 设置状态与平台副作用，修改影响主题、语言、快捷键与默认视图（关联 FLOW_ID：SETTINGS_SAVE_001、SETTINGS_LANGUAGE_001）
 frontend/src/platform/types.ts —— 平台适配层方法签名权威定义，修改影响全部页面调用
 frontend/src/locales/zh-CN.ts —— 简体中文主文案基准，新增键需同步其他语言
+frontend/src/platform/web/ —— Web 客户端平台层：IndexedDB 仓储、同步引擎、查询与适配器（影响浏览器端离线与同步）
+frontend/src/components/web/ —— Web 登录与同步状态组件（影响浏览器端入口）
+frontend/src/views/web/ —— Web 登录页面容器（影响浏览器端路由）

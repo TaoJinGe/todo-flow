@@ -17,7 +17,19 @@ import {
 import type { PlatformAdapter, SettingItem } from "./types";
 
 export function isDesktopRuntime(): boolean {
-  return typeof window !== "undefined" && Boolean((window as any)._wails);
+  if (typeof window === "undefined") return false;
+  // Wails 宿主在页面脚本执行后会异步注入 _wails.environment，不能在模块初始化时只读它。
+  // 同步判据：WebView2 暴露 window.chrome.webview；macOS/Linux WebKit 暴露 messageHandlers。
+  const host = window as unknown as {
+    chrome?: { webview?: unknown };
+    webkit?: { messageHandlers?: unknown };
+    _wails?: { environment?: { OS?: string; Arch?: string } };
+  };
+  if (host.chrome?.webview) return true;
+  if (host.webkit?.messageHandlers) return true;
+  if (window.location.hostname === "wails.localhost") return true;
+  const environment = host._wails?.environment;
+  return Boolean(environment && (environment.OS || environment.Arch));
 }
 
 /** 绑定层对切片返回值可能给出 null，统一归一化为空数组。 */
