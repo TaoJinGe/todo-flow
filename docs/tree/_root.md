@@ -19,3 +19,5 @@ LICENSE —— MIT 许可证文本（影响授权与分发）
 Taskfile.yml —— 根任务编排：构建、测试、打包、校验和与清理（影响本地与 CI 命令）
 
 scripts/ui-smoke.mjs —— WebView2 CDP 界面冒烟测试，覆盖路由/语言/主题/任务闭环（影响发布前 UI 验收）
+
+scripts/sync-e2e/main.go —— 双设备同步端到端验证脚本，覆盖注册/推送/拉取/墓碑/幂等（影响同步发布验收）

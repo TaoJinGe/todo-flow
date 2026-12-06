@@ -62,3 +62,4 @@ LICENSE —— MIT 许可证（影响授权）
 .gitignore —— 忽略构建产物、用户数据与密钥（影响提交范围）
 Taskfile.yml —— 根任务编排：构建、测试、打包、校验和与清理（影响本地与 CI 命令）
 AGENTS.md —— 索引协议触发器，规定必读顺序与回改要求（影响 AI 协作）
+scripts/ —— 验收与运维脚本目录：ui-smoke.mjs（CDP 界面冒烟）与 sync-e2e（双设备同步验证），影响发布前验证流程
