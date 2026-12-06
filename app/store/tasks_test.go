@@ -1,0 +1,256 @@
+package store_test
+
+import (
+	"encoding/json"
+	"path/filepath"
+	"testing"
+
+	"github.com/TaoJinGe/todo-flow/app/db"
+	"github.com/TaoJinGe/todo-flow/app/model"
+	"github.com/TaoJinGe/todo-flow/app/store"
+)
+
+type fixture struct {
+	database *db.DB
+	changes  *store.ChangeStore
+	tasks    *store.TaskStore
+	lists    *store.ListStore
+	tags     *store.TagStore
+	settings *store.SettingsStore
+	habits   *store.HabitStore
+	focus    *store.FocusStore
+}
+
+func newFixture(t *testing.T) *fixture {
+	t.Helper()
+	database, err := db.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatalf("open db: %v", err)
+	}
+	t.Cleanup(func() { _ = database.Close() })
+	changes := store.NewChangeStore(database)
+	lists := store.NewListStore(database, changes)
+	if err := lists.EnsureBuiltins(); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	return &fixture{
+		database: database,
+		changes:  changes,
+		tasks:    store.NewTaskStore(database, changes),
+		lists:    lists,
+		tags:     store.NewTagStore(database, changes),
+		settings: store.NewSettingsStore(database, changes),
+		habits:   store.NewHabitStore(database, changes),
+		focus:    store.NewFocusStore(database, changes),
+	}
+}
+
+func str(v string) *string { return &v }
+func num(v int) *int       { return &v }
+
+func TestTaskCreateAndQuery(t *testing.T) {
+	f := newFixture(t)
+	created, err := f.tasks.Create(model.TaskInput{
+		Title:    str("写周报"),
+		Priority: num(model.PriorityHigh),
+		DueDate:  str("2026-01-05"),
+	}, true)
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	if created.ID == "" || created.ListID != model.ListInbox {
+		t.Fatalf("unexpected task: %+v", created)
+	}
+	tasks, err := f.tasks.List(model.TaskQuery{View: "today", Limit: 10})
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(tasks) != 1 || tasks[0].Title != "写周报" {
+		t.Fatalf("query returned %d tasks", len(tasks))
+	}
+	counts, err := f.tasks.Counts()
+	if err != nil {
+		t.Fatalf("counts: %v", err)
+	}
+	if counts["all"] != 1 || counts["inbox"] != 1 {
+		t.Fatalf("unexpected counts: %+v", counts)
+	}
+}
+
+func TestCompleteRepeatGeneratesNext(t *testing.T) {
+	f := newFixture(t)
+	created, err := f.tasks.Create(model.TaskInput{
+		Title:      str("每日站会"),
+		DueDate:    str("2026-01-05"),
+		RepeatRule: str(`{"freq":"daily","interval":1}`),
+	}, true)
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	if _, err := f.tasks.SetStatus(created.ID, true); err != nil {
+		t.Fatalf("complete: %v", err)
+	}
+	next, err := f.tasks.List(model.TaskQuery{View: "all", Limit: 10})
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(next) != 1 {
+		t.Fatalf("expected one next occurrence, got %d", len(next))
+	}
+	if next[0].DueDate != "2026-01-06" || next[0].Status != model.StatusTodo {
+		t.Fatalf("unexpected next occurrence: %+v", next[0])
+	}
+}
+
+func TestDeleteRestoreTrash(t *testing.T) {
+	f := newFixture(t)
+	created, _ := f.tasks.Create(model.TaskInput{Title: str("临时任务")}, true)
+	if err := f.tasks.Delete(created.ID); err != nil {
+		t.Fatalf("delete: %v", err)
+	}
+	trash, err := f.tasks.TrashList()
+	if err != nil || len(trash) != 1 {
+		t.Fatalf("trash: %v len=%d", err, len(trash))
+	}
+	if err := f.tasks.Restore(created.ID); err != nil {
+		t.Fatalf("restore: %v", err)
+	}
+	trash, _ = f.tasks.TrashList()
+	if len(trash) != 0 {
+		t.Fatal("trash should be empty after restore")
+	}
+}
+
+func TestTagsAndFilter(t *testing.T) {
+	f := newFixture(t)
+	tag, err := f.tags.Create(model.TagInput{Name: str("工作")})
+	if err != nil {
+		t.Fatalf("tag: %v", err)
+	}
+	created, err := f.tasks.Create(model.TaskInput{Title: str("带标签的任务"), TagIDs: &[]string{tag.ID}}, true)
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	tasks, err := f.tasks.List(model.TaskQuery{View: "all", TagIDs: []string{tag.ID}})
+	if err != nil {
+		t.Fatalf("list by tag: %v", err)
+	}
+	if len(tasks) != 1 {
+		t.Fatalf("expected 1 tagged task, got %d", len(tasks))
+	}
+	if len(tasks[0].Tags) != 1 || tasks[0].Tags[0].Name != "工作" {
+		t.Fatalf("tags not decorated: %+v", tasks[0].Tags)
+	}
+	if err := f.tasks.Delete(created.ID); err != nil {
+		t.Fatalf("delete: %v", err)
+	}
+}
+
+func TestSettingsValidationAndRollback(t *testing.T) {
+	f := newFixture(t)
+	if err := f.settings.SetMany(map[string]string{"appearance.theme": "dark"}); err != nil {
+		t.Fatalf("set: %v", err)
+	}
+	value, err := f.settings.Get("appearance.theme")
+	if err != nil || value != "dark" {
+		t.Fatalf("get: %v %s", err, value)
+	}
+	if err := f.settings.Set("appearance.theme", "rainbow"); err != nil {
+		t.Fatalf("theme accepts string: %v", err)
+	}
+	if err := f.settings.Set("general.startAtLogin", "perhaps"); err == nil {
+		t.Fatal("expected validation error for boolean setting")
+	}
+	if err := f.settings.Set("unknown.key", "x"); err == nil {
+		t.Fatal("expected unknown key error")
+	}
+	if err := f.settings.Reset([]string{"appearance.theme"}); err != nil {
+		t.Fatalf("reset: %v", err)
+	}
+	value, _ = f.settings.Get("appearance.theme")
+	if value != "system" {
+		t.Fatalf("expected default, got %s", value)
+	}
+}
+
+func TestSubtaskProgress(t *testing.T) {
+	f := newFixture(t)
+	parent, _ := f.tasks.Create(model.TaskInput{Title: str("父任务")}, true)
+	child, err := f.tasks.Create(model.TaskInput{Title: str("子任务"), ParentID: &parent.ID}, true)
+	if err != nil {
+		t.Fatalf("subtask: %v", err)
+	}
+	if _, err := f.tasks.SetStatus(child.ID, true); err != nil {
+		t.Fatalf("complete subtask: %v", err)
+	}
+	detail, err := f.tasks.GetDetail(parent.ID)
+	if err != nil {
+		t.Fatalf("detail: %v", err)
+	}
+	if len(detail.Subtasks) != 1 || detail.Task.SubtaskTotal != 1 || detail.Task.SubtaskDone != 1 {
+		t.Fatalf("unexpected progress: %+v", detail.Task)
+	}
+}
+
+func TestOutboxRecordsChanges(t *testing.T) {
+	f := newFixture(t)
+	created, _ := f.tasks.Create(model.TaskInput{Title: str("记录变更")}, true)
+	changes, err := f.changes.Pending(10)
+	if err != nil {
+		t.Fatalf("pending: %v", err)
+	}
+	if len(changes) != 1 || changes[0].Entity != "task" || changes[0].EntityID != created.ID {
+		t.Fatalf("unexpected outbox: %+v", changes)
+	}
+}
+
+func TestPurgeTaskWritesHardTombstone(t *testing.T) {
+	f := newFixture(t)
+	created, _ := f.tasks.Create(model.TaskInput{Title: str("永久删除")}, true)
+	if err := f.tasks.Delete(created.ID); err != nil {
+		t.Fatalf("delete: %v", err)
+	}
+	if err := f.tasks.PurgeTask(created.ID); err != nil {
+		t.Fatalf("purge: %v", err)
+	}
+	if _, err := f.tasks.GetTask(created.ID); err == nil {
+		t.Fatal("task should be gone after purge")
+	}
+	changes, err := f.changes.Pending(20)
+	if err != nil {
+		t.Fatalf("pending: %v", err)
+	}
+	foundHard := false
+	for _, change := range changes {
+		if change.Entity == "task" && change.Op == "delete" {
+			var payload map[string]any
+			if err := json.Unmarshal([]byte(change.Payload), &payload); err == nil {
+				if hard, _ := payload["hard"].(bool); hard {
+					foundHard = true
+				}
+			}
+		}
+	}
+	if !foundHard {
+		t.Fatal("purge did not write hard tombstone")
+	}
+}
+
+func TestListDeleteMovesTasksToInbox(t *testing.T) {
+	f := newFixture(t)
+	list, err := f.lists.Create(model.ListInput{Name: str("项目 A")})
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	task, _ := f.tasks.Create(model.TaskInput{Title: str("任务"), ListID: &list.ID}, true)
+	if err := f.lists.Delete(list.ID); err != nil {
+		t.Fatalf("delete list: %v", err)
+	}
+	moved, err := f.tasks.GetTask(task.ID)
+	if err != nil {
+		t.Fatalf("get task: %v", err)
+	}
+	if moved.ListID != model.ListInbox {
+		t.Fatalf("task not moved, list=%s", moved.ListID)
+	}
+}

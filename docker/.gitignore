@@ -1,0 +1,3 @@
+# Never commit deployment secrets or database dumps.
+.env
+*.dump

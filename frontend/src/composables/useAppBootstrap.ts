@@ -1,0 +1,217 @@
+import { onBeforeUnmount, onMounted, watch } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
+import { platform } from "../platform";
+import { setLocale } from "../i18n";
+import { useSettingsStore } from "../stores/settings";
+import { useListsStore } from "../stores/lists";
+import { useTagsStore } from "../stores/tags";
+import { useTasksStore } from "../stores/tasks";
+import { useUiStore } from "../stores/ui";
+import { useSyncStore } from "../stores/sync";
+import type { SyncStatus } from "../types";
+
+/** 应用启动、主题语言、跨进程事件与内部快捷键。 */
+export function useAppBootstrap() {
+  const settings = useSettingsStore();
+  const lists = useListsStore();
+  const tags = useTagsStore();
+  const tasks = useTasksStore();
+  const ui = useUiStore();
+  const sync = useSyncStore();
+  const router = useRouter();
+  const route = useRoute();
+  const { t } = useI18n();
+
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const disposers: Array<() => void> = [];
+  let refreshTimer: number | undefined;
+
+  function applyTheme() {
+    const mode = settings.themeMode;
+    const dark = mode === "dark" || (mode === "system" && media.matches);
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  }
+
+  function applyLanguage() {
+    setLocale(settings.language);
+  }
+
+  function scheduleTaskRefresh() {
+    window.clearTimeout(refreshTimer);
+    refreshTimer = window.setTimeout(async () => {
+      if (tasks.lastQuery.view) await tasks.refresh();
+      await tasks.loadCounts();
+      await lists.load();
+    }, 120);
+  }
+
+  async function bootstrap() {
+    await settings.load();
+    applyTheme();
+    applyLanguage();
+    settings.applyPlatformEffects();
+    await Promise.all([lists.load(), tags.load(), tasks.loadCounts(), sync.load()]);
+    restoreRoute();
+    subscribeEvents();
+    registerHotkeys();
+  }
+
+  function restoreRoute() {
+    const last = localStorage.getItem("tf.lastRoute");
+    if (settings.bool("general.restoreLastLocation") && last && last !== "/") {
+      if (route.path === "/today" || route.path === "/") router.replace(last);
+      return;
+    }
+    const page = settings.values["general.defaultPage"] || "today";
+    const defaultList = settings.values["general.defaultListId"] || "";
+    const defaultView = settings.values["general.defaultView"] || "board";
+    const target: Record<string, string> = {
+      today: "/today",
+      inbox: "/inbox",
+      all: "/all",
+      board: "/today",
+      calendar: "/calendar",
+      focus: "/focus",
+      last: last || "/today",
+    };
+    if (page === "today" && settings.bool("general.restoreLastList") && defaultList && defaultList !== "inbox") {
+      target.today = `/list/${defaultList}`;
+    } else if (page === "today" && defaultView === "calendar") {
+      target.today = "/calendar";
+    } else if (page === "today" && defaultView === "quadrant") {
+      target.today = "/quadrant";
+    }
+    if (route.path === "/today" || route.path === "/") router.replace(target[page] ?? "/today");
+  }
+
+  function subscribeEvents() {
+    const events = platform.events;
+    disposers.push(
+      events.on("tasks:changed", scheduleTaskRefresh),
+      events.on("lists:changed", () => lists.load()),
+      events.on("tags:changed", () => tags.load()),
+      events.on("settings:changed", async () => {
+        await settings.load();
+        applyTheme();
+        applyLanguage();
+        settings.applyPlatformEffects();
+      }),
+      events.on("app:navigate", (target: string) => {
+        if (typeof target === "string" && target && target !== route.path) router.push(target);
+      }),
+      events.on("app:quick-add", () => ui.openQuickAdd()),
+      events.on("sync:status", (status: SyncStatus) => {
+        if (status) sync.status = status;
+      }),
+      events.on("app:notify", (message: string) => ui.toast(String(message))),
+      events.on("reminder:fired", (data: { taskId?: string; title?: string }) => {
+        if (!data?.taskId) return;
+        const minutes = settings.num("notifications.snoozeMinutes") || 10;
+        ui.toast(
+          `${t("task.reminders")} · ${data.title ?? ""}`,
+          "info",
+          12000,
+          {
+            label: t("task.snooze"),
+            run: async () => {
+              const at = new Date(Date.now() + minutes * 60000).toISOString();
+              await platform.tasks.addReminder(data.taskId as string, -1, at);
+              await tasks.reloadSelection();
+              ui.toast(t("toast.saved"), "success");
+            },
+          },
+        );
+      }),
+      events.on("app:visibility", (visible: boolean) => {
+        ui.windowHidden = !visible;
+      }),
+      events.on("app:close-request", async () => {
+        const quit = await ui.askConfirm({
+          title: t("app.name"),
+          message: t("settings.labels.window.closeAction"),
+          confirmText: t("common.confirm"),
+          cancelText: t("common.cancel"),
+        });
+        if (quit) await platform.desktop.quit();
+        else await platform.desktop.hideWindow();
+      }),
+      events.on("shortcut:failed", (message: string) => ui.toast(String(message), "error", 6000)),
+      events.on("update:progress", (data: { percent?: number }) => {
+        if (data && typeof data.percent === "number" && data.percent % 25 === 0) {
+          ui.toast(t("update.downloadProgress", { percent: data.percent }));
+        }
+      }),
+    );
+  }
+
+  function registerHotkeys() {
+    const handler = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+      const key = event.key.toLowerCase();
+      if (event.key === "Escape") {
+        if (ui.quickAddOpen) ui.closeQuickAdd();
+        else if (tasks.selectedId) tasks.clearSelection();
+        return;
+      }
+      if (typing) return;
+      if ((event.ctrlKey || event.metaKey) && key === "n") {
+        event.preventDefault();
+        ui.openQuickAdd();
+        return;
+      }
+      if ((event.ctrlKey || event.metaKey) && (key === "k" || key === "f")) {
+        event.preventDefault();
+        router.push("/search");
+        return;
+      }
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && key === "l") {
+        event.preventDefault();
+        ui.toggleSidebar();
+        return;
+      }
+      if (key === "n") {
+        event.preventDefault();
+        ui.openQuickAdd();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    disposers.push(() => window.removeEventListener("keydown", handler));
+  }
+
+  watch(
+    () => settings.values["appearance.theme"],
+    () => applyTheme(),
+  );
+  watch(
+    () => settings.values["general.language"],
+    () => applyLanguage(),
+  );
+  watch(
+    () => settings.values["appearance.sidebarVisible"],
+    (value) => {
+      if (value === "true") ui.sidebarVisible = true;
+      if (value === "false") ui.sidebarVisible = false;
+    },
+  );
+  watch(
+    () => route.fullPath,
+    (path) => {
+      if (path.startsWith("/")) localStorage.setItem("tf.lastRoute", path);
+    },
+  );
+  const mediaHandler = () => applyTheme();
+  media.addEventListener("change", mediaHandler);
+  onMounted(bootstrap);
+  onBeforeUnmount(() => {
+    disposers.forEach((dispose) => dispose());
+    media.removeEventListener("change", mediaHandler);
+    window.clearTimeout(refreshTimer);
+  });
+}

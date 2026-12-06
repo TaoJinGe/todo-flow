@@ -1,0 +1,203 @@
+<script setup lang="ts">
+import { computed, nextTick, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import type { TaskGroup } from "../../types";
+import TaskCard from "../task/TaskCard.vue";
+import AppIcon from "../common/AppIcon.vue";
+
+const props = withDefaults(
+  defineProps<{ column: TaskGroup; width: number; showCount: boolean }>(),
+  { showCount: true },
+);
+const emit = defineEmits<{
+  dragStart: [taskId: string];
+  dropTask: [];
+  addTask: [title: string];
+  toggle: [taskId: string];
+  select: [taskId: string];
+}>();
+
+const { t } = useI18n();
+const adding = ref(false);
+const draft = ref("");
+const inputRef = ref<HTMLInputElement | null>(null);
+const dropActive = ref(false);
+
+const label = computed(() => {
+  const key = props.column.label;
+  const known: Record<string, string> = {
+    overdue: t("common.overdue"),
+    today: t("common.today"),
+    tomorrow: t("common.tomorrow"),
+    next7: t("nav.next7"),
+    later: t("common.more"),
+    none: t("common.none"),
+    "5": t("task.priorityHigh"),
+    "3": t("task.priorityMedium"),
+    "1": t("task.priorityLow"),
+    "0": t("task.priorityNone"),
+    all: t("common.all"),
+  };
+  return known[key] ?? props.column.label ?? key;
+});
+
+const visibleTasks = computed(() => props.column.tasks ?? []);
+
+async function beginAdd() {
+  adding.value = true;
+  await nextTick();
+  inputRef.value?.focus();
+}
+
+function submit() {
+  const value = draft.value.trim();
+  if (!value) {
+    adding.value = false;
+    return;
+  }
+  emit("addTask", value);
+  draft.value = "";
+}
+
+function onDragOver(event: DragEvent) {
+  event.preventDefault();
+  dropActive.value = true;
+}
+
+function onDrop(event: DragEvent) {
+  event.preventDefault();
+  dropActive.value = false;
+  emit("dropTask");
+}
+
+function onDragStart(event: DragEvent, taskId: string) {
+  event.dataTransfer?.setData("text/plain", taskId);
+  event.dataTransfer!.effectAllowed = "move";
+  emit("dragStart", taskId);
+}
+</script>
+
+<template>
+  <section
+    class="column"
+    :class="{ 'drop-active': dropActive }"
+    :style="{ width: `${width}px` }"
+    @dragover="onDragOver"
+    @dragleave="dropActive = false"
+    @drop="onDrop"
+  >
+    <header class="col-head">
+      <span class="name text-truncate">{{ label }}</span>
+      <span v-if="showCount" class="count">{{ visibleTasks.length }}</span>
+      <button type="button" class="add" :title="t('board.addTask')" @click="beginAdd">
+        <AppIcon name="plus" :size="15" />
+      </button>
+    </header>
+    <div class="col-body scroll">
+      <div v-if="adding" class="quick-add">
+        <input
+          ref="inputRef"
+          v-model="draft"
+          type="text"
+          :placeholder="t('task.titlePlaceholder')"
+          @keydown.enter.prevent="submit"
+          @keydown.esc="adding = false"
+          @blur="submit"
+        />
+      </div>
+      <div
+        v-for="task in visibleTasks"
+        :key="task.id"
+        class="drag-item"
+        draggable="true"
+        @dragstart="onDragStart($event, task.id)"
+      >
+        <TaskCard
+          :task="task"
+          @toggle="emit('toggle', task.id)"
+          @select="emit('select', task.id)"
+        />
+      </div>
+      <p v-if="visibleTasks.length === 0 && !adding" class="empty-col">{{ t("board.emptyColumn") }}</p>
+      <button v-if="!adding" type="button" class="add-row" @click="beginAdd">
+        <AppIcon name="plus" :size="14" /> {{ t("board.addTask") }}
+      </button>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.column {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  min-height: 120px;
+}
+.column.drop-active {
+  border-color: var(--accent);
+  background: var(--bg-active);
+}
+.col-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: none;
+}
+.count {
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--bg-hover);
+  border-radius: 8px;
+  padding: 0 6px;
+}
+.add {
+  margin-left: auto;
+  color: var(--text-muted);
+  padding: 2px 4px;
+}
+.col-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px;
+  overflow-y: auto;
+  min-height: 60px;
+}
+.drag-item {
+  cursor: grab;
+}
+.quick-add input {
+  width: 100%;
+}
+.empty-col {
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+  margin: 10px 0;
+}
+.add-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 12px;
+  padding: 5px;
+  border-radius: 6px;
+}
+.add-row:hover {
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+}
+</style>

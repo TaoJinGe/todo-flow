@@ -1,0 +1,6 @@
+# BuildKit reads this Dockerfile-specific ignore file when the build context is
+# the repository root, so the server build only receives server/ and never
+# docker/.env or frontend build artifacts.
+*
+!server
+!server/**

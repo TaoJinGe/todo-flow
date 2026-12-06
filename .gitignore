@@ -1,0 +1,64 @@
+# Build outputs
+.task
+bin/
+dist/
+build/linux/appimage/build
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+*.syso
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.zip
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/bindings/
+node_modules/
+.pnpm-store/
+coverage/
+*.local
+
+# Go
+*.test
+*.out
+
+# Local data, backups and diagnostics (never commit user data)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backups/
+attachments/
+updates/
+diagnostics-*.json
+secrets.json
+window-state.json
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# OS generated
+*.tmp
+*.temp

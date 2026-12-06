@@ -1,0 +1,164 @@
+name: Release
+
+# 正式版本发布需要用户明确授权后手动创建并推送 vX.Y.Z 标签触发。
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+env:
+  GO_VERSION: "1.26.x"
+  NODE_VERSION: "24"
+  WAILS_VERSION: "v3.1.0"
+
+jobs:
+  validate:
+    name: 发布前校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 校验五语言发布说明
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          DIR="docs/releases/${TAG}"
+          missing=0
+          for f in README.md README.en.md README.es.md README.zh-TW.md README.ja.md; do
+            if [ ! -f "${DIR}/${f}" ]; then
+              echo "缺少发布说明: ${DIR}/${f}"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "发布说明不完整，拒绝发布。"
+            exit 1
+          fi
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: Go 测试
+        run: go test ./... -count=1
+      - name: 服务端测试
+        working-directory: server
+        run: go test ./... -count=1
+
+  windows:
+    name: Windows 构建与打包
+    needs: validate
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: 安装 Wails CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
+      - name: 安装 NSIS
+        run: choco install nsis -y --no-progress
+      - name: 前端依赖与构建
+        run: |
+          cd frontend
+          npm ci
+          cd ..
+          wails3 generate bindings -ts -i -clean=true
+          cd frontend
+          npm run build
+      - name: 构建可执行文件
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force bin | Out-Null
+          $version = "${env:GITHUB_REF_NAME}".TrimStart("v")
+          go build -tags production -trimpath -ldflags "-w -s -H windowsgui -X main.version=$version" -o bin/todoflow.exe .
+      - name: 生成绿色版压缩包
+        shell: pwsh
+        run: |
+          $version = "${env:GITHUB_REF_NAME}".TrimStart("v")
+          Compress-Archive -Path bin/todoflow.exe -DestinationPath "bin/todoflow-$version-windows-amd64.zip" -Force
+      - name: 构建 NSIS 安装包
+        shell: pwsh
+        run: |
+          wails3 task windows:create:nsis:installer ARCH=amd64
+          Get-ChildItem build\windows\nsis\*.exe | Format-List Name,Length
+      - name: 生成 SHA256SUMS
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem bin -File | Where-Object { $_.Name -notlike "SHA256SUMS.txt" }
+          $lines = foreach ($f in $files) {
+            $hash = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
+            "{0}  {1}" -f $hash, $f.Name
+          }
+          $lines | Set-Content bin/SHA256SUMS.txt -Encoding ascii
+          Get-Content bin/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: |
+            bin/todoflow-*.zip
+            bin/SHA256SUMS.txt
+            build/windows/nsis/*.exe
+          if-no-files-found: error
+
+  server:
+    name: 服务端二进制与镜像
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: 构建 Linux 服务端
+        working-directory: server
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o ../bin/todoflow-server-linux-amd64 ./cmd/server
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o ../bin/todoflow-server-windows-amd64.exe ./cmd/server
+      - name: 校验 Docker 镜像可构建（不推送）
+        run: |
+          docker build -f docker/Dockerfile.server -t todoflow-server:verify .
+      - name: 服务端校验和
+        run: |
+          cd bin
+          sha256sum todoflow-server-* | tee SHA256SUMS-server.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-release
+          path: |
+            bin/todoflow-server-*
+            bin/SHA256SUMS-server.txt
+          if-no-files-found: error
+
+  publish:
+    name: 创建 GitHub Release
+    needs: [windows, server]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: 汇总校验文件
+        run: |
+          cd artifacts
+          find . -maxdepth 2 -type f | sort
+          sha256sum todoflow-*.zip 2>/dev/null > SHA256SUMS-all.txt || true
+          sha256sum todoflow-server-* 2>/dev/null >> SHA256SUMS-all.txt || true
+      - name: 发布
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" \
+            --title "Todo Flow ${TAG}" \
+            --notes-file "docs/releases/${TAG}/README.md" \
+            artifacts/todoflow-*.zip \
+            artifacts/SHA256SUMS*.txt \
+            artifacts/todoflow-server-* \
+            $(find artifacts -name "*.exe" -path "*nsis*" -print)

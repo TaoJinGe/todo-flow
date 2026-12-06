@@ -1,0 +1,240 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
+import { useTasksStore } from "../stores/tasks";
+import { useListsStore } from "../stores/lists";
+import { useSettingsStore } from "../stores/settings";
+import { useUiStore } from "../stores/ui";
+import type { Task, TaskQuery } from "../types";
+import { taskInput, taskQuery } from "../utils/inputs";
+import ListHeader from "../components/list/ListHeader.vue";
+import TaskRows from "../components/list/TaskRows.vue";
+import BoardView from "../components/board/BoardView.vue";
+import ListEditorModal from "../components/layout/ListEditorModal.vue";
+
+const route = useRoute();
+const router = useRouter();
+const tasks = useTasksStore();
+const lists = useListsStore();
+const settings = useSettingsStore();
+const ui = useUiStore();
+const { t } = useI18n();
+
+const view = computed(() => String(route.meta.view ?? "all"));
+const listId = computed(() => (view.value === "list" ? String(route.params.id ?? "") : ""));
+const currentList = computed(() => (listId.value ? lists.byId(listId.value) : undefined));
+const boardMode = ref(false);
+const sortBy = ref("manual");
+const groupBy = ref("none");
+const showCompleted = ref(false);
+const selectionMode = ref(false);
+const selected = ref<string[]>([]);
+const editorOpen = ref(false);
+const dragId = ref("");
+
+const title = computed(() => {
+  if (view.value === "list") {
+    if (listId.value === "inbox") return t("nav.inbox");
+    return currentList.value?.name ?? t("nav.lists");
+  }
+  const map: Record<string, string> = {
+    today: "nav.today",
+    inbox: "nav.inbox",
+    tomorrow: "nav.tomorrow",
+    next7: "nav.next7",
+    all: "nav.all",
+    completed: "nav.completed",
+  };
+  return t(map[view.value] ?? "nav.all");
+});
+
+const query = computed<TaskQuery>(() =>
+  taskQuery({
+    view: view.value,
+    listId: listId.value,
+    includeCompleted: showCompleted.value,
+    completedOnly: view.value === "completed",
+    sortBy: sortBy.value,
+    groupBy: groupBy.value,
+    limit: 3000,
+  }),
+);
+
+async function reload() {
+  await tasks.load(query.value, "list");
+}
+
+function applyListPreferences() {
+  const list = currentList.value;
+  const defaultView = list?.viewMode || settings.defaultView;
+  boardMode.value = defaultView === "board";
+  sortBy.value = list?.sortBy || settings.values["tasks.defaultSort"] || "manual";
+  groupBy.value = list?.groupBy || settings.values["tasks.defaultGroup"] || "none";
+  showCompleted.value = settings.bool("appearance.showCompleted") && !settings.bool("tasks.hideCompleted");
+  selected.value = [];
+  selectionMode.value = false;
+}
+
+onMounted(async () => {
+  if (!lists.lists.length) await lists.load();
+  applyListPreferences();
+  await reload();
+});
+
+watch(
+  () => route.fullPath,
+  async () => {
+    applyListPreferences();
+    await reload();
+  },
+);
+
+watch(query, reload, { deep: true });
+
+async function setMode(mode: "list" | "board") {
+  boardMode.value = mode === "board";
+  if (listId.value) await lists.setViewMode(listId.value, mode, sortBy.value, groupBy.value);
+}
+
+async function changeSort(value: string) {
+  sortBy.value = value;
+  if (listId.value) await lists.setViewMode(listId.value, boardMode.value ? "board" : "list", value, groupBy.value);
+}
+
+async function changeGroup(value: string) {
+  groupBy.value = value;
+  if (listId.value) await lists.setViewMode(listId.value, boardMode.value ? "board" : "list", sortBy.value, value);
+}
+
+async function toggleCompleted() {
+  showCompleted.value = !showCompleted.value;
+  await settings.set("appearance.showCompleted", String(showCompleted.value));
+}
+
+function toggleSelection() {
+  selectionMode.value = !selectionMode.value;
+  selected.value = [];
+}
+
+function toggleSelect(id: string) {
+  selected.value = selected.value.includes(id)
+    ? selected.value.filter((item) => item !== id)
+    : [...selected.value, id];
+}
+
+async function bulkComplete() {
+  await tasks.bulk(selected.value, taskInput({ status: "done" }));
+  selected.value = [];
+  ui.toast(t("toast.taskCompleted"), "success");
+}
+
+async function bulkDelete() {
+  const ok = await ui.askConfirm({ title: t("task.deleteSelected"), message: `${selected.value.length}`, danger: true });
+  if (!ok) return;
+  for (const id of selected.value) await tasks.remove(id);
+  ui.toast(t("toast.taskDeleted"), "success");
+  selected.value = [];
+}
+
+async function toggle(task: Task) {
+  if (settings.bool("tasks.confirmComplete") && task.status !== "done") {
+    const ok = await ui.askConfirm({
+      title: t("task.complete"),
+      message: task.title,
+      confirmText: t("common.confirm"),
+      cancelText: t("common.cancel"),
+    });
+    if (!ok) return;
+  }
+  await tasks.toggleDone(task);
+}
+
+function onDragStart(id: string) {
+  dragId.value = id;
+}
+
+async function onDrop(target: Task) {
+  const source = dragId.value;
+  dragId.value = "";
+  if (!source || source === target.id || sortBy.value !== "manual") return;
+  const ids = tasks.tasks.map((task) => task.id).filter((id) => id !== source);
+  const index = ids.indexOf(target.id);
+  ids.splice(index < 0 ? ids.length : index, 0, source);
+  await tasks.reorder(ids);
+}
+
+function editList() {
+  if (currentList.value) editorOpen.value = true;
+}
+
+const groups = computed(() => (groupBy.value === "none" ? [] : tasks.groups));
+</script>
+
+<template>
+  <div class="view">
+    <ListHeader
+      :title="title"
+      :count="tasks.tasks.length"
+      :board-mode="boardMode"
+      :sort-by="sortBy"
+      :group-by="groupBy"
+      :show-completed="showCompleted"
+      :selection-mode="selectionMode"
+      :selected-count="selected.length"
+      :can-edit="Boolean(currentList)"
+      @mode="setMode"
+      @calendar="router.push('/calendar')"
+      @quadrant="router.push('/quadrant')"
+      @sort="changeSort"
+      @group="changeGroup"
+      @toggle-completed="toggleCompleted"
+      @toggle-selection="toggleSelection"
+      @edit="editList"
+      @add="ui.openQuickAdd(listId)"
+      @bulk-complete="bulkComplete"
+      @bulk-delete="bulkDelete"
+      @clear-selection="selected = []"
+    />
+
+    <div class="view-body">
+      <BoardView
+        v-if="boardMode"
+        :view="view"
+        :list-id="listId"
+        :show-completed="showCompleted"
+        :group-by="groupBy === 'none' ? 'list' : groupBy"
+        :sort-by="sortBy"
+      />
+      <TaskRows
+        v-else
+        :rows="tasks.tasks"
+        :groups="groups"
+        :grouped="groupBy !== 'none'"
+        :selection-mode="selectionMode"
+        :selected="selected"
+        :selected-id="tasks.selectedId"
+        @toggle="toggle"
+        @select="tasks.select"
+        @pick="toggleSelect"
+        @drag-start="onDragStart"
+        @drop="onDrop"
+      />
+    </div>
+    <ListEditorModal :open="editorOpen" :editing="currentList" kind="list" @close="editorOpen = false" />
+  </div>
+</template>
+
+<style scoped>
+.view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.view-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+</style>

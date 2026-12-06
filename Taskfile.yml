@@ -1,0 +1,99 @@
+version: '3'
+
+vars:
+  APP_NAME: "todoflow"
+  BIN_DIR: "bin"
+  PACKAGE_MANAGER: '{{.PACKAGE_MANAGER | default "npm"}}'
+  VITE_PORT: '{{.WAILS_VITE_PORT | default 9245}}'
+  VERSION: '{{.VERSION | default "0.1.0"}}'
+  # Target OS for build/package/run. Defaults to the host OS, and is overridden
+  # by `wails3 build GOOS=...` (or the GOOS env var) for cross-compilation.
+  GOOS: '{{.GOOS | default OS}}'
+
+includes:
+  common: ./build/Taskfile.yml
+  windows: ./build/windows/Taskfile.yml
+  darwin: ./build/darwin/Taskfile.yml
+  linux: ./build/linux/Taskfile.yml
+
+tasks:
+  build:
+    summary: Builds the application
+    cmds:
+      - task: "{{.GOOS}}:build"
+
+  package:
+    summary: Packages a production build of the application
+    cmds:
+      - task: "{{.GOOS}}:package"
+
+  run:
+    summary: Runs the application
+    cmds:
+      - task: "{{.GOOS}}:run"
+
+  dev:
+    summary: Runs the application in development mode
+    cmds:
+      - wails3 dev -config ./build/config.yml -port {{.VITE_PORT}}
+
+  test:
+    summary: Runs Go and frontend tests
+    cmds:
+      - task: test:go
+      - task: test:frontend
+
+  test:go:
+    summary: Runs Go unit tests
+    cmds:
+      - go test ./...
+
+  test:frontend:
+    summary: Runs frontend type-check and unit tests
+    dir: frontend
+    cmds:
+      - npm run typecheck
+      - npm run test
+
+  lint:
+    summary: Runs go vet and gofmt check
+    cmds:
+      - go vet ./...
+      - 'gofmt -l . | grep -v "^$" && exit 1 || true'
+
+  build:frontend:
+    summary: Builds the production frontend
+    dir: frontend
+    cmds:
+      - npm run build
+
+  build:server:
+    summary: Builds the sync server binary
+    dir: server
+    cmds:
+      - go build -trimpath -o ../bin/todoflow-server .
+
+  build:desktop:
+    summary: Builds the production desktop binary with version metadata
+    deps:
+      - task: build:frontend
+      - task: common:generate:bindings
+    cmds:
+      - go build -tags production -trimpath -ldflags "-w -s -H windowsgui -X main.version={{.VERSION}}" -o "{{.BIN_DIR}}/{{.APP_NAME}}.exe" .
+
+  package:zip:
+    summary: Creates a portable Windows zip archive
+    deps:
+      - task: build:desktop
+    cmds:
+      - pwsh -NoProfile -Command "Compress-Archive -Path '{{.BIN_DIR}}/{{.APP_NAME}}.exe' -DestinationPath '{{.BIN_DIR}}/{{.APP_NAME}}-{{.VERSION}}-windows-amd64.zip' -Force"
+
+  checksums:
+    summary: Generates SHA256SUMS.txt for release artifacts
+    cmds:
+      - pwsh -NoProfile -Command "Get-ChildItem '{{.BIN_DIR}}' -File | Where-Object { $_.Name -notlike 'SHA256SUMS.txt' } | Get-FileHash -Algorithm SHA256 | ForEach-Object { '{0}  {1}' -f $_.Hash.ToLower(), (Split-Path $_.Path -Leaf) } | Set-Content '{{.BIN_DIR}}/SHA256SUMS.txt' -Encoding ascii"
+
+  clean:
+    summary: Removes build outputs
+    cmds:
+      - rm -rf bin frontend/dist

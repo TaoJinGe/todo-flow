@@ -1,0 +1,125 @@
+# Todo Flow 技术架构
+
+> 本文件与真实代码保持一致；新增模块时必须同步更新。索引见 `docs/root/` 与 `docs/tree/`。
+
+## 1. 产品与技术决策
+
+| 项目 | 决策 | 依据 |
+| --- | --- | --- |
+| 前端 | Vue 3 + TypeScript + Vite + Pinia + Vue Router + Vue I18n | 项目指定；组件化、长期可维护 |
+| 桌面壳 | Wails 3（Go） | 项目指定；不使用 Electron；系统原生 WebView |
+| 本地存储 | SQLite（`modernc.org/sqlite`，纯 Go） | 无 CGO 依赖，便于 Windows/macOS/Linux 构建 |
+| 服务端 | Go 1.26 + Gin + PostgreSQL | 项目指定；模块化单体 |
+| 同步 | 增量 outbox + 服务端序号游标 + 记录级 LWW + 墓碑 | 见 `docs/sync-protocol.md` |
+| 拖拽 | 原生 HTML5 Drag & Drop | 避免引入重量级依赖 |
+| 图表 | 手写 SVG | 统计页需求有限，避免大依赖 |
+| 部署 | Docker / Docker Compose | 自托管，不依赖商业云 |
+
+## 2. 环境验证记录（2026-12-06，Windows 10 19045）
+
+| 工具 | 版本 | 说明 |
+| --- | --- | --- |
+| Go | go1.26.4 windows/amd64，CGO_ENABLED=0 | 全部 Go 包与测试通过 |
+| Node.js | v24.14.1 | 前端依赖安装与构建 |
+| npm | 11.11.0 | 使用 package-lock.json |
+| Wails CLI | v3.1.0 | `wails3 generate bindings`、`go build -tags production` 通过 |
+| WebView2 | 158.0.4370.61 | Wails Doctor 检测存在 |
+| NSIS | 未安装 | 本地不能生成安装包，交由 CI（windows-latest 自带）验证 |
+| Docker | 未安装 | 容器只能做静态校验，未在本机启动验证 |
+
+已验证的桌面能力（真实运行结果）：
+
+- 全局快捷键 `Ctrl+Shift+Space`：窗口可见 → 隐藏 → 再次显示，进程不退出、界面不重载。
+- 单实例：第二次启动进程立即退出，仅保留一个窗口进程。
+- 托盘初始化：运行时状态文件 `runtime-status.json` 记录 `trayReady=true`。
+- 六个全局快捷键全部注册成功：toggleMain / quickAdd / inbox / today / search / settings。
+- 启动方式 `launch.mode=tray`：启动后无可见窗口；按快捷键可呼出。
+- 关闭按钮行为 `window.closeAction=tray`：关闭后窗口隐藏、进程存活。
+- 开机自启：`general.startAtLogin=true` 时注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\todo-flow` 写入；设为 false 后移除此值。
+
+## 3. 进程与模块
+
+```text
+Windows 桌面进程 (todoflow.exe)
+├─ Wails 应用与 WebView2
+│  └─ Vue 3 前端（frontend/dist 嵌入二进制）
+├─ app/platform      窗口 / 托盘 / 全局快捷键 / 自启 / 通知 / 凭据 / 专注悬浮窗 / 状态
+├─ app/service       Wails 绑定服务（任务、清单、标签、设置、习惯、专注、统计、备份、同步、更新、桌面）
+├─ app/store         SQLite 仓储（任务、清单、标签、习惯、专注、设置、变更日志、同步应用）
+├─ app/db            连接、PRAGMA、版本化迁移
+├─ app/sync          同步客户端、协议、引擎、自动同步
+├─ app/reminder      提醒调度器（任务提醒 / 每日摘要 / 习惯提醒）
+├─ app/backup        备份、恢复、JSON/CSV/ICS 导出、CSV/ICS 导入
+└─ app/update        GitHub Releases 检查、下载、SHA256 校验
+```
+
+服务端为独立 Go module（`server/`），与桌面端仅通过 HTTP 协议交互。
+
+## 4. 本地数据
+
+- 数据库路径：`<用户数据目录>/TodoFlow/todoflow.db`（Windows 为 `%LOCALAPPDATA%\TodoFlow`）。
+- 附件：`<数据目录>/attachments/<taskId>/`。
+- 备份：默认 `<数据目录>/backups/`，可在设置中修改；使用 `VACUUM INTO` 生成一致性快照。
+- 凭据：Windows 使用 DPAPI（当前用户）加密后保存于 `secrets.json`；其他平台为 0600 权限文件（平台限制，已在文档说明）。
+- 主要表：`lists`、`tasks`（父子任务共用）、`tags`、`task_tags`、`reminders`、`attachments`、`habits`、`habit_logs`、`focus_sessions`、`settings`、`sync_state`、`changes`（outbox）、`schema_migrations`。
+- 时间约定：时间戳为 UTC RFC3339；日期为本地日历日 `YYYY-MM-DD`；时间 `HH:mm`。
+
+### 4.1 变更日志（outbox）
+
+所有业务写操作在事务内追加 `changes` 记录（实体、实体 ID、操作、JSON 快照、时间），包括删除、标记已发送、导入与列表级联移动。同步引擎按 `id` 升序推送并标记 `synced=1`；拉取到的远端变更直接写库且不产生 outbox，避免回环。仅本机作用域设置与同步应用本身不写入 outbox。
+
+## 5. 设置
+
+- 权威 schema：`app/settings/schema.go`（键、类型、默认值、scope、分类）。前端通过 `SettingsService.Schema()` 获取，不重复维护默认值。
+- 存储：`settings(key,value,updated_at)`；读取时与默认值合并。
+- 校验：boolean / number / json 类型在写入前校验；未知键拒绝。
+- 立即生效：`SettingsService.SetMany` 成功后调用平台层 `Apply(keys)`；快捷键注册失败会回滚设置并返回错误。
+- 设备级（local）与跨设备（synced）分离，后者写入 outbox。
+- 设置版本迁移：数据库迁移版本 + 缺省值合并；未来新增版本在 `app/db/migrate.go` 与 `app/db/schema.go` 中追加迁移。
+
+## 6. 同步
+
+- 协议细节：`docs/sync-protocol.md`。
+- 服务端保存实体 JSON 快照 + 服务端序号 `seq`；客户端按游标增量拉取。
+- 删除使用墓碑，永久删除使用 `hard` 标记；客户端只有在没有未推送本地变更时才接受远端版本。
+- 冲突：服务端 LWW 保留较新版本，冲突结果回传客户端，客户端采纳服务端版本。
+
+## 7. 平台差异与限制
+
+| 能力 | Windows | macOS / Linux |
+| --- | --- | --- |
+| 全局快捷键 | 已验证 | Wails 支持，未实测 |
+| 托盘 | 已验证初始化 | Wails 支持，未实测 |
+| 开机自启 | 已验证注册表 | Wails 支持（LaunchAgent / .desktop），未实测 |
+| DPAPI 凭据加密 | 已验证 | 回退为 0600 文件，未实测 |
+| 安装包 | NSIS 由 CI 构建 | 未配置签名与打包流水线 |
+| 自动更新 | 检查 + 下载 + SHA256 校验；安装启动安装器 | 同左，未实测 |
+
+不宣称未验证的平台行为。
+
+## 8. 依赖与许可证
+
+| 依赖 | 版本 | 许可证 |
+| --- | --- | --- |
+| github.com/wailsapp/wails/v3 | v3.1.0 | MIT |
+| modernc.org/sqlite | v1.44.x | BSD-3-Clause |
+| github.com/google/uuid | v1.6.0 | BSD-3-Clause |
+| github.com/gen2brain/beeep | v0.12.0 | MIT |
+| vue | 3.5.x | MIT |
+| pinia | 3.x | MIT |
+| vue-router | 4.x | MIT |
+| vue-i18n | 11.x | MIT |
+| vite | 7.x | MIT |
+| typescript | 5.9.x | Apache-2.0 |
+| gin-gonic/gin（服务端） | 见 server/go.mod | MIT |
+| jackc/pgx（服务端） | 见 server/go.mod | MIT |
+
+完整清单在发布时由 `go list -m all` 与 `npm ls` 复核。
+
+## 9. 禁止事项
+
+- 不复制滴答清单闭源代码、商标或专有资源；仅参考公开的功能与交互设计。
+- 不在浏览器端直接调用桌面 API；统一走 `frontend/src/platform` 适配层。
+- 不引入 React/Angular 等其它前端框架。
+- 不硬编码密钥；样例配置不得包含真实凭据。
+- 不提交用户数据库、备份、附件或诊断日志。
