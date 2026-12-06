@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // 周/日视图的时间轴：全天行 + 24 小时网格，支持拖拽到具体时间。
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import CalendarTaskChip from "./CalendarTaskChip.vue";
 import { useTimeGrid } from "./useTimeGrid";
+import { useSettingsStore } from "../../stores/settings";
 import type { CalendarDropPayload } from "./useCalendar";
 import type { Task } from "../../types";
 
@@ -24,6 +26,43 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const settings = useSettingsStore();
+
+/** 工作日与工作时间来自设置中心，用于在时间轴中标记非工作时段。 */
+const workdays = computed<number[]>(() => {
+  try {
+    const value = JSON.parse(settings.values["datetime.workdays"] || "[1,2,3,4,5]");
+    return Array.isArray(value) ? value.map(Number).filter((n) => n >= 1 && n <= 7) : [1, 2, 3, 4, 5];
+  } catch {
+    return [1, 2, 3, 4, 5];
+  }
+});
+
+function parseClock(value: string, fallback: number): number {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(value || "");
+  if (!match) return fallback;
+  return Math.min(24, Number(match[1]) + Number(match[2]) / 60);
+}
+
+const workStart = computed(() => parseClock(settings.values["datetime.workStart"] || "09:00", 9));
+const workEnd = computed(() => parseClock(settings.values["datetime.workEnd"] || "18:00", 18));
+
+function weekdayOf(date: string): number {
+  const day = new Date(`${date}T00:00:00`).getDay();
+  return day === 0 ? 7 : day;
+}
+
+function isOffDay(date: string): boolean {
+  return workdays.value.length > 0 && !workdays.value.includes(weekdayOf(date));
+}
+
+function workBandStyle(date: string): Record<string, string> {
+  if (isOffDay(date) || workEnd.value <= workStart.value) return { display: "none" };
+  return {
+    top: `${workStart.value * HOUR_HEIGHT}px`,
+    height: `${(workEnd.value - workStart.value) * HOUR_HEIGHT}px`,
+  };
+}
 const {
   HOUR_HEIGHT,
   today,
@@ -54,7 +93,7 @@ const {
             v-for="date in dates"
             :key="date"
             class="day-head"
-            :class="{ today: date === today }"
+            :class="{ today: date === today, 'off-day': isOffDay(date) }"
           >
             <span class="weekday">{{ weekdayName(date) }}</span>
             <span class="month-day">{{ monthDay(date) }}</span>
@@ -67,7 +106,7 @@ const {
             v-for="date in dates"
             :key="date"
             class="allday-col"
-            :class="{ 'drag-over': dragOver === `${date}:all` }"
+            :class="{ 'drag-over': dragOver === `${date}:all`, 'off-day': isOffDay(date) }"
             @dragover="onDragOver($event, `${date}:all`)"
             @dragleave="onDragLeave(`${date}:all`)"
             @drop="onDropAllDay($event, date)"
@@ -98,11 +137,12 @@ const {
             v-for="date in dates"
             :key="date"
             class="day-col"
-            :class="{ 'drag-over': dragOver === `${date}:time` }"
+            :class="{ 'drag-over': dragOver === `${date}:time`, 'off-day': isOffDay(date) }"
             @dragover="onDragOver($event, `${date}:time`)"
             @dragleave="onDragLeave(`${date}:time`)"
             @drop="onDropTimed($event, date)"
           >
+            <div class="work-band" :style="workBandStyle(date)" />
             <CalendarTaskChip
               v-for="entry in entriesFor(date)"
               :key="entry.task.id"
@@ -260,5 +300,22 @@ const {
   .month-day {
     font-size: 12px;
   }
+}
+.work-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--accent);
+  opacity: 0.06;
+  pointer-events: none;
+  border-top: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+}
+.day-head.off-day,
+.allday-col.off-day {
+  background: var(--bg-sunken);
+}
+.day-col.off-day {
+  background-color: var(--bg-sunken);
 }
 </style>

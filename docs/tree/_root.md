@@ -24,3 +24,4 @@ scripts/sync-e2e/main.go —— 双设备同步端到端验证脚本，覆盖注
 scripts/checksums.ps1 —— 发布产物 SHA256 校验生成脚本（影响发布校验）
 tools/gen-web-schema/main.go —— 从 Go 设置 schema 生成 Web 设置镜像 JSON（影响两端设置一致性）
 tools/sign-update/main.go —— 发布校验清单 Ed25519 签名工具（影响发布安全）
+main_test.go —— 时区应用单元测试（影响设置生效回归）

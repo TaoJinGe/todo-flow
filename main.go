@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
+	_ "time/tzdata"
 
 	"github.com/TaoJinGe/todo-flow/app/backup"
 	"github.com/TaoJinGe/todo-flow/app/core"
@@ -49,6 +51,7 @@ func main() {
 
 	changes := store.NewChangeStore(database)
 	settingsStore := store.NewSettingsStore(database, changes)
+	applyTimezone(settingsStore)
 	tasks := store.NewTaskStore(database, changes)
 	lists := store.NewListStore(database, changes)
 	tags := store.NewTagStore(database, changes)
@@ -65,6 +68,12 @@ func main() {
 	hub := core.NewHub()
 	var desktop *platform.Desktop
 	onSettingsChanged := func(keys []string) error {
+		for _, key := range keys {
+			if key == "datetime.timezone" {
+				applyTimezone(settingsStore)
+				break
+			}
+		}
 		if desktop == nil {
 			return nil
 		}
@@ -167,4 +176,26 @@ func main() {
 func fatal(message string, err error) {
 	fmt.Fprintf(os.Stderr, "%s: %v\n", message, err)
 	os.Exit(1)
+}
+
+// applyTimezone 将设置中的 IANA 时区应用到进程，影响提醒、时间戳与自动备份时间。
+// 留空表示跟随系统；非法时区保持系统时区，不阻断启动。
+func applyTimezone(settings *store.SettingsStore) {
+	follow, err := settings.Get("datetime.followSystemTimezone")
+	if err != nil || follow != "false" {
+		return
+	}
+	name, err := settings.Get("datetime.timezone")
+	if err != nil {
+		return
+	}
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return
+	}
+	location, err := time.LoadLocation(name)
+	if err != nil {
+		return
+	}
+	time.Local = location
 }
