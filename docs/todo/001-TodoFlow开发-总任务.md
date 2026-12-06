@@ -63,7 +63,7 @@
 
 ## 阻塞与例外
 
-- 当前环境无 Docker 守护进程：`docker compose config` 已通过官方 Compose v5.8.1 校验，镜像构建与容器启动需在具备 Docker 的机器验证。
+- 当前环境无 Docker 守护进程：`docker compose config` 已通过官方 Compose v5.8.1 校验；本机 WSL 仅有 Ubuntu（版本 1），`wsl --update` 安装 WSL2 内核超过 10 分钟无响应而终止，无法启动 Docker 容器。镜像构建与容器启动需在具备 Docker/WSL2 的机器验证。
 - GitHub Actions 工作流已通过 `actionlint` 语法检查，本地等价命令（构建、测试、交叉编译、安装包）均通过；但私有仓库的 Actions 任务因账户“最近付款失败或消费限额”未启动（run 47668173806 注解可查），无法在本机验证云端运行结果。
 - NSIS 已在本机安装并完成构建/静默安装/启动/卸载验证；macOS/Linux/ARM64 仅交叉编译通过，未实机运行。
 - 正式 Release 与五语言发布说明需用户明确授权后执行，当前不发布。
