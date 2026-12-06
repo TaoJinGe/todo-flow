@@ -143,15 +143,24 @@ func (s *UpdateService) Install(path string) error {
 
 // SignatureAvailable 如实报告更新签名验证是否配置。
 func (s *UpdateService) SignatureAvailable() bool {
-	return false
+	return update.SignatureAvailable()
 }
 
-// VerifySignature 在未配置公钥时明确返回未验证，而不是伪装成功。
+// VerifySignature 对已下载文件旁的 .sig 做 Ed25519 校验；未配置公钥时明确返回未验证。
 func (s *UpdateService) VerifySignature(path string) (bool, string) {
-	if !s.SignatureAvailable() {
+	if !update.SignatureAvailable() {
 		return false, "未配置更新签名公钥：已校验 SHA256 完整性，但未验证发布者签名"
 	}
-	return false, "签名验证不可用"
+	if path == "" {
+		path = s.DownloadedPath()
+	}
+	if path == "" {
+		return false, "没有可校验的更新包"
+	}
+	if err := update.VerifyFile(path, path+".sig"); err != nil {
+		return false, err.Error()
+	}
+	return true, "签名校验通过"
 }
 
 // OpenReleasesPage 在浏览器打开 Release 页面。

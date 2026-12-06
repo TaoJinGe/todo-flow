@@ -207,14 +207,17 @@ func (c *Checker) Download(info ReleaseInfo, dataDir string, progress func(downl
 		}
 	}
 	sumURL := ""
+	sigURL := ""
 	for _, a := range info.Assets {
 		if strings.EqualFold(a.Name, "SHA256SUMS.txt") {
 			sumURL = a.URL
-			break
+		}
+		if strings.EqualFold(a.Name, "SHA256SUMS.txt.sig") {
+			sigURL = a.URL
 		}
 	}
 	if sumURL != "" {
-		if err := verifyChecksum(c.Client, sumURL, target, filepath.Base(target)); err != nil {
+		if err := verifyChecksum(c.Client, sumURL, sigURL, target, filepath.Base(target)); err != nil {
 			_ = os.Remove(target)
 			return "", err
 		}

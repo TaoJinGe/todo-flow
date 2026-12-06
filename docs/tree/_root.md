@@ -23,3 +23,4 @@ scripts/ui-smoke.mjs —— WebView2 CDP 界面冒烟测试，覆盖路由/语�
 scripts/sync-e2e/main.go —— 双设备同步端到端验证脚本，覆盖注册/推送/拉取/墓碑/幂等（影响同步发布验收）
 scripts/checksums.ps1 —— 发布产物 SHA256 校验生成脚本（影响发布校验）
 tools/gen-web-schema/main.go —— 从 Go 设置 schema 生成 Web 设置镜像 JSON（影响两端设置一致性）
+tools/sign-update/main.go —— 发布校验清单 Ed25519 签名工具（影响发布安全）

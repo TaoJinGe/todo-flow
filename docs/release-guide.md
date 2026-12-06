@@ -41,13 +41,24 @@ git push origin v0.1.0
 
 ## 4. 更新签名
 
-当前仓库未配置发布签名密钥，客户端只校验 SHA256 完整性，并在设置中心如实显示“未配置签名公钥”。
+客户端支持分离式 Ed25519 签名：构建时注入公钥后，只信任经过验签的 `SHA256SUMS.txt`，再按清单校验安装包哈希。
 
-引入签名时：
+配置步骤（需要仓库管理员添加 Secrets）：
 
-1. 在本地生成 Ed25519 密钥对（私钥不提交、不写入日志）；
-2. 公钥通过构建参数注入客户端；
-3. CI 使用仓库 Secret 对 `SHA256SUMS.txt` 生成签名文件并随 Release 上传；
-4. 客户端下载后先校验 SHA256，再校验签名，失败时保留旧版本。
+1. 本地生成 Ed25519 私钥（32 字节种子），立即备份，不提交、不写入日志。
+2. 仓库 Secrets：
+   - `UPDATE_SIGNING_KEY`：base64 编码的 32 字节私钥种子；
+   - `UPDATE_PUBLIC_KEY`：base64 编码的公钥（同时用于构建客户端）。
+3. 提交并推送 `vX.Y.Z` 标签。发布工作流在生成 `SHA256SUMS.txt` 后自动执行：
+   `go run ./tools/sign-update -in bin/SHA256SUMS.txt -out bin/SHA256SUMS.txt.sig`
+   并把 `.sig` 随 Release 上传；构建客户端时通过 `-X .../app/update.PublicKeyBase64=<公钥>` 注入。
+4. 客户端下载更新时：若配置了公钥，必须先成功验签，否则拒绝安装；未配置公钥时只校验 SHA256，并在设置中心如实显示“未配置签名公钥”。
+
+本地手动签名与验签：
+
+```bash
+UPDATE_SIGNING_KEY=<base64 seed> go run ./tools/sign-update -in bin/SHA256SUMS.txt -out bin/SHA256SUMS.txt.sig
+go test ./app/update/ -run 'TestVerify' -v
+```
 
 在完成上述步骤前，不得对外宣称“已签名”或“签名已验证”。

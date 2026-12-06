@@ -2,6 +2,7 @@ package update
 
 import (
 	"bufio"
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -11,27 +12,47 @@ import (
 	"strings"
 )
 
-// verifyChecksum 下载 SHA256SUMS.txt 并校验目标文件。
-// 若清单中没有该文件，则返回错误（不放过未校验的安装包）。
-func verifyChecksum(client *http.Client, sumURL, filePath, fileName string) error {
-	req, err := http.NewRequest(http.MethodGet, sumURL, nil)
+// fetchBytes 下载小型文本资源（校验清单/签名），限制 1MB。
+func fetchBytes(client *http.Client, url string) ([]byte, error) {
+	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	req.Header.Set("User-Agent", "TodoFlow")
 	resp, err := client.Do(req)
 	if err != nil {
-		return fmt.Errorf("下载校验清单失败: %w", err)
+		return nil, err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("下载校验清单失败: %s", resp.Status)
+		return nil, fmt.Errorf("下载失败: %s", resp.Status)
+	}
+	return io.ReadAll(io.LimitReader(resp.Body, 1024*1024))
+}
+
+// verifyChecksum 下载 SHA256SUMS.txt 并校验目标文件。
+// 若构建配置了签名公钥，必须先验证清单签名，再信任清单中的哈希。
+func verifyChecksum(client *http.Client, sumURL, sigURL, filePath, fileName string) error {
+	sums, err := fetchBytes(client, sumURL)
+	if err != nil {
+		return fmt.Errorf("下载校验清单失败: %w", err)
+	}
+	if SignatureAvailable() {
+		if sigURL == "" {
+			return fmt.Errorf("发布缺少 SHA256SUMS.txt.sig，已拒绝安装")
+		}
+		signature, err := fetchBytes(client, sigURL)
+		if err != nil {
+			return fmt.Errorf("下载签名失败: %w", err)
+		}
+		if err := VerifyDetached(string(sums), string(signature)); err != nil {
+			return err
+		}
 	}
 	expected := ""
-	scanner := bufio.NewScanner(io.LimitReader(resp.Body, 1024*1024))
+	scanner := bufio.NewScanner(bytes.NewReader(sums))
 	for scanner.Scan() {
-		line := scanner.Text()
-		fields := strings.Fields(line)
+		fields := strings.Fields(scanner.Text())
 		if len(fields) != 2 {
 			continue
 		}

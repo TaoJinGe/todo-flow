@@ -75,7 +75,8 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force bin | Out-Null
           $version = "${env:GITHUB_REF_NAME}".TrimStart("v")
-          go build -tags production -trimpath -ldflags "-w -s -H windowsgui -X main.version=$version" -o bin/todoflow.exe .
+          $publicKey = "${{ secrets.UPDATE_PUBLIC_KEY }}"
+          go build -tags production -trimpath -ldflags "-w -s -H windowsgui -X main.version=$version -X github.com/TaoJinGe/todo-flow/app/update.PublicKeyBase64=$publicKey" -o bin/todoflow.exe .
       - name: 生成绿色版压缩包
         shell: pwsh
         run: |
@@ -83,7 +84,8 @@ jobs:
           Compress-Archive -Path bin/todoflow.exe -DestinationPath "bin/todoflow-$version-windows-amd64.zip" -Force
           # Windows ARM64 仅做交叉编译产物，发布说明中需标注未实机验证。
           $env:GOOS = "windows"; $env:GOARCH = "arm64"
-          go build -tags production -trimpath -ldflags "-w -s -H windowsgui -X main.version=$version" -o bin/todoflow-arm64.exe .
+          $publicKey = "${{ secrets.UPDATE_PUBLIC_KEY }}"
+          go build -tags production -trimpath -ldflags "-w -s -H windowsgui -X main.version=$version -X github.com/TaoJinGe/todo-flow/app/update.PublicKeyBase64=$publicKey" -o bin/todoflow-arm64.exe .
           $env:GOOS = "windows"; $env:GOARCH = "amd64"
           Compress-Archive -Path bin/todoflow-arm64.exe -DestinationPath "bin/todoflow-$version-windows-arm64.zip" -Force
       - name: 构建 NSIS 安装包
@@ -98,13 +100,18 @@ jobs:
       - name: 生成 SHA256SUMS
         shell: pwsh
         run: |
-          $files = Get-ChildItem bin -File | Where-Object { $_.Name -notlike "SHA256SUMS.txt" }
+          $files = Get-ChildItem bin -File | Where-Object { $_.Name -notlike "SHA256SUMS.txt*" -and $_.Name -notlike "*.sig" }
           $lines = foreach ($f in $files) {
             $hash = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
             "{0}  {1}" -f $hash, $f.Name
           }
           $lines | Set-Content bin/SHA256SUMS.txt -Encoding ascii
           Get-Content bin/SHA256SUMS.txt
+      - name: 签名校验清单（配置密钥时）
+        if: ${{ secrets.UPDATE_SIGNING_KEY != '' }}
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: go run ./tools/sign-update -in bin/SHA256SUMS.txt -out bin/SHA256SUMS.txt.sig
       - uses: actions/upload-artifact@v4
         with:
           name: windows-release
@@ -112,6 +119,7 @@ jobs:
             bin/*.zip
             bin/*-setup.exe
             bin/SHA256SUMS.txt
+            bin/*.sig
           if-no-files-found: error
 
   server:
@@ -170,4 +178,5 @@ jobs:
             artifacts/todoflow-*.zip \
             artifacts/todoflow-*-setup.exe \
             artifacts/SHA256SUMS*.txt \
+            artifacts/*.sig \
             artifacts/todoflow-server-*
