@@ -41,6 +41,7 @@
 - Web 验收：无头 Chrome + 真实 Go/PostgreSQL 服务端，注册/登录、创建任务、IndexedDB 持久化、刷新保持、任务同步到服务端 `entities` 表。
 - 安装包：NSIS 静默安装、启动、卸载实测；绿色版 zip 与 SHA256SUMS 生成。
 - 交叉编译：`production,purego` 标签下 darwin/amd64、darwin/arm64、linux/amd64、linux/arm64、windows/arm64 构建成功（未在目标平台实机运行）。
+- 交互补充验证：看板跨列拖拽（CDP 合成 DnD，刷新后保持）；设置搜索（输入“主题”出现“外观”结果）；专注开始后打开独立悬浮窗 `/#/focus-floating`，结束后写入 `focus_sessions`。
 
 ## 3. 进程与模块
 
