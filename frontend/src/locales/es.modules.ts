@@ -228,4 +228,18 @@ export default {
     syncNotConfigured: "El servidor de sincronización no está configurado",
     permissionDenied: "No tienes permiso para hacer esto",
   },
+  smart: {
+    section: "Listas inteligentes",
+    new: "Nueva lista inteligente",
+    edit: "Editar lista inteligente",
+    name: "Nombre",
+    namePlaceholder: "p. ej. Trabajo importante de la semana",
+    priority: "Prioridad",
+    tags: "Etiquetas",
+    dateFrom: "Fecha de inicio",
+    dateTo: "Fecha de fin",
+    keyword: "Palabra clave",
+    includeCompleted: "Incluir completadas",
+    nameRequired: "Introduce un nombre",
+  },
 };

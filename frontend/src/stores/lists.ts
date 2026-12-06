@@ -15,7 +15,10 @@ export const useListsStore = defineStore("lists", {
       return state.lists.filter((l) => l.kind === "folder");
     },
     taskLists(state): List[] {
-      return state.lists.filter((l) => l.kind !== "folder");
+      return state.lists.filter((l) => l.kind === "list");
+    },
+    smartLists(state): List[] {
+      return state.lists.filter((l) => l.kind === "smart");
     },
     inbox(state): List | undefined {
       return state.lists.find((l) => l.id === "inbox");

@@ -21,7 +21,7 @@ func (s *ListStore) Delete(id string) error {
 		}
 		movedTasks := []string{}
 		movedLists := []string{}
-		if cur.Kind == "list" {
+		if cur.Kind != "folder" {
 			rows, err := tx.Query(`SELECT id FROM tasks WHERE list_id = ? AND deleted_at = ''`, id)
 			if err != nil {
 				return err

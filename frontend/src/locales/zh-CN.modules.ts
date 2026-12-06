@@ -248,4 +248,18 @@ export default {
     syncNotConfigured: "尚未配置同步服务",
     permissionDenied: "没有权限执行此操作",
   },
+  smart: {
+    section: "智能清单",
+    new: "新建智能清单",
+    edit: "编辑智能清单",
+    name: "名称",
+    namePlaceholder: "例如：本周重要工作",
+    priority: "优先级",
+    tags: "标签",
+    dateFrom: "开始日期",
+    dateTo: "结束日期",
+    keyword: "关键词",
+    includeCompleted: "包含已完成",
+    nameRequired: "请输入智能清单名称",
+  },
 };

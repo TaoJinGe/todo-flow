@@ -218,4 +218,18 @@ export default {
     titleRequired: "請輸入任務標題", syncNotConfigured: "尚未設定同步服務",
     permissionDenied: "沒有權限執行此操作",
   },
+  smart: {
+    section: "智慧清單",
+    new: "新增智慧清單",
+    edit: "編輯智慧清單",
+    name: "名稱",
+    namePlaceholder: "例如：本週重要工作",
+    priority: "優先順序",
+    tags: "標籤",
+    dateFrom: "開始日期",
+    dateTo: "結束日期",
+    keyword: "關鍵字",
+    includeCompleted: "包含已完成",
+    nameRequired: "請輸入智慧清單名稱",
+  },
 };

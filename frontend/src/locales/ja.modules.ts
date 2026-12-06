@@ -224,4 +224,18 @@ export default {
     syncNotConfigured: "同期サーバーが設定されていません",
     permissionDenied: "この操作を行う権限がありません",
   },
+  smart: {
+    section: "スマートリスト",
+    new: "新しいスマートリスト",
+    edit: "スマートリストを編集",
+    name: "名前",
+    namePlaceholder: "例：今週の重要な仕事",
+    priority: "優先度",
+    tags: "タグ",
+    dateFrom: "開始日",
+    dateTo: "終了日",
+    keyword: "キーワード",
+    includeCompleted: "完了済みを含める",
+    nameRequired: "名前を入力してください",
+  },
 };

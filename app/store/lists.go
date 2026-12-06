@@ -104,7 +104,7 @@ func (s *ListStore) Create(in model.ListInput) (model.List, error) {
 	if strings.TrimSpace(l.Name) == "" {
 		return model.List{}, fmt.Errorf("清单名称不能为空")
 	}
-	if l.Kind != "list" && l.Kind != "folder" {
+	if l.Kind != "list" && l.Kind != "folder" && l.Kind != "smart" {
 		return model.List{}, fmt.Errorf("清单类型无效")
 	}
 	if l.Kind == "folder" {

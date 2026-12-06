@@ -7,6 +7,7 @@ import { useUiStore } from "../../stores/ui";
 import type { List } from "../../types";
 import AppIcon from "../common/AppIcon.vue";
 import ListEditorModal from "./ListEditorModal.vue";
+import SmartListModal from "./SmartListModal.vue";
 
 const { t } = useI18n();
 const lists = useListsStore();
@@ -17,6 +18,8 @@ const router = useRouter();
 const editorOpen = ref(false);
 const editorEditing = ref<List | null>(null);
 const editorKind = ref<"list" | "folder">("list");
+const smartOpen = ref(false);
+const smartEditing = ref<List | null>(null);
 const addMenuOpen = ref(false);
 const collapsed = ref<Record<string, boolean>>({});
 const dragId = ref("");
@@ -38,6 +41,12 @@ function openEdit(list: List) {
   editorEditing.value = list;
   editorKind.value = list.kind === "folder" ? "folder" : "list";
   editorOpen.value = true;
+}
+
+function openSmart(list: List | null = null) {
+  smartEditing.value = list;
+  smartOpen.value = true;
+  addMenuOpen.value = false;
 }
 
 function goList(id: string) {
@@ -85,6 +94,7 @@ async function createTaskFor(list: List) {
         <div v-if="addMenuOpen" class="add-menu">
           <button type="button" @click="openCreate('list')">{{ t("nav.newList") }}</button>
           <button type="button" @click="openCreate('folder')">{{ t("nav.newFolder") }}</button>
+          <button type="button" @click="openSmart(null)">{{ t("smart.new") }}</button>
         </div>
       </div>
     </div>
@@ -129,11 +139,38 @@ async function createTaskFor(list: List) {
 
     <p v-if="lists.lists.length === 0" class="empty">{{ t("common.loading") }}</p>
 
+    <div v-if="lists.smartLists.length > 0" class="smart-section">
+      <div class="head">
+        <span>{{ t("smart.section") }}</span>
+      </div>
+      <div
+        v-for="list in lists.smartLists"
+        :key="list.id"
+        class="list-row"
+        :class="{ active: activeListId === list.id }"
+        @dblclick="openSmart(list)"
+      >
+        <AppIcon name="filter" :size="14" />
+        <button type="button" class="list-name text-truncate" @click="goList(list.id)">
+          {{ list.name }}
+        </button>
+        <button type="button" class="row-action" @click.stop="openSmart(list)">
+          <AppIcon name="more" :size="15" />
+        </button>
+      </div>
+    </div>
+
     <ListEditorModal
       :open="editorOpen"
       :editing="editorEditing"
       :kind="editorKind"
       @close="editorOpen = false"
+      @saved="(id) => goList(id)"
+    />
+    <SmartListModal
+      :open="smartOpen"
+      :editing="smartEditing"
+      @close="smartOpen = false"
       @saved="(id) => goList(id)"
     />
   </div>
@@ -255,5 +292,10 @@ async function createTaskFor(list: List) {
   padding: 8px 10px;
   color: var(--text-muted);
   font-size: 12px;
+}
+.smart-section {
+  margin-top: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 4px;
 }
 </style>

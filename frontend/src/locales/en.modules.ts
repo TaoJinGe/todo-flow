@@ -220,4 +220,18 @@ export default {
     titleRequired: "Enter a task title", syncNotConfigured: "The sync server is not configured",
     permissionDenied: "You don't have permission to do this",
   },
+  smart: {
+    section: "Smart lists",
+    new: "New smart list",
+    edit: "Edit smart list",
+    name: "Name",
+    namePlaceholder: "e.g. Important work this week",
+    priority: "Priority",
+    tags: "Tags",
+    dateFrom: "Start date",
+    dateTo: "End date",
+    keyword: "Keyword",
+    includeCompleted: "Include completed",
+    nameRequired: "Please enter a name",
+  },
 };

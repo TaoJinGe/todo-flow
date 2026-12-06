@@ -8,6 +8,7 @@ import { useSettingsStore } from "../stores/settings";
 import { useUiStore } from "../stores/ui";
 import type { Task, TaskQuery } from "../types";
 import { taskInput, taskQuery } from "../utils/inputs";
+import { applySmartRule, parseSmartRule } from "../utils/smartList";
 import ListHeader from "../components/list/ListHeader.vue";
 import TaskRows from "../components/list/TaskRows.vue";
 import BoardView from "../components/board/BoardView.vue";
@@ -49,8 +50,18 @@ const title = computed(() => {
   return t(map[view.value] ?? "nav.all");
 });
 
-const query = computed<TaskQuery>(() =>
-  taskQuery({
+const query = computed<TaskQuery>(() => {
+  if (currentList.value?.kind === "smart") {
+    const base = taskQuery({
+      view: "all",
+      includeCompleted: showCompleted.value,
+      sortBy: sortBy.value,
+      groupBy: groupBy.value,
+      limit: 3000,
+    });
+    return applySmartRule(base, parseSmartRule(currentList.value.ruleJson));
+  }
+  return taskQuery({
     view: view.value,
     listId: listId.value,
     includeCompleted: showCompleted.value,
@@ -58,8 +69,8 @@ const query = computed<TaskQuery>(() =>
     sortBy: sortBy.value,
     groupBy: groupBy.value,
     limit: 3000,
-  }),
-);
+  });
+});
 
 async function reload() {
   await tasks.load(query.value, "list");
@@ -200,8 +211,8 @@ const groups = computed(() => (groupBy.value === "none" ? [] : tasks.groups));
     <div class="view-body">
       <BoardView
         v-if="boardMode"
-        :view="view"
-        :list-id="listId"
+        :view="currentList?.kind === 'smart' ? 'all' : view"
+        :list-id="currentList?.kind === 'smart' ? '' : listId"
         :show-completed="showCompleted"
         :group-by="groupBy === 'none' ? 'list' : groupBy"
         :sort-by="sortBy"

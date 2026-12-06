@@ -109,3 +109,17 @@
 - 关联功能：TAG_CREATE_001、TASK_UPDATE_001、BOARD_DRAG_001。
 - 风险等级：中
 - 验证方式：运行 `go test ./app/store -run TestTagsAndFilter`；界面给任务勾选 2 个标签再取消 1 个，断言 `task_tags` 只剩 1 条、详情 chip 正确、`changes` 新增 task；按标签过滤断言结果匹配。
+## SMART_LIST_001
+- FLOW_ID：SMART_LIST_001
+- 功能名称：创建智能清单并按规则筛选任务
+- 入口页面：侧栏「智能清单」→ 新建智能清单
+- 触发点：保存按钮 / 侧栏清单点击
+- 前端文件：frontend/src/components/layout/SmartListModal.vue、SidebarLists.vue、frontend/src/views/ListView.vue、frontend/src/utils/smartList.ts
+- 前端函数或事件：save() → lists.create/update；ListView query → applySmartRule()
+- API/后端入口：Wails ListService.Create / ListService.Update / TaskService.List
+- 后端核心文件：app/service/list_service.go、app/store/lists.go、app/store/tasks_query.go
+- 数据影响：lists.kind='smart'、lists.rule_json（优先级/标签/日期/关键词/是否含已完成）
+- 状态变化：lists.lists 新增/更新；ListView 当前查询合并规则条件；路由 /list/{id}
+- 关联功能：LIST_CREATE_001、LIST_UPDATE_001、TASK_SEARCH_001
+- 风险等级：中
+- 验证方式：UI 实测新建「智能测试清单」并自动进入该清单；运行 vitest src/utils/smartList.test.ts 5 个用例通过；规则包含优先级/标签/日期/关键词时查询条件生效

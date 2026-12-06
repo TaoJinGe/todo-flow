@@ -12,3 +12,5 @@ frontend/src/utils/nl.ts —— 自然语言解析：日期、时间、标签与
 frontend/src/utils/repeat.ts —— 重复规则的前端构造与文案（影响任务重复设置）（关联 FLOW_ID：TASK_REPEAT_001）
 frontend/src/utils/date.test.ts —— 日期工具单元测试（影响回归保护）
 frontend/src/utils/nl.test.ts —— 自然语言解析单元测试（影响回归保护）
+frontend/src/utils/smartList.ts —— 智能清单规则解析与查询合并，影响筛选语义（关联 FLOW_ID：SMART_LIST_001）
+frontend/src/utils/smartList.test.ts —— 智能清单规则与查询合并单测，影响筛选回归
