@@ -37,6 +37,8 @@
 - 关闭按钮行为 `window.closeAction=tray`：关闭后窗口隐藏、进程存活。
 - 开机自启：`general.startAtLogin=true` 时注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\todo-flow` 写入；设为 false 后移除此值。
 - 双设备同步：使用临时 PostgreSQL 16 实例 + 真实服务端 + 两个独立客户端数据库，验证注册、推送、拉取、跨设备删除墓碑、重复同步幂等全部通过（`scripts/sync-e2e`）。
+- 桌面端同步 UI：在真实服务端注册/登录，设置中心即时切换为已登录状态，设备列表与最后同步时间正确；在 UI 创建任务并点击“立即同步”，PostgreSQL `entities` 查询到任务（已实测）。
+- Docker 配置：官方 `docker compose config`（v5.8.1）解析通过；本机无 Docker 守护进程，容器启动与镜像构建未实测。
 - UI 验收：通过 WebView2 CDP 驱动真实窗口，验证 11 个路由页面、五语言切换、深色主题、侧栏折叠、看板/列表切换、快速添加任务、打开详情、勾选完成，运行期间无未捕获异常（`scripts/ui-smoke.mjs`）。
 - Web 验收：无头 Chrome + 真实 Go/PostgreSQL 服务端，注册/登录、创建任务、IndexedDB 持久化、刷新保持、任务同步到服务端 `entities` 表。
 - 安装包：NSIS 静默安装、启动、卸载实测；绿色版 zip 与 SHA256SUMS 生成。

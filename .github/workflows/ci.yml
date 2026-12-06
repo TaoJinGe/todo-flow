@@ -56,6 +56,12 @@ jobs:
       - run: go vet ./...
       - run: go test ./... -count=1
       - run: go build -trimpath -o bin/todoflow-server ./cmd/server
+      - name: 校验 Compose 配置
+        working-directory: .
+        env:
+          POSTGRES_PASSWORD: ci-password
+          JWT_SECRET: ci-secret-key-with-at-least-32-characters
+        run: docker compose -f docker/docker-compose.yml config > /dev/null
 
   frontend:
     name: 前端类型检查、测试与构建
