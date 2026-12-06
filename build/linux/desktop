@@ -1,13 +1,13 @@
 [Desktop Entry]
 Version=1.0
 Name=Todo Flow
-Comment=A TodoFlow application
+Comment=Offline-first tasks and personal time management
 # The Exec line includes %u to pass the URL to the application
-Exec=/usr/local/bin/todoflow.exe %u
+Exec=/usr/local/bin/todoflow %u
 Terminal=false
 Type=Application
-Icon=todoflow.exe
+Icon=todoflow
 Categories=Utility;
-StartupWMClass=todoflow.exe
+StartupWMClass=todoflow
 
  

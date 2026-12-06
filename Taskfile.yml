@@ -1,4 +1,4 @@
-version: '3'
+﻿version: '3'
 
 vars:
   APP_NAME: "todoflow"
@@ -86,12 +86,12 @@ tasks:
     deps:
       - task: build:desktop
     cmds:
-      - pwsh -NoProfile -Command "Compress-Archive -Path '{{.BIN_DIR}}/{{.APP_NAME}}.exe' -DestinationPath '{{.BIN_DIR}}/{{.APP_NAME}}-{{.VERSION}}-windows-amd64.zip' -Force"
+      - powershell -NoProfile -Command "Compress-Archive -Path '{{.BIN_DIR}}/{{.APP_NAME}}.exe' -DestinationPath '{{.BIN_DIR}}/{{.APP_NAME}}-{{.VERSION}}-windows-amd64.zip' -Force"
 
   checksums:
     summary: Generates SHA256SUMS.txt for release artifacts
     cmds:
-      - pwsh -NoProfile -Command "Get-ChildItem '{{.BIN_DIR}}' -File | Where-Object { $_.Name -notlike 'SHA256SUMS.txt' } | Get-FileHash -Algorithm SHA256 | ForEach-Object { '{0}  {1}' -f $_.Hash.ToLower(), (Split-Path $_.Path -Leaf) } | Set-Content '{{.BIN_DIR}}/SHA256SUMS.txt' -Encoding ascii"
+      - powershell -NoProfile -ExecutionPolicy Bypass -File scripts/checksums.ps1 -Dir "{{.BIN_DIR}}"
 
   clean:
     summary: Removes build outputs

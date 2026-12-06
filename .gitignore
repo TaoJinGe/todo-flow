@@ -1,8 +1,10 @@
-# Build outputs
+﻿# Build outputs
 .task
 bin/
 dist/
 build/linux/appimage/build
+build/ios/
+build/android/
 build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
 *.syso
 *.exe

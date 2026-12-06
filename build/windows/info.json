@@ -7,11 +7,11 @@
 		"0409": {
 			"FileVersion": "0.1.0",
 			"ProductVersion": "0.1.0",
-			"CompanyName": "My Company",
-			"FileDescription": "A TodoFlow application",
-			"LegalCopyright": "© 2026, My Company",
+			"CompanyName": "Todo Flow",
+			"FileDescription": "Offline-first tasks and personal time management",
+			"LegalCopyright": "(c) 2026, Todo Flow",
 			"ProductName": "Todo Flow",
-			"Comments": "This is a comment"
+			"Comments": "Todo Flow desktop client"
 		}
 	}
 }
