@@ -6,8 +6,14 @@ import TaskCard from "../task/TaskCard.vue";
 import AppIcon from "../common/AppIcon.vue";
 
 const props = withDefaults(
-  defineProps<{ column: TaskGroup; width: number; showCount: boolean }>(),
-  { showCount: true },
+  defineProps<{
+    column: TaskGroup;
+    width: number;
+    showCount: boolean;
+    draggableColumn?: boolean;
+    collapsed?: boolean;
+  }>(),
+  { showCount: true, draggableColumn: false, collapsed: false },
 );
 const emit = defineEmits<{
   dragStart: [taskId: string];
@@ -15,6 +21,9 @@ const emit = defineEmits<{
   addTask: [title: string];
   toggle: [taskId: string];
   select: [taskId: string];
+  columnDragStart: [key: string];
+  columnDrop: [key: string];
+  toggleCollapse: [key: string];
 }>();
 
 const { t } = useI18n();
@@ -75,25 +84,54 @@ function onDragStart(event: DragEvent, taskId: string) {
   event.dataTransfer!.effectAllowed = "move";
   emit("dragStart", taskId);
 }
+
+function onColumnDragStart(event: DragEvent) {
+  if (!props.draggableColumn) return;
+  event.dataTransfer?.setData("text/plain", `column:${props.column.key}`);
+  event.dataTransfer!.effectAllowed = "move";
+  emit("columnDragStart", props.column.key);
+}
+
+function onColumnDrop(event: DragEvent) {
+  if (!props.draggableColumn) return;
+  event.preventDefault();
+  event.stopPropagation();
+  emit("columnDrop", props.column.key);
+}
 </script>
 
 <template>
   <section
     class="column"
-    :class="{ 'drop-active': dropActive }"
-    :style="{ width: `${width}px` }"
+    :class="{ 'drop-active': dropActive, collapsed: props.collapsed }"
+    :style="{ width: props.collapsed ? '56px' : `${width}px` }"
     @dragover="onDragOver"
     @dragleave="dropActive = false"
     @drop="onDrop"
   >
-    <header class="col-head">
-      <span class="name text-truncate">{{ label }}</span>
-      <span v-if="showCount" class="count">{{ visibleTasks.length }}</span>
-      <button type="button" class="add" :title="t('board.addTask')" @click="beginAdd">
+    <header
+      class="col-head"
+      :class="{ draggable: draggableColumn }"
+      :draggable="draggableColumn"
+      @dragstart="onColumnDragStart"
+      @dragover.prevent
+      @drop="onColumnDrop"
+    >
+      <button
+        type="button"
+        class="collapse"
+        :title="props.collapsed ? t('view.expandAll') : t('view.collapseAll')"
+        @click.stop="emit('toggleCollapse', column.key)"
+      >
+        <AppIcon :name="props.collapsed ? 'chevronRight' : 'chevronDown'" :size="13" />
+      </button>
+      <span v-if="!props.collapsed" class="name text-truncate">{{ label }}</span>
+      <span v-if="!props.collapsed && showCount" class="count">{{ visibleTasks.length }}</span>
+      <button v-if="!props.collapsed" type="button" class="add" :title="t('board.addTask')" @click="beginAdd">
         <AppIcon name="plus" :size="15" />
       </button>
     </header>
-    <div class="col-body scroll">
+    <div v-show="!props.collapsed" class="col-body scroll">
       <div v-if="adding" class="quick-add">
         <input
           ref="inputRef"
@@ -147,6 +185,18 @@ function onDragStart(event: DragEvent, taskId: string) {
   gap: 6px;
   padding: 9px 10px;
   border-bottom: 1px solid var(--border);
+}
+.col-head.draggable {
+  cursor: grab;
+}
+.collapse {
+  color: var(--text-muted);
+  padding: 1px;
+  flex: none;
+}
+.column.collapsed .col-head {
+  justify-content: center;
+  padding: 9px 4px;
 }
 .name {
   font-size: 12px;

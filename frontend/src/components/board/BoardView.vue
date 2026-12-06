@@ -26,6 +26,13 @@ const ui = useUiStore();
 const { t } = useI18n();
 
 const dragTaskId = ref("");
+const columnDragKey = ref("");
+const hideEmpty = ref(false);
+const collapsed = ref<Record<string, boolean>>({});
+
+function toggleCollapse(key: string) {
+  collapsed.value = { ...collapsed.value, [key]: !collapsed.value[key] };
+}
 
 const query = computed<TaskQuery>(() =>
   taskQuery({
@@ -108,29 +115,51 @@ async function toggle(taskId: string) {
   if (task) await tasks.toggleDone(task);
 }
 
-const columns = computed(() => {
-  if (!tasks.groups.length) return [];
-  return settings.showTaskCounts ? tasks.groups : tasks.groups;
-});
+const columns = computed(() => tasks.groups);
+
+const visibleColumns = computed(() =>
+  columns.value.filter((column) => !hideEmpty.value || (column.tasks ?? []).length > 0),
+);
+
+async function onColumnDrop(targetKey: string) {
+  const source = columnDragKey.value;
+  columnDragKey.value = "";
+  if (!source || source === targetKey || props.groupBy !== "list") return;
+  const order = columns.value.map((column) => column.key).filter((key) => key !== source);
+  const index = order.indexOf(targetKey);
+  order.splice(index < 0 ? order.length : index, 0, source);
+  await lists.reorder(order);
+  await reload();
+}
 </script>
 
 <template>
   <div class="board">
+    <div class="board-tools">
+      <button type="button" @click="hideEmpty = !hideEmpty">
+        {{ hideEmpty ? t("board.showEmpty") : t("board.hideEmpty") }}
+      </button>
+    </div>
     <div class="scroller">
       <BoardColumn
-        v-for="column in columns"
+        v-for="column in visibleColumns"
         :key="column.key"
         :column="column"
         :width="settings.boardColumnWidth"
         :show-completed="showCompleted"
         :show-count="settings.showTaskCounts"
+        :draggable-column="groupBy === 'list'"
+        :collapsed="Boolean(collapsed[column.key])"
         @drag-start="startDrag"
         @drop-task="dropTo(column.key)"
+        @column-drag-start="columnDragKey = $event"
+        @column-drop="onColumnDrop"
+        @toggle-collapse="toggleCollapse"
         @add-task="(title) => addTo(column.key, title)"
         @toggle="toggle"
         @select="tasks.select($event)"
       />
-      <div v-if="columns.length === 0" class="empty">
+      <div v-if="visibleColumns.length === 0" class="empty">
         <EmptyState :title="t('task.noTasks')" :hint="t('task.noTasksHint')" />
       </div>
     </div>
@@ -142,6 +171,20 @@ const columns = computed(() => {
   height: 100%;
   display: flex;
   min-height: 0;
+  position: relative;
+}
+.board-tools {
+  position: absolute;
+  right: 18px;
+  top: 6px;
+  z-index: 6;
+}
+.board-tools button {
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
 }
 .scroller {
   display: flex;
