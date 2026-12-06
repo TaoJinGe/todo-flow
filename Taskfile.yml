@@ -1,4 +1,4 @@
-﻿version: '3'
+version: '3'
 
 vars:
   APP_NAME: "todoflow"
@@ -87,6 +87,22 @@ tasks:
       - task: build:desktop
     cmds:
       - powershell -NoProfile -Command "Compress-Archive -Path '{{.BIN_DIR}}/{{.APP_NAME}}.exe' -DestinationPath '{{.BIN_DIR}}/{{.APP_NAME}}-{{.VERSION}}-windows-amd64.zip' -Force"
+
+  build:cross:
+    summary: Cross-compiles the desktop binary for another OS/arch using the purego build tag
+    desc: 'Usage: task build:cross GOOS=darwin GOARCH=arm64 (runtime not verified on the target platform)'
+    env:
+      GOOS: '{{.GOOS}}'
+      GOARCH: '{{.GOARCH}}'
+      CGO_ENABLED: '0'
+    cmds:
+      - cmd: powershell -NoProfile -Command "New-Item -ItemType Directory -Force '{{.BIN_DIR}}/cross' | Out-Null"
+        platforms: [windows]
+      - cmd: mkdir -p "{{.BIN_DIR}}/cross"
+        platforms: [linux, darwin]
+      - 'go build -tags "production,purego" -trimpath -ldflags "-w -s -X main.version={{.VERSION}}" -o "{{.BIN_DIR}}/cross/{{.APP_NAME}}-{{.GOOS}}-{{.GOARCH}}{{if eq .GOOS "windows"}}.exe{{end}}" .'
+    requires:
+      vars: [GOOS, GOARCH]
 
   checksums:
     summary: Generates SHA256SUMS.txt for release artifacts

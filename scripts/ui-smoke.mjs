@@ -137,6 +137,25 @@ async function main() {
     })()
   `);
 
+  // 看板 / 列表切换（真实渲染列与行）
+  await goto("#/today");
+  const boardClicked = await evaluate(`
+    (() => {
+      const el = [...document.querySelectorAll("button")].find((node) => (node.title || "") === "看板");
+      if (!el) return false; el.click(); return true;
+    })()
+  `);
+  await sleep(900);
+  check("切换到看板", boardClicked === true && (await evaluate('document.querySelectorAll(".column").length')) > 0);
+  const listClicked = await evaluate(`
+    (() => {
+      const el = [...document.querySelectorAll("button")].find((node) => (node.title || "") === "列表");
+      if (!el) return false; el.click(); return true;
+    })()
+  `);
+  await sleep(700);
+  check("切换回列表", listClicked === true && (await evaluate('document.querySelectorAll(".row").length')) > 0);
+
   // 任务闭环：快速添加 → 出现在列表 → 打开详情 → 勾选完成 → 取消完成。
   await goto("#/today");
   const taskTitle = "UI 自动化任务";

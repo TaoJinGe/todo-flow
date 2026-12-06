@@ -81,6 +81,11 @@ jobs:
         run: |
           $version = "${env:GITHUB_REF_NAME}".TrimStart("v")
           Compress-Archive -Path bin/todoflow.exe -DestinationPath "bin/todoflow-$version-windows-amd64.zip" -Force
+          # Windows ARM64 仅做交叉编译产物，发布说明中需标注未实机验证。
+          $env:GOOS = "windows"; $env:GOARCH = "arm64"
+          go build -tags production -trimpath -ldflags "-w -s -H windowsgui -X main.version=$version" -o bin/todoflow-arm64.exe .
+          $env:GOOS = "windows"; $env:GOARCH = "amd64"
+          Compress-Archive -Path bin/todoflow-arm64.exe -DestinationPath "bin/todoflow-$version-windows-arm64.zip" -Force
       - name: 构建 NSIS 安装包
         shell: pwsh
         run: |

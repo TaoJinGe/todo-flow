@@ -13,7 +13,8 @@
    - `README.zh-TW.md`
    - `README.ja.md`
 4. 每份发布说明包含：顶部语言导航、新增功能、问题修复、优化改进、下载地址、安装说明、更新说明、安全提示。下载链接直接指向当前版本真实附件。
-5. 更新 `docs/releases/README.md` 的版本列表。
+5. Windows ARM64 绿色版为交叉编译产物，发布说明必须标注“未在 ARM64 实机验证”；macOS/Linux 当前不发布安装包。
+6. 更新 `docs/releases/README.md` 的版本列表。
 
 ## 2. 打标签与自动构建
 
