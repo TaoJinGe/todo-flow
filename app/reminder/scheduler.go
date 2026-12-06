@@ -18,6 +18,8 @@ import (
 type Notifier interface {
 	Notify(title, body string)
 	Language() string
+	// NotificationsSuppressed 表示当前处于免打扰或通知关闭状态；此时不消费提醒，待恢复后补发。
+	NotificationsSuppressed() bool
 }
 
 // Scheduler 周期扫描待触发提醒并发出系统通知。
@@ -60,6 +62,10 @@ func (s *Scheduler) Stop() {
 
 func (s *Scheduler) tick() {
 	if s.notifier == nil {
+		return
+	}
+	// 免打扰或通知关闭时不消费提醒，恢复后下一轮补发，避免提醒永久丢失。
+	if s.notifier.NotificationsSuppressed() {
 		return
 	}
 	s.fireTaskReminders()

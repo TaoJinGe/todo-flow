@@ -244,6 +244,11 @@ func (d *Desktop) inDND() bool {
 	return InDNDWindow(time.Now(), start, end)
 }
 
+// NotificationsSuppressed 报告通知是否被总开关或免打扰压制。
+func (d *Desktop) NotificationsSuppressed() bool {
+	return !d.settings.Bool("notifications.enabled") || d.inDND()
+}
+
 // SetSyncState 更新托盘上的同步状态提示。
 func (d *Desktop) SetSyncState(state string) {
 	d.syncState = state

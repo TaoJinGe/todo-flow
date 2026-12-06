@@ -13,8 +13,9 @@ import (
 )
 
 type fakeNotifier struct {
-	titles []string
-	bodies []string
+	titles     []string
+	bodies     []string
+	suppressed bool
 }
 
 func (f *fakeNotifier) Notify(title, body string) {
@@ -23,6 +24,8 @@ func (f *fakeNotifier) Notify(title, body string) {
 }
 
 func (f *fakeNotifier) Language() string { return "zh-CN" }
+
+func (f *fakeNotifier) NotificationsSuppressed() bool { return f.suppressed }
 
 type env struct {
 	db       *db.DB
@@ -84,6 +87,38 @@ func TestFireTaskReminderMarksSent(t *testing.T) {
 	s.tick()
 	if len(fake.titles) != 1 {
 		t.Fatalf("duplicate notification fired")
+	}
+}
+
+func TestReminderDeferredWhileSuppressed(t *testing.T) {
+	e := setup(t)
+	task, err := e.tasks.Create(TaskInput("免打扰提醒"), true)
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	past := time.Now().Add(-time.Minute).UTC().Format(time.RFC3339)
+	if _, err := e.tasks.AddReminder(task.ID, -1, past); err != nil {
+		t.Fatalf("add reminder: %v", err)
+	}
+	fake := &fakeNotifier{suppressed: true}
+	s := New(e.db, fake, e.settings, e.changes, core.NewHub())
+	s.tick()
+	if len(fake.titles) != 0 {
+		t.Fatalf("suppressed notification should not fire")
+	}
+	var sent int
+	_ = e.db.SQL.QueryRow(`SELECT sent FROM reminders WHERE task_id = ?`, task.ID).Scan(&sent)
+	if sent != 0 {
+		t.Fatalf("reminder should stay pending while suppressed, got sent=%d", sent)
+	}
+	fake.suppressed = false
+	s.tick()
+	if len(fake.titles) != 1 {
+		t.Fatalf("expected deferred reminder after un-suppress, got %d", len(fake.titles))
+	}
+	_ = e.db.SQL.QueryRow(`SELECT sent FROM reminders WHERE task_id = ?`, task.ID).Scan(&sent)
+	if sent != 1 {
+		t.Fatalf("reminder should be sent after un-suppress")
 	}
 }
 
