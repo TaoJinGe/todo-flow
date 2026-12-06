@@ -123,6 +123,7 @@ export interface PlatformAdapter {
     deleteAttachment(id: string): Promise<void>;
     pickFolder(): Promise<string>;
     pickSaveFile(defaultName: string): Promise<string>;
+    pickImportFile(): Promise<string>;
   };
   events: {
     on(name: string, callback: (data: any) => void): () => void;

@@ -51,4 +51,19 @@ func (d *Desktop) PickSaveFile(defaultName string) (string, error) {
 	return path, nil
 }
 
+// PickImportFile 选择导入文件（JSON / CSV / ICS）。
+func (d *Desktop) PickImportFile() (string, error) {
+	dialog := d.App.Dialog.OpenFile()
+	dialog.SetTitle("选择导入文件")
+	dialog.AddFilter("Todo Flow 导入", "*.json;*.csv;*.ics")
+	if d.Window != nil {
+		dialog.AttachToWindow(d.Window)
+	}
+	path, err := dialog.PromptForSingleSelection()
+	if err != nil {
+		return "", fmt.Errorf("选择导入文件失败: %w", err)
+	}
+	return path, nil
+}
+
 var _ = application.DialogType(0)

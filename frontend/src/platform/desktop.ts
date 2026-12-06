@@ -176,6 +176,7 @@ export const desktopAdapter: PlatformAdapter = {
     deleteAttachment: (id: string) => DesktopService.DeleteAttachment(id),
     pickFolder: () => DesktopService.PickFolder(),
     pickSaveFile: (defaultName: string) => DesktopService.PickSaveFile(defaultName),
+    pickImportFile: () => DesktopService.PickImportFile(),
   },
   events: {
     // Wails v3 的回调参数是 WailsEvent（{name,data}），这里统一解包为 data，

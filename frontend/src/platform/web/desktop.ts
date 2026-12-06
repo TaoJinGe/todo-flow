@@ -53,6 +53,7 @@ export function createWebDesktop(): PlatformAdapter["desktop"] {
     deleteAttachment: () => unsupported(),
     pickFolder: () => unsupported(),
     pickSaveFile: () => unsupported(),
+    pickImportFile: () => unsupported(),
   };
   return methods as unknown as PlatformAdapter["desktop"];
 }

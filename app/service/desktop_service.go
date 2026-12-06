@@ -236,6 +236,11 @@ func (s *DesktopService) PickSaveFile(defaultName string) (string, error) {
 	return s.desktop.PickSaveFile(defaultName)
 }
 
+// PickImportFile 选择导入文件（JSON/CSV/ICS）。
+func (s *DesktopService) PickImportFile() (string, error) {
+	return s.desktop.PickImportFile()
+}
+
 // Restart 提示后退出（用于需要重启的设置）。
 func (s *DesktopService) Restart() {
 	s.desktop.RequestQuit()

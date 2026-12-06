@@ -43,19 +43,15 @@ async function previewImport() {
     ui.toast(t("settings.desktopOnly"), "error");
     return;
   }
-  const input = window.prompt(t("data.importPathPrompt"), "");
-  if (input === null) return;
-  const path = input.trim();
-  if (!path) {
-    ui.toast(t("data.importPathRequired"), "error");
-    return;
-  }
   busy.value = "preview";
   try {
+    const path = (await platform.desktop.pickImportFile())?.trim();
+    if (!path) return;
     const result = await platform.backup.importFile(path, false);
     previewPath.value = path;
     preview.value = result;
   } catch (err) {
+    if (isCancelError(err)) return;
     ui.toast(t("data.importFailed", { message: errorText(err) }), "error", 5200);
   } finally {
     busy.value = "";
