@@ -178,7 +178,10 @@ export const desktopAdapter: PlatformAdapter = {
     pickSaveFile: (defaultName: string) => DesktopService.PickSaveFile(defaultName),
   },
   events: {
-    on: (name: string, callback: (data: any) => void) => Events.On(name, callback),
+    // Wails v3 的回调参数是 WailsEvent（{name,data}），这里统一解包为 data，
+    // 使桌面与 Web 适配器对上层保持同一签名。
+    on: (name: string, callback: (data: any) => void) =>
+      Events.On(name, (event: { data?: unknown }) => callback(event?.data)),
     emit: async (name: string, data?: any) => {
       await Events.Emit(name, data);
     },
