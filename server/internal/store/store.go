@@ -18,7 +18,12 @@ var (
 	ErrNotFound = errors.New("not found")
 	// ErrDuplicate means a unique constraint (for example email) was violated.
 	ErrDuplicate = errors.New("duplicate")
+	// ErrQuotaExceeded means the user's synced entity quota would be exceeded.
+	ErrQuotaExceeded = errors.New("sync entity quota exceeded")
 )
+
+// MaxEntitiesPerUser bounds per-user synced entity growth (snapshots + tombstones).
+var MaxEntitiesPerUser = 100000
 
 // UserRepository is the account persistence boundary.
 type UserRepository interface {

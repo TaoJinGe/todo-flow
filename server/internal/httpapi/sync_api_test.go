@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/TaoJinGe/todo-flow/server/internal/model"
+	"github.com/TaoJinGe/todo-flow/server/internal/store"
 )
 
 func TestPushIdempotencyConflictAndTombstone(t *testing.T) {
@@ -237,5 +238,23 @@ func TestPushRejectsOversizedPayload(t *testing.T) {
 	status, _ := api.push(t, user.AccessToken, user.DeviceID, []pushMutationBody{mutation})
 	if status != http.StatusBadRequest {
 		t.Fatalf("status = %d, want 400", status)
+	}
+}
+
+func TestPushQuotaExceededMapsTo413(t *testing.T) {
+	old := store.MaxEntitiesPerUser
+	store.MaxEntitiesPerUser = 1
+	defer func() { store.MaxEntitiesPerUser = old }()
+
+	api := newTestAPI(t)
+	user := api.register(t, "quota@example.com", "correct-password")
+	base := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+	mutations := []pushMutationBody{
+		{MutationID: "q1", Entity: model.EntityTask, EntityID: "t1", Op: "upsert", Payload: payloadAt("one", base), UpdatedAt: base},
+		{MutationID: "q2", Entity: model.EntityTask, EntityID: "t2", Op: "upsert", Payload: payloadAt("two", base), UpdatedAt: base},
+	}
+	status, _ := api.push(t, user.AccessToken, user.DeviceID, mutations)
+	if status != http.StatusRequestEntityTooLarge {
+		t.Fatalf("status = %d, want 413", status)
 	}
 }

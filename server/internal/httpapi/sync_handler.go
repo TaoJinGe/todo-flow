@@ -12,6 +12,7 @@ import (
 
 	"github.com/TaoJinGe/todo-flow/server/internal/model"
 	"github.com/TaoJinGe/todo-flow/server/internal/service"
+	"github.com/TaoJinGe/todo-flow/server/internal/store"
 )
 
 const (
@@ -91,6 +92,11 @@ func (h *SyncHandler) Push(c *gin.Context) {
 
 	response, err := h.sync.Push(c.Request.Context(), user.ID, mutations)
 	if err != nil {
+		if errors.Is(err, store.ErrQuotaExceeded) {
+			respondError(c, http.StatusRequestEntityTooLarge, "quota_exceeded",
+				fmt.Sprintf("sync entity quota exceeded (max %d)", store.MaxEntitiesPerUser))
+			return
+		}
 		internalError(c, err)
 		return
 	}

@@ -17,6 +17,26 @@ func (s *Store) Push(_ context.Context, userID uuid.UUID, mutations []model.Muta
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	count := 0
+	for key := range s.entities {
+		if key.userID == userID {
+			count++
+		}
+	}
+	newKeys := map[entityKey]bool{}
+	for _, mutation := range mutations {
+		if _, duplicate := s.mutations[mutationKey{userID: userID, mutationID: mutation.MutationID}]; duplicate {
+			continue
+		}
+		key := entityKey{userID: userID, entity: mutation.Entity, entityID: mutation.EntityID}
+		if _, exists := s.entities[key]; !exists {
+			newKeys[key] = true
+		}
+	}
+	if count+len(newKeys) > store.MaxEntitiesPerUser {
+		return nil, store.ErrQuotaExceeded
+	}
+
 	results := make([]model.PushResult, 0, len(mutations))
 	for _, mutation := range mutations {
 		key := mutationKey{userID: userID, mutationID: mutation.MutationID}

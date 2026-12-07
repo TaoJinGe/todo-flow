@@ -29,9 +29,13 @@ func (s *Store) Push(ctx context.Context, userID uuid.UUID, mutations []model.Mu
 		return nil, fmt.Errorf("lock user sync stream: %w", err)
 	}
 
+	var entityCount int
+	if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM entities WHERE user_id = $1::uuid`, userIDText).Scan(&entityCount); err != nil {
+		return nil, fmt.Errorf("count entities: %w", err)
+	}
 	results := make([]model.PushResult, 0, len(mutations))
 	for _, mutation := range mutations {
-		result, err := applyMutation(ctx, tx, userIDText, mutation)
+		result, err := applyMutation(ctx, tx, userIDText, mutation, &entityCount)
 		if err != nil {
 			return nil, err
 		}
@@ -44,7 +48,7 @@ func (s *Store) Push(ctx context.Context, userID uuid.UUID, mutations []model.Mu
 	return results, nil
 }
 
-func applyMutation(ctx context.Context, tx pgx.Tx, userID string, mutation model.Mutation) (model.PushResult, error) {
+func applyMutation(ctx context.Context, tx pgx.Tx, userID string, mutation model.Mutation, entityCount *int) (model.PushResult, error) {
 	var duplicateSeq int64
 	err := tx.QueryRow(ctx,
 		`SELECT seq FROM sync_mutations WHERE user_id = $1::uuid AND mutation_id = $2`,
@@ -101,9 +105,15 @@ func applyMutation(ctx context.Context, tx pgx.Tx, userID string, mutation model
 		}, nil
 	}
 
+	if !exists && *entityCount >= store.MaxEntitiesPerUser {
+		return model.PushResult{}, store.ErrQuotaExceeded
+	}
 	seq, err := writeEntity(ctx, tx, userID, mutation, exists)
 	if err != nil {
 		return model.PushResult{}, err
+	}
+	if !exists {
+		*entityCount++
 	}
 	if _, err := tx.Exec(ctx,
 		`INSERT INTO sync_mutations (user_id, mutation_id, seq) VALUES ($1::uuid, $2, $3)`,

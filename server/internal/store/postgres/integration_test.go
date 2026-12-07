@@ -205,4 +205,15 @@ func TestPostgresIntegration(t *testing.T) {
 	if until, _ := st.LoginLock(ctx, lockedEmail); !until.IsZero() {
 		t.Fatal("lock should be cleared")
 	}
+
+	oldQuota := store.MaxEntitiesPerUser
+	store.MaxEntitiesPerUser = 1
+	defer func() { store.MaxEntitiesPerUser = oldQuota }()
+	quotaMutation := model.Mutation{
+		MutationID: "quota-1", Entity: model.EntityTask, EntityID: "quota-task", Op: "upsert",
+		Payload: []byte(`{"title":"quota"}`), UpdatedAt: time.Now().UTC(),
+	}
+	if _, err := st.Push(ctx, alice.ID, []model.Mutation{quotaMutation}); !errors.Is(err, store.ErrQuotaExceeded) {
+		t.Fatalf("expected quota exceeded, got %v", err)
+	}
 }
