@@ -182,6 +182,7 @@ export default {
     emptyColumn: "暫無任務",
     columnCount: "{n} 個任務",
     hideEmpty: "隱藏空欄",
+    ungrouped: "未分組",
     showEmpty: "顯示空欄",
     columnWidth: "欄寬",
     newColumn: "新增欄",

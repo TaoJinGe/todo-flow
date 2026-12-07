@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -100,8 +100,8 @@ function createTask() {
   padding: 8px 10px;
   margin-bottom: 8px;
   border-radius: 7px;
-  background: var(--accent);
-  color: var(--accent-contrast);
+  background: transparent;
+  color: var(--accent);
   font-weight: 500;
 }
 .quick-add:hover {
@@ -110,7 +110,7 @@ function createTask() {
 .quick-add kbd {
   margin-left: auto;
   font-size: 11px;
-  background: rgba(255, 255, 255, 0.24);
+  background: var(--bg-hover);
   border-radius: 4px;
   padding: 1px 5px;
   font-family: inherit;
@@ -119,9 +119,11 @@ function createTask() {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 10px;
+  padding: 8px 10px;
   border-radius: 6px;
   color: var(--text-secondary);
+  font-size: 13px;
+  min-height: 36px;
   text-align: left;
 }
 .nav-item .label {

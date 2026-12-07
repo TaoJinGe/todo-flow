@@ -182,6 +182,7 @@ export default {
     emptyColumn: "タスクなし",
     columnCount: "{n} 件のタスク",
     hideEmpty: "空の列を隠す",
+    ungrouped: "未分類",
     showEmpty: "空の列を表示",
     columnWidth: "列の幅",
     newColumn: "新しい列",

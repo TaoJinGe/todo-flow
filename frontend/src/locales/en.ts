@@ -182,6 +182,7 @@ export default {
     emptyColumn: "No tasks",
     columnCount: "{n} tasks",
     hideEmpty: "Hide empty columns",
+    ungrouped: "Ungrouped",
     showEmpty: "Show empty columns",
     columnWidth: "Column width",
     newColumn: "New column",

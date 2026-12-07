@@ -38,6 +38,10 @@ watch(
 <template>
   <div class="rows scroll">
     <template v-if="!grouped">
+      <div v-if="rows.length" class="section-head">
+        <span>{{ t("board.ungrouped") }}</span>
+        <span class="section-count">{{ rows.length }}</span>
+      </div>
       <div
         v-for="task in visibleRows"
         :key="task.id"
@@ -145,5 +149,23 @@ watch(
 .row-wrap {
   content-visibility: auto;
   contain-intrinsic-size: auto 46px;
+}
+</style>
+
+<style scoped>
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px 0 36px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.section-count {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
 }
 </style>

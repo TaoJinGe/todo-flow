@@ -169,6 +169,7 @@ function formatStamp(value: string): string {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  overflow-y: auto;
 }
 .stamps {
   display: flex;

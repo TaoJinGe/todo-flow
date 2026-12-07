@@ -181,6 +181,7 @@ export default {
     emptyColumn: "暂无任务",
     columnCount: "{n} 个任务",
     hideEmpty: "隐藏空列",
+    ungrouped: "未分组",
     showEmpty: "显示空列",
     columnWidth: "列宽",
     newColumn: "新建列",

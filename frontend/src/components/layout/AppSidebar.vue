@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -28,11 +28,8 @@ const syncLabel = computed(() => {
 <template>
   <aside class="sidebar">
     <header class="brand">
-      <div class="mark"><AppIcon name="check" :size="15" /></div>
-      <div class="name">
-        <strong>{{ t("app.name") }}</strong>
-        <span>{{ t("app.tagline") }}</span>
-      </div>
+      <div class="mark"><AppIcon name="check" :size="14" /></div>
+      <strong class="name">{{ t("app.name") }}</strong>
       <button type="button" class="collapse" :title="t('nav.collapseSidebar')" @click="ui.toggleSidebar()">
         <AppIcon name="chevronLeft" :size="16" />
       </button>
@@ -61,14 +58,15 @@ const syncLabel = computed(() => {
   flex-direction: column;
   height: 100%;
   background: var(--bg-sidebar);
-  border-right: 1px solid var(--border);
+  border-right: 1px solid #f0f0f0;
   min-width: 0;
 }
 .brand {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 12px 8px;
+  padding: 10px 12px 8px;
+  height: 44px;
 }
 .mark {
   width: 26px;
@@ -82,18 +80,10 @@ const syncLabel = computed(() => {
   flex: none;
 }
 .name {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
   flex: 1;
-}
-.name strong {
-  font-size: 14px;
+  min-width: 0;
+  font-size: 13px;
   font-weight: 600;
-}
-.name span {
-  font-size: 10px;
-  color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

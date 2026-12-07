@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
@@ -64,9 +64,6 @@ const dueLabel = computed(() => {
       <AppIcon name="flag" :size="13" />
     </span>
     <span v-if="fields.includes('date') && dueLabel" class="date" :class="{ late: overdue }">{{ dueLabel }}</span>
-    <button type="button" class="open" :title="t('task.detail')" @click.stop="emit('select')">
-      <AppIcon name="chevronRight" :size="14" />
-    </button>
   </div>
 </template>
 
@@ -75,9 +72,9 @@ const dueLabel = computed(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 12px;
+  padding: 0 16px;
   min-height: var(--row-height);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #f4f4f4;
   cursor: pointer;
   background: var(--bg-elevated);
 }
@@ -97,7 +94,7 @@ const dueLabel = computed(() => {
 .title {
   flex: 1;
   min-width: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .meta {
   display: inline-flex;

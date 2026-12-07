@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 // 看板视图：列由后端 Groups 接口返回，拖拽写库。
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -188,8 +188,8 @@ async function onColumnDrop(targetKey: string) {
 }
 .scroller {
   display: flex;
-  gap: 12px;
-  padding: 12px 14px 14px;
+  gap: 0;
+  padding: 4px 10px 14px;
   overflow-x: auto;
   overflow-y: hidden;
   height: 100%;

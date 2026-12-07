@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import AppIcon from "../common/AppIcon.vue";
 
@@ -36,7 +36,6 @@ const { t } = useI18n();
   <header class="view-head">
     <div class="title-row">
       <h2>{{ title }}</h2>
-      <span class="count">{{ count }}</span>
       <div class="spacer" />
       <div class="switcher">
         <button type="button" :class="{ active: !boardMode }" :title="t('view.list')" @click="emit('mode', 'list')">
@@ -87,8 +86,8 @@ const { t } = useI18n();
       <button v-if="canEdit" type="button" class="icon" :title="t('common.edit')" @click="emit('edit')">
         <AppIcon name="more" :size="15" />
       </button>
-      <button type="button" class="btn-primary small" @click="emit('add')">
-        <AppIcon name="plus" :size="14" /> {{ t("task.new") }}
+      <button type="button" class="add-btn" :title="t('task.new')" @click="emit('add')">
+        <AppIcon name="plus" :size="15" />
       </button>
     </div>
     <div v-if="selectionMode && selectedCount" class="bulk">
@@ -102,26 +101,20 @@ const { t } = useI18n();
 
 <style scoped>
 .view-head {
-  border-bottom: 1px solid var(--border);
   background: var(--bg-elevated);
 }
 .title-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 8px 16px;
   flex-wrap: wrap;
 }
 .title-row h2 {
-  font-size: 16px;
+  font-size: 20px;
+  font-weight: 600;
 }
-.count {
-  font-size: 11px;
-  color: var(--text-muted);
-  background: var(--bg-hover);
-  border-radius: 8px;
-  padding: 1px 7px;
-}
+
 .switcher {
   display: flex;
   gap: 2px;
@@ -144,8 +137,19 @@ const { t } = useI18n();
 }
 .mini {
   font-size: 11px;
-  padding: 3px 6px;
-  max-width: 130px;
+  padding: 2px 5px;
+  max-width: 118px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+.add-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
 }
 .icon {
   width: 28px;

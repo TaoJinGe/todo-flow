@@ -182,6 +182,7 @@ export default {
     emptyColumn: "Sin tareas",
     columnCount: "{n} tareas",
     hideEmpty: "Ocultar columnas vacías",
+    ungrouped: "Sin grupo",
     showEmpty: "Mostrar columnas vacías",
     columnWidth: "Ancho de columna",
     newColumn: "Nueva columna",

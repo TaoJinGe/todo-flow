@@ -50,9 +50,7 @@ const showDetail = computed(
   () => settings.values["appearance.detailVisible"] !== "false" && Boolean(tasks.selectedId),
 );
 const layoutStyle = computed(() => ({
-  gridTemplateColumns: `${ui.sidebarVisible ? ui.sidebarWidth : 0}px 1fr ${
-    showDetail.value ? ui.detailWidth : 0
-  }px`,
+  gridTemplateColumns: `${ui.sidebarVisible ? ui.sidebarWidth : 0}px 1fr 0px`,
 }));
 
 function startResize(kind: "sidebar" | "detail", event: PointerEvent) {
@@ -96,7 +94,6 @@ const pageTitle = computed(() => {
         <RouterView />
       </div>
     </main>
-    <div v-show="showDetail" class="resizer right" @pointerdown="startResize('detail', $event)" />
     <TaskDetailPanel v-show="showDetail" />
     <QuickAddModal />
     <ToastHost />

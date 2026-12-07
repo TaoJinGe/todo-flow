@@ -1,5 +1,4 @@
-<script setup lang="ts">
-import { ref } from "vue";
+﻿<script setup lang="ts">
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useUiStore } from "../../stores/ui";
@@ -15,14 +14,7 @@ const tasks = useTasksStore();
 const sync = useSyncStore();
 const router = useRouter();
 const { t } = useI18n();
-const searchText = ref("");
 
-function submitSearch() {
-  const q = searchText.value.trim();
-  if (!q) return;
-  router.push({ path: "/search", query: { q } });
-  searchText.value = "";
-}
 
 function addTask() {
   const listId = tasks.lastQuery.listId || "";
@@ -51,16 +43,10 @@ function hideWindow() {
       <AppIcon name="list" />
     </button>
     <h1 class="title">{{ title }}</h1>
-    <div class="search">
-      <AppIcon name="search" :size="15" />
-      <input
-        v-model="searchText"
-        type="search"
-        :placeholder="t('search.placeholder')"
-        @keydown.enter.prevent="submitSearch"
-      />
-    </div>
     <div class="spacer" />
+    <button class="icon-btn" type="button" :title="t('search.title')" @click="router.push('/search')">
+      <AppIcon name="search" />
+    </button>
     <button class="icon-btn add" type="button" :title="t('task.new')" @click="addTask">
       <AppIcon name="plus" />
     </button>
@@ -91,10 +77,11 @@ function hideWindow() {
   padding: 8px 14px;
   border-bottom: 1px solid var(--border);
   background: var(--bg-elevated);
-  min-height: 52px;
+  min-height: 48px;
+  padding: 4px 14px;
 }
 .title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;

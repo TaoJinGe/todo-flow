@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TaskGroup } from "../../types";
@@ -170,10 +170,10 @@ function onColumnDrop(event: DragEvent) {
   display: flex;
   flex-direction: column;
   max-height: 100%;
-  background: var(--bg-sidebar);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  min-height: 120px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
 }
 .column.drop-active {
   border-color: var(--accent);
@@ -183,8 +183,8 @@ function onColumnDrop(event: DragEvent) {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 9px 10px;
-  border-bottom: 1px solid var(--border);
+  height: 38px;
+  padding: 0 10px;
 }
 .col-head.draggable {
   cursor: grab;
@@ -199,17 +199,18 @@ function onColumnDrop(event: DragEvent) {
   padding: 9px 4px;
 }
 .name {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text);
   text-transform: none;
 }
 .count {
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 400;
   color: var(--text-muted);
-  background: var(--bg-hover);
-  border-radius: 8px;
-  padding: 0 6px;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
 }
 .add {
   margin-left: auto;
@@ -219,8 +220,8 @@ function onColumnDrop(event: DragEvent) {
 .col-body {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 8px;
+  gap: 8px;
+  padding: 2px 8px 8px;
   overflow-y: auto;
   min-height: 60px;
 }

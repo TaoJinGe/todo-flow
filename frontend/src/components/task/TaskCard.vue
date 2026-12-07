@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
@@ -97,10 +97,11 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 9px 10px 8px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
+  min-height: 50px;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
   transition: border-color var(--motion, 0.12s) ease, background var(--motion, 0.12s) ease;
@@ -125,8 +126,8 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
 }
 .title {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.35;
   word-break: break-word;
   white-space: pre-wrap;
 }
