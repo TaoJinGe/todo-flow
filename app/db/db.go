@@ -28,7 +28,7 @@ func Now() string {
 	}
 	lastNow = now
 	nowMu.Unlock()
-	return now.Format(time.RFC3339Nano)
+	return now.Format("2006-01-02T15:04:05.000000000Z")
 }
 
 var (

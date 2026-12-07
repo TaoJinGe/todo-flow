@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
@@ -41,7 +41,6 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
   <article
     class="card"
     :class="{ done, selected, overdue }"
-    draggable="true"
     :data-task-id="task.id"
     tabindex="0"
     role="button"

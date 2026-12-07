@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 // 看板视图：列由后端 Groups 接口返回，拖拽写库。
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -35,6 +35,49 @@ const groupAdding = ref(false);
 const groupInput = ref<HTMLInputElement | null>(null);
 const baseListID = computed(() => props.listId || (props.view === "inbox" ? "inbox" : ""));
 const hasSectionList = computed(() => Boolean(baseListID.value));
+const scroller = ref<HTMLElement | null>(null);
+let pointerDrag: { id: string; x: number; y: number; active: boolean } | null = null;
+let suppressClick = false;
+
+function onPointerDown(event: PointerEvent) {
+  if (event.button !== 0) return;
+  const card = (event.target as HTMLElement | null)?.closest<HTMLElement>(".card");
+  if (!card?.dataset.taskId) return;
+  pointerDrag = { id: card.dataset.taskId, x: event.clientX, y: event.clientY, active: false };
+  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerup", onPointerUp);
+}
+
+function onPointerMove(event: PointerEvent) {
+  if (!pointerDrag) return;
+  if (!pointerDrag.active) {
+    if (Math.hypot(event.clientX - pointerDrag.x, event.clientY - pointerDrag.y) < 6) return;
+    pointerDrag.active = true;
+    dragTaskId.value = pointerDrag.id;
+  }
+  event.preventDefault();
+}
+
+function onPointerUp(event: PointerEvent) {
+  const state = pointerDrag;
+  pointerDrag = null;
+  window.removeEventListener("pointermove", onPointerMove);
+  window.removeEventListener("pointerup", onPointerUp);
+  if (!state?.active) return;
+  suppressClick = true;
+  window.setTimeout(() => {
+    suppressClick = false;
+  }, 0);
+  const target = (document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null)?.closest<HTMLElement>(".column");
+  const key = target?.dataset.columnKey;
+  if (key) void dropTo(key);
+}
+
+function onClickCapture(event: MouseEvent) {
+  if (!suppressClick) return;
+  event.preventDefault();
+  event.stopPropagation();
+}
 
 async function beginGroup() {
   groupAdding.value = true;
@@ -188,7 +231,7 @@ async function onColumnDrop(targetKey: string) {
         <button v-else type="button" @click="beginGroup">+ {{ t("view.groupSection") }}</button>
       </template>
     </div>
-    <div class="scroller">
+    <div ref="scroller" class="scroller" @pointerdown="onPointerDown" @click.capture="onClickCapture">
       <BoardColumn
         v-for="column in visibleColumns"
         :key="column.key"

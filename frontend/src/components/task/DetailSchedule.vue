@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
@@ -8,6 +8,7 @@ import { useSettingsStore } from "../../stores/settings";
 import { parseRepeat, serializeRepeat, WEEKDAY_VALUES, type RepeatRule } from "../../utils/repeat";
 import { addDays, formatTime, todayString } from "../../utils/date";
 import TagPicker from "./TagPicker.vue";
+import DatePickerPopover from "./DatePickerPopover.vue";
 import AppIcon from "../common/AppIcon.vue";
 
 const props = defineProps<{ task: Task }>();
@@ -17,6 +18,7 @@ const settings = useSettingsStore();
 const { t } = useI18n();
 
 const repeat = ref<RepeatRule | null>(parseRepeat(props.task.repeatRule));
+const dateOpen = ref(false);
 const weekdayLabels = computed(() => [
   t("common.weekdays.mon"),
   t("common.weekdays.tue"),
@@ -43,8 +45,8 @@ async function setList(event: Event) {
   await tasks.move(props.task.id, listId);
 }
 
-async function setDate(event: Event) {
-  const value = (event.target as HTMLInputElement).value;
+async function setDate(value: string) {
+  dateOpen.value = false;
   await patch({ dueDate: value, allDay: value ? !props.task.dueTime : false });
 }
 
@@ -59,6 +61,7 @@ async function quickDate(offset: number) {
 }
 
 async function clearDate() {
+  dateOpen.value = false;
   await patch({ dueDate: "", dueTime: "", allDay: false });
 }
 
@@ -135,7 +138,15 @@ const timeLabel = computed(() => {
     <div class="row">
       <span class="label"><AppIcon name="calendar" :size="14" />{{ t("task.dueDate") }}</span>
       <div class="dates">
-        <input type="date" :value="task.dueDate" @change="setDate" />
+        <button type="button" class="date-button" @click="dateOpen = !dateOpen">
+          {{ task.dueDate || t("task.dueDate") }}
+        </button>
+        <DatePickerPopover
+          v-if="dateOpen"
+          :value="task.dueDate"
+          @select="setDate"
+          @clear="clearDate"
+        />
         <input v-if="task.dueDate" type="time" :value="task.dueTime" @change="setTime" />
         <button v-if="task.dueDate" type="button" class="clear" :title="t('task.clearDate')" @click="clearDate">
           <AppIcon name="x" :size="13" />
@@ -321,5 +332,22 @@ select {
 .chip:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+</style>
+
+<style scoped>
+.date-button {
+  min-width: 104px;
+  height: 28px;
+  padding: 0 9px;
+  font-size: 12px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--bg-elevated);
+}
+.dates {
+  position: relative;
 }
 </style>

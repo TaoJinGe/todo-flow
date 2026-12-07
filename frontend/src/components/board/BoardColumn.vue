@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TaskGroup } from "../../types";
@@ -129,6 +129,7 @@ function onColumnDrop(event: DragEvent) {
 <template>
   <section
     class="column"
+    :data-column-key="column.key"
     :class="{ 'drop-active': dropActive, collapsed: props.collapsed }"
     :style="{ width: props.collapsed ? '56px' : `${width}px` }"
     @dragover="onDragOver"
@@ -192,8 +193,6 @@ function onColumnDrop(event: DragEvent) {
         v-for="task in visibleTasks"
         :key="task.id"
         class="drag-item"
-        draggable="true"
-        @dragstart="onDragStart($event, task.id)"
       >
         <TaskCard
           :task="task"
@@ -272,6 +271,7 @@ function onColumnDrop(event: DragEvent) {
 }
 .drag-item {
   cursor: grab;
+  touch-action: none;
 }
 .quick-add input {
   width: 100%;
