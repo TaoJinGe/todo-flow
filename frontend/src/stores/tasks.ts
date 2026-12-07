@@ -120,6 +120,19 @@ export const useTasksStore = defineStore("tasks", {
       await this.refresh();
       await this.loadCounts();
     },
+    async removeMany(ids: string[]) {
+      if (ids.length === 0) return;
+      await platform.tasks.bulkDelete(ids);
+      if (ids.includes(this.selectedId)) this.clearSelection();
+      await this.refresh();
+      await this.loadCounts();
+    },
+    async restoreMany(ids: string[]) {
+      if (ids.length === 0) return;
+      await platform.tasks.bulkRestore(ids);
+      await this.refresh();
+      await this.loadCounts();
+    },
     async restore(id: string) {
       await platform.tasks.restore(id);
       await this.refresh();

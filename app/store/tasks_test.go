@@ -397,3 +397,35 @@ func TestPurgeParentRemovesSubtasks(t *testing.T) {
 		t.Fatal("subtask should be purged with parent")
 	}
 }
+
+func TestBulkDeleteAndRestore(t *testing.T) {
+	f := newFixture(t)
+	ids := []string{}
+	for i := 0; i < 3; i++ {
+		task, err := f.tasks.Create(model.TaskInput{Title: str("批量删除")}, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, task.ID)
+	}
+	if err := f.tasks.DeleteMany(ids[:2]); err != nil {
+		t.Fatalf("delete many: %v", err)
+	}
+	trash, err := f.tasks.TrashList()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(trash) != 2 {
+		t.Fatalf("expected 2 trashed tasks, got %d", len(trash))
+	}
+	if err := f.tasks.RestoreMany(ids[:2]); err != nil {
+		t.Fatalf("restore many: %v", err)
+	}
+	active, err := f.tasks.List(model.TaskQuery{View: "all", IncludeCompleted: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(active) != 3 {
+		t.Fatalf("expected 3 active tasks after restore, got %d", len(active))
+	}
+}

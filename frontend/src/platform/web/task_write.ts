@@ -204,6 +204,14 @@ export async function removeTask(id: string): Promise<void> {
   await setDeleted([id], true);
 }
 
+export async function removeTasks(ids: string[]): Promise<void> {
+  await setDeleted(ids, true);
+}
+
+export async function restoreTasks(ids: string[]): Promise<void> {
+  await setDeleted(ids, false);
+}
+
 export async function restoreTask(id: string): Promise<void> {
   await setDeleted([id], false);
 }

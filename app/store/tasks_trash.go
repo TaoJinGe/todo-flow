@@ -11,16 +11,28 @@ import (
 
 // Delete 软删除任务及其所有子孙任务（进入回收站）。
 func (s *TaskStore) Delete(id string) error {
+	return s.DeleteMany([]string{id})
+}
+
+// DeleteMany 软删除一批任务及其子孙任务，并在同一事务内写入 outbox。
+func (s *TaskStore) DeleteMany(ids []string) error {
+	if len(ids) == 0 {
+		return nil
+	}
 	return s.db.Tx(func(tx *sql.Tx) error {
-		ids, err := descendantIDs(tx, id)
+		all, err := taskTreeIDs(tx, ids)
 		if err != nil {
 			return err
 		}
 		now := db.Now()
-		for _, tid := range ids {
-			if _, err := tx.Exec(`UPDATE tasks SET deleted_at=?, updated_at=?, version=version+1
-				WHERE id=? AND deleted_at=''`, now, now, tid); err != nil {
+		for _, tid := range all {
+			res, err := tx.Exec(`UPDATE tasks SET deleted_at=?, updated_at=?, version=version+1
+				WHERE id=? AND deleted_at=''`, now, now, tid)
+			if err != nil {
 				return err
+			}
+			if affected, _ := res.RowsAffected(); affected == 0 {
+				continue
 			}
 			t, err := getTaskAnyTx(tx, tid)
 			if err != nil {
@@ -36,15 +48,27 @@ func (s *TaskStore) Delete(id string) error {
 
 // Restore 从回收站恢复任务及其子孙任务。
 func (s *TaskStore) Restore(id string) error {
+	return s.RestoreMany([]string{id})
+}
+
+// RestoreMany 批量恢复任务及其子孙任务。
+func (s *TaskStore) RestoreMany(ids []string) error {
+	if len(ids) == 0 {
+		return nil
+	}
 	return s.db.Tx(func(tx *sql.Tx) error {
-		ids, err := descendantIDs(tx, id)
+		all, err := taskTreeIDs(tx, ids)
 		if err != nil {
 			return err
 		}
 		now := db.Now()
-		for _, tid := range ids {
-			if _, err := tx.Exec(`UPDATE tasks SET deleted_at='', updated_at=?, version=version+1 WHERE id=?`, now, tid); err != nil {
+		for _, tid := range all {
+			res, err := tx.Exec(`UPDATE tasks SET deleted_at='', updated_at=?, version=version+1 WHERE id=? AND deleted_at <> ''`, now, tid)
+			if err != nil {
 				return err
+			}
+			if affected, _ := res.RowsAffected(); affected == 0 {
+				continue
 			}
 			t, err := getTaskAnyTx(tx, tid)
 			if err != nil {

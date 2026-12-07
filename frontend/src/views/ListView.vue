@@ -151,11 +151,11 @@ async function bulkDelete() {
   const ids = [...selected.value];
   const ok = await ui.askConfirm({ title: t("task.deleteSelected"), message: `${ids.length}`, danger: true });
   if (!ok) return;
-  for (const id of ids) await tasks.remove(id);
+  await tasks.removeMany(ids);
   ui.toast(t("toast.taskDeleted"), "success", 8000, {
     label: t("common.undo"),
     run: async () => {
-      for (const id of ids) await tasks.restore(id);
+      await tasks.restoreMany(ids);
       ui.toast(t("toast.taskRestored"), "success");
     },
   });

@@ -14,7 +14,9 @@ import {
   emptyTrash,
   purgeTask,
   removeTask,
+  removeTasks,
   restoreTask,
+  restoreTasks,
   setTaskStatus,
   updateTask,
 } from "./task_write";
@@ -30,6 +32,8 @@ export function createTaskMethods(): PlatformAdapter["tasks"] {
     update: (input) => updateTask(input),
     setStatus: (id, done) => setTaskStatus(id, done),
     remove: (id) => removeTask(id),
+    bulkDelete: (ids) => removeTasks(ids),
+    bulkRestore: (ids) => restoreTasks(ids),
     restore: (id) => restoreTask(id),
     emptyTrash: () => emptyTrash(),
     purge: (id) => purgeTask(id),

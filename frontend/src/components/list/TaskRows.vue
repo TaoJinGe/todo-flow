@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task, TaskGroup } from "../../types";
 import TaskRow from "../task/TaskRow.vue";
 import EmptyState from "../common/EmptyState.vue";
 
-defineProps<{
+const props = defineProps<{
   rows: Task[];
   groups: TaskGroup[];
   grouped: boolean;
@@ -22,13 +23,23 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const PAGE_SIZE = 200;
+const limit = ref(PAGE_SIZE);
+const visibleRows = computed(() => props.rows.slice(0, limit.value));
+const hasMore = computed(() => !props.grouped && visibleRows.value.length < props.rows.length);
+watch(
+  () => props.rows,
+  () => {
+    limit.value = PAGE_SIZE;
+  },
+);
 </script>
 
 <template>
   <div class="rows scroll">
     <template v-if="!grouped">
       <div
-        v-for="task in rows"
+        v-for="task in visibleRows"
         :key="task.id"
         class="row-wrap"
         draggable="true"
@@ -46,6 +57,9 @@ const { t } = useI18n();
           @select="selectionMode ? emit('pick', task.id) : emit('select', task.id)"
         />
       </div>
+      <button v-if="hasMore" type="button" class="load-more" @click="limit += PAGE_SIZE">
+        {{ t("common.more") }}
+      </button>
       <EmptyState v-if="rows.length === 0" :title="t('task.noTasks')" :hint="t('task.noTasksHint')" />
     </template>
     <template v-else>
@@ -114,5 +128,15 @@ const { t } = useI18n();
 .count {
   font-size: 11px;
   color: var(--text-muted);
+}
+</style>
+<style scoped>
+.load-more {
+  margin: 10px auto;
+  padding: 6px 16px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
 }
 </style>

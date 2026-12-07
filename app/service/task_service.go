@@ -66,7 +66,12 @@ func (s *TaskService) SetStatus(id string, done bool) (model.Task, error) {
 
 // Delete 把任务移入回收站。
 func (s *TaskService) Delete(id string) error {
-	if err := s.tasks.Delete(id); err != nil {
+	return s.BulkDelete([]string{id})
+}
+
+// BulkDelete 批量软删除任务（单事务，单次刷新）。
+func (s *TaskService) BulkDelete(ids []string) error {
+	if err := s.tasks.DeleteMany(ids); err != nil {
 		return err
 	}
 	s.hub.TasksChanged()
@@ -75,7 +80,12 @@ func (s *TaskService) Delete(id string) error {
 
 // Restore 从回收站恢复任务。
 func (s *TaskService) Restore(id string) error {
-	if err := s.tasks.Restore(id); err != nil {
+	return s.BulkRestore([]string{id})
+}
+
+// BulkRestore 批量恢复任务（单事务，单次刷新）。
+func (s *TaskService) BulkRestore(ids []string) error {
+	if err := s.tasks.RestoreMany(ids); err != nil {
 		return err
 	}
 	s.hub.TasksChanged()

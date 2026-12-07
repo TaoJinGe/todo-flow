@@ -18,6 +18,8 @@ export interface PlatformAdapter {
     update(input: model.TaskInput): Promise<model.Task>;
     setStatus(id: string, done: boolean): Promise<model.Task>;
     remove(id: string): Promise<void>;
+    bulkDelete(ids: string[]): Promise<void>;
+    bulkRestore(ids: string[]): Promise<void>;
     restore(id: string): Promise<void>;
     emptyTrash(): Promise<number>;
     purge(id: string): Promise<void>;
