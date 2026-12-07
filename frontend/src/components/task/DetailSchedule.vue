@@ -6,7 +6,7 @@ import { useTasksStore } from "../../stores/tasks";
 import { useListsStore } from "../../stores/lists";
 import { useSettingsStore } from "../../stores/settings";
 import { parseRepeat, serializeRepeat, WEEKDAY_VALUES, type RepeatRule } from "../../utils/repeat";
-import { formatTime } from "../../utils/date";
+import { addDays, formatTime, todayString } from "../../utils/date";
 import TagPicker from "./TagPicker.vue";
 import AppIcon from "../common/AppIcon.vue";
 
@@ -51,6 +51,11 @@ async function setDate(event: Event) {
 async function setTime(event: Event) {
   const value = (event.target as HTMLInputElement).value;
   await patch({ dueTime: value, allDay: false });
+}
+
+async function quickDate(offset: number) {
+  const value = offset === 0 ? todayString() : addDays(todayString(), offset);
+  await patch({ dueDate: value, allDay: !props.task.dueTime });
 }
 
 async function clearDate() {
@@ -224,20 +229,20 @@ const timeLabel = computed(() => {
 .schedule {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 .row {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  font-size: 13px;
+  gap: 8px;
+  font-size: 12px;
 }
 .label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--text-secondary);
-  width: 92px;
+  width: 78px;
   flex: none;
   padding-top: 3px;
 }
@@ -302,5 +307,19 @@ const timeLabel = computed(() => {
 }
 select {
   font-size: 12px;
+}
+</style>
+<style scoped>
+.chip {
+  font-size: 11px;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-secondary);
+  background: transparent;
+}
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 </style>

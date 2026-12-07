@@ -202,6 +202,10 @@ async function addGroup(name: string) {
   await tasks.createSection(target, name);
   await reload();
 }
+
+function quickAdd() {
+  ui.openQuickAdd(listId.value || (view.value === "inbox" ? "inbox" : ""));
+}
 </script>
 
 <template>
@@ -249,6 +253,7 @@ async function addGroup(name: string) {
         :selection-mode="selectionMode"
         :selected="selected"
         :selected-id="tasks.selectedId"
+        @add="quickAdd"
         @toggle="toggle"
         @select="tasks.select"
         @pick="toggleSelect"

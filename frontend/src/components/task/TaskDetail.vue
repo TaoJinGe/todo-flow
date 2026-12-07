@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useTasksStore } from "../../stores/tasks";
@@ -65,7 +65,7 @@ function formatStamp(value: string): string {
 <template>
   <div v-if="detail" class="detail">
     <div class="toolbar">
-      <span class="id muted">#{{ detail.task.id.slice(0, 6) }}</span>
+      
       <button
         type="button"
         class="icon"
@@ -89,15 +89,9 @@ function formatStamp(value: string): string {
 
     <div class="body scroll">
       <DetailTitle :task="detail.task" />
-      <div class="stamps">
-        <span v-if="detail.task.completedAt">
-          {{ t("task.completedAt") }} {{ formatStamp(detail.task.completedAt) }}
-        </span>
-        <span>{{ t("task.createdAt") }} {{ formatStamp(detail.task.createdAt) }}</span>
-      </div>
+      <NotesEditor :task="detail.task" />
       <DetailSchedule :task="detail.task" />
       <SubtaskList :parent="detail.task" :subtasks="detail.subtasks ?? []" />
-      <NotesEditor :task="detail.task" />
       <ReminderList :task="detail.task" :reminders="detail.reminders ?? []" />
       <AttachmentList :task="detail.task" :attachments="detail.attachments ?? []" />
     </div>

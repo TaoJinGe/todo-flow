@@ -1,8 +1,9 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task, TaskGroup } from "../../types";
 import TaskRow from "../task/TaskRow.vue";
+import AppIcon from "../common/AppIcon.vue";
 import EmptyState from "../common/EmptyState.vue";
 
 const props = defineProps<{
@@ -20,6 +21,7 @@ const emit = defineEmits<{
   pick: [id: string];
   dragStart: [id: string];
   drop: [task: Task];
+  add: [];
 }>();
 
 const { t } = useI18n();
@@ -37,6 +39,9 @@ watch(
 
 <template>
   <div class="rows scroll">
+    <button type="button" class="inline-add" @click="emit('add')">
+      <AppIcon name="plus" :size="14" /> {{ t("board.addTask") }}
+    </button>
     <template v-if="!grouped">
       <div v-if="rows.length" class="section-head">
         <span>{{ t("board.ungrouped") }}</span>
@@ -167,5 +172,24 @@ watch(
   font-size: 12px;
   font-weight: 400;
   color: var(--text-muted);
+}
+</style>
+
+<style scoped>
+.inline-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 38px;
+  padding: 0 16px 0 36px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: left;
+  border-radius: 0;
+}
+.inline-add:hover {
+  color: var(--accent);
+  background: var(--bg-hover);
 }
 </style>
