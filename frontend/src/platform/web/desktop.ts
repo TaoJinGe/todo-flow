@@ -10,14 +10,14 @@ function unsupported<T>(): Promise<T> {
 
 async function notificationsAvailable(): Promise<typeof Notification> {
   if (typeof Notification === "undefined") {
-    throw new Error("当前浏览器不支持系统通知");
+    throw new LocalizedError("notificationsUnsupported");
   }
   if (Notification.permission === "denied") {
-    throw new Error("通知权限已被拒绝，请在浏览器设置中允许本站发送通知");
+    throw new LocalizedError("notificationsDenied");
   }
   if (Notification.permission === "default") {
     const permission = await Notification.requestPermission();
-    if (permission !== "granted") throw new Error("通知权限未授予");
+    if (permission !== "granted") throw new LocalizedError("notificationsNotGranted");
   }
   return Notification;
 }

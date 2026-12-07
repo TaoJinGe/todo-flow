@@ -1,3 +1,4 @@
+import { LocalizedError } from "../../utils/errors";
 // IndexedDB 打开与通用读写：无第三方依赖，所有仓储逻辑都基于这里的原语。
 
 export const DB_NAME = "todoflow-web";
@@ -50,7 +51,7 @@ export function openDb(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
-      reject(new Error("当前环境不支持 IndexedDB，Web 端无法保存数据"));
+      reject(new LocalizedError("storageUnsupported"));
       return;
     }
     const request = indexedDB.open(DB_NAME, DB_VERSION);
@@ -68,8 +69,8 @@ export function openDb(): Promise<IDBDatabase> {
       }
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("打开本地数据库失败"));
-    request.onblocked = () => reject(new Error("本地数据库被其他标签页占用，请关闭后重试"));
+    request.onerror = () => reject(request.error ?? new LocalizedError("storageOpenFailed"));
+    request.onblocked = () => reject(new LocalizedError("storageBusy"));
   });
   return dbPromise;
 }
@@ -77,7 +78,7 @@ export function openDb(): Promise<IDBDatabase> {
 function asPromise<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("IndexedDB 读写失败"));
+    request.onerror = () => reject(request.error ?? new LocalizedError("storageReadFailed"));
   });
 }
 
@@ -122,8 +123,8 @@ export function runWrite(
           settled = true;
           resolve();
         };
-        tx.onabort = () => fail(tx.error ?? new Error("本地数据库事务已取消"));
-        tx.onerror = () => fail(tx.error ?? new Error("本地数据库事务失败"));
+        tx.onabort = () => fail(tx.error ?? new LocalizedError("storageAborted"));
+        tx.onerror = () => fail(tx.error ?? new LocalizedError("storageTransactionFailed"));
         try {
           build(tx);
         } catch (err) {
