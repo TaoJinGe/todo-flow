@@ -30,3 +30,4 @@ app/store/sync_apply_test.go —— 远端设置作用域/类型过滤测试（�
 app/store/sync_apply_remote_test.go —— 冲突强制应用服务端版本测试（影响同步一致性回归）
 app/store/tasks_tree.go —— 任务树/子任务递归收集（影响硬删除级联）
 app/store/ics_imports.go —— ICS UID 已导入查询与记录（影响重复导入）
+app/store/settings_reset_test.go —— 全部恢复默认且保留任务数据的单测（影响设置中心回归）

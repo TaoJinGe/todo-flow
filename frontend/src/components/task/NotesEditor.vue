@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
 import { useTasksStore } from "../../stores/tasks";
@@ -36,7 +36,15 @@ watch(
 onBeforeUnmount(() => {
   window.clearTimeout(timer);
   void flush();
+  window.removeEventListener("beforeunload", onBeforeUnload);
 });
+
+function onBeforeUnload() {
+  window.clearTimeout(timer);
+  void flush();
+}
+
+onMounted(() => window.addEventListener("beforeunload", onBeforeUnload));
 
 function scheduleSave() {
   window.clearTimeout(timer);
