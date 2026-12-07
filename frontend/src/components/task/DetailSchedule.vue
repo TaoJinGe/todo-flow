@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
@@ -9,6 +9,7 @@ import { parseRepeat, serializeRepeat, WEEKDAY_VALUES, type RepeatRule } from ".
 import { addDays, formatTime, todayString } from "../../utils/date";
 import TagPicker from "./TagPicker.vue";
 import DatePickerPopover from "./DatePickerPopover.vue";
+import TimePickerPopover from "./TimePickerPopover.vue";
 import AppIcon from "../common/AppIcon.vue";
 
 const props = defineProps<{ task: Task }>();
@@ -19,6 +20,7 @@ const { t } = useI18n();
 
 const repeat = ref<RepeatRule | null>(parseRepeat(props.task.repeatRule));
 const dateOpen = ref(false);
+const timeOpen = ref(false);
 const weekdayLabels = computed(() => [
   t("common.weekdays.mon"),
   t("common.weekdays.tue"),
@@ -50,9 +52,14 @@ async function setDate(value: string) {
   await patch({ dueDate: value, allDay: value ? !props.task.dueTime : false });
 }
 
-async function setTime(event: Event) {
-  const value = (event.target as HTMLInputElement).value;
-  await patch({ dueTime: value, allDay: false });
+async function setTimeRange(value: { startTime: string; dueTime: string; allDay: boolean }) {
+  timeOpen.value = false;
+  await patch(value);
+}
+
+async function clearTime() {
+  timeOpen.value = false;
+  await patch({ startTime: "", dueTime: "", allDay: true });
 }
 
 async function quickDate(offset: number) {
@@ -147,15 +154,20 @@ const timeLabel = computed(() => {
           @select="setDate"
           @clear="clearDate"
         />
-        <input v-if="task.dueDate" type="time" :value="task.dueTime" @change="setTime" />
+        <button type="button" class="time-button" :disabled="!task.dueDate" @click="timeOpen = !timeOpen">
+          {{ task.allDay || !task.dueTime ? t("task.allDay") : (task.startTime ? task.startTime + "–" : "") + task.dueTime }}
+        </button>
+        <TimePickerPopover
+          v-if="timeOpen"
+          :start-time="task.startTime"
+          :due-time="task.dueTime"
+          :all-day="task.allDay"
+          @save="setTimeRange"
+          @clear="clearTime"
+        />
         <button v-if="task.dueDate" type="button" class="clear" :title="t('task.clearDate')" @click="clearDate">
           <AppIcon name="x" :size="13" />
         </button>
-        <label class="allday">
-          <input type="checkbox" :checked="task.allDay" @change="toggleAllDay" />
-          {{ t("task.allDay") }}
-        </label>
-        <span v-if="timeLabel" class="muted">{{ timeLabel }}</span>
       </div>
     </div>
 
@@ -349,5 +361,18 @@ select {
 }
 .dates {
   position: relative;
+}
+</style>
+
+<style scoped>
+.time-button {
+  min-width: 72px;
+  height: 28px;
+  padding: 0 9px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--bg-elevated);
 }
 </style>

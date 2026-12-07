@@ -16,3 +16,4 @@ frontend/src/components/task/TaskRow.vue —— 列表任务行：勾选、标�
 frontend/src/components/task/TaskCheckbox.vue —— 任务完成勾选框（影响完成状态切换）（关联 FLOW_ID：TASK_COMPLETE_001）
 frontend/src/components/task/QuickAddModal.vue —— 快速添加弹窗：自然语言解析、清单与日期选择（影响任务创建入口）（关联 FLOW_ID：TASK_CREATE_001）
 frontend/src/components/task/DatePickerPopover.vue —— 自定义月历/快捷日期弹层（影响详情日期设置）
+frontend/src/components/task/TimePickerPopover.vue —— 开始/结束时间、全天与快捷时段弹层（影响详情时间设置）
