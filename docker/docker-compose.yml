@@ -37,12 +37,13 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in docker/.env (at least 32 characters)}
       PORT: "8080"
       LOG_LEVEL: ${LOG_LEVEL:-info}
-      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-false}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
       TZ: ${TZ:-UTC}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
     ports:
-      - "${SERVER_PORT:-8080}:8080"
+      # 默认仅本机可访问；使用 Caddy 时由 caddy 容器走内部网络访问 server:8080。
+      - "${SERVER_BIND:-127.0.0.1}:${SERVER_PORT:-8080}:8080"
     healthcheck:
       test: ["CMD", "/todo-flow-server", "-healthcheck"]
       interval: 30s
@@ -58,8 +59,31 @@ services:
     networks:
       - backend
 
+  caddy:
+      image: caddy:2-alpine
+      profiles: ["tls"]
+      restart: unless-stopped
+      depends_on:
+        server:
+          condition: service_healthy
+      environment:
+        DOMAIN: ${DOMAIN:-todo.example.com}
+      ports:
+        - "80:80"
+        - "443:443"
+      volumes:
+        - ./Caddyfile:/etc/caddy/Caddyfile:ro
+        - caddy_data:/data
+        - caddy_config:/config
+      networks:
+        - backend
+      security_opt:
+        - no-new-privileges:true
+
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:
 
 networks:
   backend:

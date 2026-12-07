@@ -225,3 +225,17 @@ func TestPushRejectsFarFutureUpdatedAt(t *testing.T) {
 		t.Fatalf("status = %d, want 400", status)
 	}
 }
+
+func TestPushRejectsOversizedPayload(t *testing.T) {
+	api := newTestAPI(t)
+	user := api.register(t, "payload@example.com", "correct-password")
+	base := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+	mutation := pushMutationBody{
+		MutationID: "big", Entity: model.EntityTask, EntityID: "task-big", Op: "upsert",
+		Payload: map[string]any{"title": strings.Repeat("x", 600<<10)}, UpdatedAt: base,
+	}
+	status, _ := api.push(t, user.AccessToken, user.DeviceID, []pushMutationBody{mutation})
+	if status != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400", status)
+	}
+}

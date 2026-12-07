@@ -8,3 +8,4 @@ docker/Dockerfile.server.dockerignore —— 裁剪构建上下文为 server/，
 docker/.env.example —— 部署环境变量模板：数据库、JWT 密钥、CORS 与时区（影响部署配置）
 docker/.gitignore —— 忽略本地 `.env` 等敏感文件（影响提交范围）
 docker/README.md —— Docker 部署、反向代理、备份恢复与安全清单（影响运维）
+docker/Caddyfile —— 内置 Caddy 反向代理：自动 HTTPS、HSTS、4 MiB 请求体与安全头

@@ -17,6 +17,7 @@ import (
 const (
 	maxPushMutations = 500
 	maxIdentifierLen = 128
+	maxPayloadBytes  = 512 << 10
 )
 
 type pushRequest struct {
@@ -108,6 +109,9 @@ func buildMutation(item pushMutation) (model.Mutation, error) {
 	}
 	if item.Op != "upsert" && item.Op != "delete" {
 		return model.Mutation{}, errors.New("op must be upsert or delete")
+	}
+	if len(item.Payload) > maxPayloadBytes {
+		return model.Mutation{}, errors.New("payload is too large (max 512 KiB)")
 	}
 	if item.UpdatedAt.IsZero() {
 		return model.Mutation{}, errors.New("updatedAt is required (RFC3339)")

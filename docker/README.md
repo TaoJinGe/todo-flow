@@ -5,7 +5,8 @@
 | 文件 | 作用 |
 | --- | --- |
 | `Dockerfile.server` | 多阶段构建：`golang:1.26-alpine` 编译，`gcr.io/distroless/static-debian12:nonroot` 运行 |
-| `docker-compose.yml` | `server` + `postgres:17-alpine`，命名卷、健康检查、`service_healthy` 依赖 |
+| `docker-compose.yml` | `server` + `postgres:17-alpine`，可选 `caddy` TLS profile；命名卷、健康检查、`service_healthy` 依赖 |
+| `Caddyfile` | 内置 Caddy：自动 HTTPS、HSTS、4 MiB 请求体上限、安全响应头 |
 | `.env.example` | 环境变量模板（无真实密钥），复制为 `.env` 后填写 |
 
 > 本项目开发环境没有 Docker，因此本目录**未实际执行过** `docker build` / `docker compose up`。详见
@@ -39,13 +40,27 @@ docker compose logs -f server
   `Dockerfile.server.dockerignore` 会把上下文裁剪为 `server/`，避免把 `.env` 或前端依赖送进构建器。
 - PostgreSQL 不映射宿主机端口，只加入内部 `backend` 网络。
 - 服务端首次启动会自动执行 `server/migrations/*.sql`，并写入 `schema_migrations`。
+- 默认 `ALLOW_REGISTRATION=false`；创建首个账号时在 `.env` 临时设为 `true`，建号后改回并重启。
+- API 默认只绑定 `127.0.0.1:8080`，外部必须走 Caddy；如自行在宿主机终止 TLS，再设 `SERVER_BIND=0.0.0.0`。
 - 健康检查：`GET /api/health` 应返回 `{"status":"ok","version":"..."}`。
 
 ## 3. 反向代理与 HTTPS
 
-生产环境必须由反向代理终止 TLS，只暴露 80/443：
+生产环境必须由反向代理终止 TLS，只暴露 80/443。
 
-### Caddy
+### 内置 Caddy（推荐）
+
+仓库提供 `docker/Caddyfile` 与 compose `tls` profile，Caddy 自动申请/续期证书：
+
+```bash
+cp .env.example .env
+# 设置 DOMAIN / POSTGRES_PASSWORD / JWT_SECRET；首次建号临时 ALLOW_REGISTRATION=true
+docker compose --profile tls up -d
+```
+
+compose 默认只把 API 绑定到 `127.0.0.1`，外部流量必须经过 Caddy；不要同时把 8080 暴露到公网。
+
+### 手工 Caddy
 
 ```caddyfile
 todo.example.com {

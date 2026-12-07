@@ -100,6 +100,19 @@ docker compose --env-file .env up -d --build
 `X-Forwarded-For`，并把代理地址加入 `TRUSTED_PROXIES`，否则登录限流会把所有客户端视为同一个 IP。
 建议代理层限制请求体为 4 MiB，与应用内限制一致。
 
+仓库自带 Caddy 示例（`docker/Caddyfile` + compose `tls` profile）：
+
+```bash
+cp docker/.env.example docker/.env
+# 编辑 DOMAIN、POSTGRES_PASSWORD、JWT_SECRET；首次建号时临时 ALLOW_REGISTRATION=true
+docker compose --profile tls up -d
+```
+
+Caddy 会自动申请/续期证书并转发到内部 `server:8080`；compose 默认把 API 端口绑定到
+`127.0.0.1`，外部只能通过 Caddy 访问。若在宿主机已有 Nginx，可设 `SERVER_BIND=0.0.0.0`
+后仅开放 443，由宿主机代理终止 TLS。生产模板默认关闭注册（`ALLOW_REGISTRATION=false`），
+创建首个账号时临时开启，完成后改回 false 并重启 server。
+
 ### 备份与恢复
 
 ```bash
