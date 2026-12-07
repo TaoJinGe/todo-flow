@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 通用弹层外壳：遮罩、ESC 关闭、焦点容器。
-import { onBeforeUnmount, onMounted } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { useI18n } from "vue-i18n";
 
 const props = withDefaults(defineProps<{ title?: string; width?: string; closeOnOverlay?: boolean }>(), {
   title: "",
@@ -8,13 +9,28 @@ const props = withDefaults(defineProps<{ title?: string; width?: string; closeOn
   closeOnOverlay: true,
 });
 const emit = defineEmits<{ close: [] }>();
+const { t } = useI18n();
+const modal = ref<HTMLElement | null>(null);
+let previousFocus: HTMLElement | null = null;
 
 function onKey(event: KeyboardEvent) {
-  if (event.key === "Escape") emit("close");
+  if (event.key === "Escape") {
+    event.preventDefault();
+    emit("close");
+  }
 }
 
-onMounted(() => window.addEventListener("keydown", onKey));
-onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
+onMounted(async () => {
+  previousFocus = document.activeElement as HTMLElement | null;
+  window.addEventListener("keydown", onKey);
+  await nextTick();
+  const first = modal.value?.querySelector<HTMLElement>("input, textarea, select, button");
+  first?.focus();
+});
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKey);
+  previousFocus?.focus?.();
+});
 
 function overlayClick() {
   if (props.closeOnOverlay) emit("close");
@@ -24,12 +40,12 @@ function overlayClick() {
 <template>
   <Teleport to="body">
     <div class="overlay" @mousedown.self="overlayClick">
-      <div class="modal" :style="{ width }" role="dialog" aria-modal="true">
+      <div ref="modal" class="modal" :style="{ width: `min(${width}, calc(100vw - 32px))` }" role="dialog" aria-modal="true">
         <header v-if="title || $slots.header" class="modal-header">
           <slot name="header">
             <h3>{{ title }}</h3>
           </slot>
-          <button class="close" type="button" @click="emit('close')">✕</button>
+          <button class="close" type="button" :aria-label="t('common.close')" @click="emit('close')">✕</button>
         </header>
         <div class="modal-body scroll">
           <slot />

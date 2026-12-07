@@ -26,3 +26,5 @@ app/store/tasks_test.go —— 仓储层集成测试：创建、重复任务、�
 app/store/perf_test.go —— 2000 任务列表/搜索性能回归测试（影响大数据量查询性能）
 
 app/store/lists_delete.go —— 清单/文件夹删除与任务迁移、同步变更记录（影响清单删除与任务归属）
+app/store/sync_apply_test.go —— 远端设置作用域/类型过滤测试（影响同步安全回归）
+app/store/sync_apply_remote_test.go —— 冲突强制应用服务端版本测试（影响同步一致性回归）

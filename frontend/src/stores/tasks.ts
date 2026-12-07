@@ -15,6 +15,8 @@ export const useTasksStore = defineStore("tasks", {
     detail: null as TaskDetail | null,
     loading: false,
     error: "",
+    requestSeq: 0,
+    detailSeq: 0,
     mode: "list" as LoadMode,
     lastQuery: taskQuery({}),
   }),
@@ -26,25 +28,34 @@ export const useTasksStore = defineStore("tasks", {
   },
   actions: {
     async load(query: TaskQuery, mode: LoadMode = "list") {
+      const seq = ++this.requestSeq;
       this.loading = true;
       this.mode = mode;
       this.lastQuery = query;
       try {
         if (mode === "groups") {
           const groups = await platform.tasks.groups(query);
+          if (seq !== this.requestSeq) return;
           this.groups = groups.map((group) => ({ ...group, tasks: group.tasks ?? [] }));
           this.tasks = this.groups.flatMap((g) => g.tasks ?? []);
         } else {
-          this.tasks = await platform.tasks.list(query);
+          const tasks = await platform.tasks.list(query);
+          if (seq !== this.requestSeq) return;
+          this.tasks = tasks;
         }
         this.error = "";
       } catch (err) {
-        this.error = String(err);
+        if (seq === this.requestSeq) this.error = String(err);
       } finally {
-        this.loading = false;
+        if (seq === this.requestSeq) this.loading = false;
       }
     },
     async refresh() {
+      if (this.lastQuery.trash) {
+        this.tasks = await platform.tasks.trash();
+        this.groups = [];
+        return;
+      }
       await this.load(this.lastQuery, this.mode);
     },
     async loadCounts() {
@@ -55,21 +66,31 @@ export const useTasksStore = defineStore("tasks", {
       }
     },
     async select(id: string) {
+      const seq = ++this.detailSeq;
       this.selectedId = id;
       try {
-        this.detail = await platform.tasks.get(id);
+        const detail = await platform.tasks.get(id);
+        if (seq !== this.detailSeq) return;
+        this.detail = detail;
       } catch (err) {
+        if (seq !== this.detailSeq) return;
         this.error = String(err);
         this.detail = null;
       }
     },
     clearSelection() {
+      this.detailSeq++;
       this.selectedId = "";
       this.detail = null;
     },
     async reloadSelection() {
-      if (this.selectedId) {
-        this.detail = await platform.tasks.get(this.selectedId);
+      if (!this.selectedId) return;
+      const seq = ++this.detailSeq;
+      try {
+        const detail = await platform.tasks.get(this.selectedId);
+        if (seq === this.detailSeq) this.detail = detail;
+      } catch (err) {
+        if (seq === this.detailSeq) this.error = String(err);
       }
     },
     async create(input: TaskInput): Promise<Task> {
@@ -155,6 +176,7 @@ export const useTasksStore = defineStore("tasks", {
       this.groups = [];
       this.mode = "list";
       this.loading = false;
+      this.lastQuery = taskQuery({ view: "trash", trash: true, limit: 1000 });
     },
     async addAttachment(taskId: string) {
       if (!platform.desktop) return;

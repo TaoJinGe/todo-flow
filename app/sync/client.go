@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 )
@@ -20,8 +21,47 @@ type Client struct {
 func NewClient(baseURL string) *Client {
 	return &Client{
 		BaseURL: strings.TrimRight(baseURL, "/"),
-		HTTP:    &http.Client{Timeout: 30 * time.Second},
+		HTTP: &http.Client{
+			Timeout: 30 * time.Second,
+			CheckRedirect: func(req *http.Request, via []*http.Request) error {
+				if len(via) >= 5 {
+					return fmt.Errorf("重定向次数过多")
+				}
+				if len(via) > 0 {
+					if via[0].URL.Scheme == "https" && req.URL.Scheme != "https" {
+						return fmt.Errorf("拒绝从 HTTPS 降级重定向")
+					}
+					if !strings.EqualFold(req.URL.Host, via[0].URL.Host) {
+						return fmt.Errorf("拒绝跨主机重定向")
+					}
+				}
+				return nil
+			},
+		},
 	}
+}
+
+// ValidateServerURL 要求 https；仅本机开发地址允许 http。
+func ValidateServerURL(raw string) error {
+	parsed, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || parsed.Host == "" {
+		return fmt.Errorf("服务器地址无效")
+	}
+	if parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" {
+		return fmt.Errorf("服务器地址不能包含凭据、查询参数或片段")
+	}
+	host := strings.ToLower(parsed.Hostname())
+	localhost := host == "localhost" || host == "127.0.0.1" || host == "::1"
+	if parsed.Scheme == "http" {
+		if !localhost {
+			return fmt.Errorf("服务器地址必须使用 HTTPS（本机开发地址除外）")
+		}
+		return nil
+	}
+	if parsed.Scheme != "https" {
+		return fmt.Errorf("服务器地址必须使用 HTTPS")
+	}
+	return nil
 }
 
 type credentials struct {

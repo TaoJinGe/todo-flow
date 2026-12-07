@@ -22,7 +22,7 @@ func (s *ListStore) Delete(id string) error {
 		movedTasks := []string{}
 		movedLists := []string{}
 		if cur.Kind != "folder" {
-			rows, err := tx.Query(`SELECT id FROM tasks WHERE list_id = ? AND deleted_at = ''`, id)
+			rows, err := tx.Query(`SELECT id FROM tasks WHERE list_id = ?`, id)
 			if err != nil {
 				return err
 			}
@@ -36,7 +36,7 @@ func (s *ListStore) Delete(id string) error {
 			}
 			rows.Close()
 			if _, err := tx.Exec(`UPDATE tasks SET list_id = ?, updated_at = ?, version = version + 1
-				WHERE list_id = ? AND deleted_at = ''`, model.ListInbox, now, id); err != nil {
+				WHERE list_id = ?`, model.ListInbox, now, id); err != nil {
 				return err
 			}
 		} else {

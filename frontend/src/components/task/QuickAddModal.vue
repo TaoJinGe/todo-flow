@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import { useTasksStore } from "../../stores/tasks";
 import { useListsStore } from "../../stores/lists";
 import { useTagsStore } from "../../stores/tags";
-import { useSettingsStore } from "../../stores/settings";
+import { useSettingsStore, errorText } from "../../stores/settings";
 import { useUiStore } from "../../stores/ui";
 import { platform } from "../../platform";
 import { parseNatural } from "../../utils/nl";
@@ -66,6 +66,7 @@ function chooseQuickDate(offset: number) {
 }
 
 async function submit(keepOpen = false) {
+  if (busy.value) return;
   const value = title.value.trim();
   if (!value) {
     error.value = t("errors.titleRequired");
@@ -109,7 +110,7 @@ async function submit(keepOpen = false) {
       ui.closeQuickAdd();
     }
   } catch (err) {
-    error.value = String(err);
+    error.value = t("errors.generic", { message: errorText(err) });
   } finally {
     busy.value = false;
   }

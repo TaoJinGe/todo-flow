@@ -26,6 +26,9 @@ type Engine struct {
 	state  string
 	errMsg string
 
+	// OnStatus 在状态变化时通知平台层（托盘图标/提示），由 main 注入。
+	OnStatus func(model.SyncStatus)
+
 	autoOnce sync.Once
 }
 
@@ -40,6 +43,9 @@ func (e *Engine) Login(serverURL, email, password, deviceName string) error {
 	if strings.TrimSpace(serverURL) == "" || email == "" {
 		return fmt.Errorf("请填写服务器地址与账号")
 	}
+	if err := ValidateServerURL(serverURL); err != nil {
+		return err
+	}
 	client := NewClient(serverURL)
 	if err := client.Health(); err != nil {
 		return fmt.Errorf("无法连接同步服务: %w", err)
@@ -53,6 +59,9 @@ func (e *Engine) Login(serverURL, email, password, deviceName string) error {
 
 // Register 注册账号并登录。
 func (e *Engine) Register(serverURL, email, password, deviceName string) error {
+	if err := ValidateServerURL(serverURL); err != nil {
+		return err
+	}
 	client := NewClient(serverURL)
 	if err := client.Health(); err != nil {
 		return fmt.Errorf("无法连接同步服务: %w", err)
@@ -216,7 +225,11 @@ func (e *Engine) RevokeDevice(id string) error {
 }
 
 func (e *Engine) publishStatus() {
-	e.hub.Emit(core.EventSyncStatus, e.Status())
+	status := e.Status()
+	e.hub.Emit(core.EventSyncStatus, status)
+	if e.OnStatus != nil {
+		e.OnStatus(status)
+	}
 }
 
 func (e *Engine) getState(key string) string {

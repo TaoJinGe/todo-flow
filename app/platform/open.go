@@ -2,39 +2,37 @@ package platform
 
 import (
 	"fmt"
-	"os/exec"
+	"net/url"
 	"path/filepath"
-	"runtime"
+	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-// OpenPath 使用系统默认程序打开文件或目录。
+// OpenPath 使用系统默认程序打开文件或目录，不经过 shell，避免参数注入。
 func OpenPath(path string) error {
-	var cmd *exec.Cmd
-	switch runtime.GOOS {
-	case "windows":
-		cmd = exec.Command("cmd", "/c", "start", "", path)
-	case "darwin":
-		cmd = exec.Command("open", path)
-	default:
-		cmd = exec.Command("xdg-open", path)
+	if strings.TrimSpace(path) == "" {
+		return fmt.Errorf("路径为空")
 	}
-	if err := cmd.Start(); err != nil {
-		return fmt.Errorf("无法打开路径: %w", err)
-	}
-	return nil
+	return openPath(path)
 }
 
 // OpenURL 使用默认浏览器打开链接，只允许 http/https。
-func OpenURL(url string) error {
-	if len(url) < 8 {
+func OpenURL(rawURL string) error {
+	parsed, err := url.Parse(rawURL)
+	if err != nil {
 		return fmt.Errorf("链接无效")
 	}
-	if url[:7] != "http://" && url[:8] != "https://" {
+	if parsed.Scheme != "http" && parsed.Scheme != "https" {
 		return fmt.Errorf("仅支持 http/https 链接")
 	}
-	return OpenPath(url)
+	if parsed.Host == "" {
+		return fmt.Errorf("链接缺少主机")
+	}
+	if strings.ContainsAny(rawURL, "\r\n\x00") {
+		return fmt.Errorf("链接包含非法字符")
+	}
+	return openPath(rawURL)
 }
 
 // DefaultDataDir 返回平台用户数据目录下的应用目录。

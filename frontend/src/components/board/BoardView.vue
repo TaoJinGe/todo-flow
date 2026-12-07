@@ -8,6 +8,7 @@ import { useListsStore } from "../../stores/lists";
 import { useUiStore } from "../../stores/ui";
 import type { TaskQuery } from "../../types";
 import { taskInput, taskQuery } from "../../utils/inputs";
+import { addDays, todayString } from "../../utils/date";
 import BoardColumn from "./BoardColumn.vue";
 import EmptyState from "../common/EmptyState.vue";
 
@@ -66,14 +67,13 @@ async function dropTo(columnKey: string) {
     return;
   }
   if (props.groupBy === "due") {
-    const today = new Date();
-    const iso = (d: Date) => d.toISOString().slice(0, 10);
+    const today = todayString();
     const map: Record<string, string> = {
-      overdue: iso(today),
-      today: iso(today),
-      tomorrow: iso(new Date(today.getTime() + 86400000)),
-      next7: iso(new Date(today.getTime() + 3 * 86400000)),
-      later: iso(new Date(today.getTime() + 14 * 86400000)),
+      overdue: addDays(today, -1),
+      today,
+      tomorrow: addDays(today, 1),
+      next7: addDays(today, 3),
+      later: addDays(today, 14),
       none: "",
     };
     await tasks.patch(id, { dueDate: map[columnKey] ?? "" });

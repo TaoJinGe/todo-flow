@@ -98,6 +98,8 @@ func (s *TaskStore) purgeWhere(condition string) (int, error) {
 				return err
 			}
 			t.DeletedAt = db.Now()
+			t.UpdatedAt = t.DeletedAt
+			t.Version++
 			raw, err := hardDeletePayload(t)
 			if err != nil {
 				return err
@@ -153,6 +155,8 @@ func (s *TaskStore) PurgeTask(id string) error {
 			return err
 		}
 		t.DeletedAt = db.Now()
+		t.UpdatedAt = t.DeletedAt
+		t.Version++
 		raw, err := hardDeletePayload(t)
 		if err != nil {
 			return err

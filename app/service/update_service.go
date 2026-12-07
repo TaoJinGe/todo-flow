@@ -124,8 +124,9 @@ func (s *UpdateService) Install(path string) error {
 	if path == "" {
 		path = s.DownloadedPath()
 	}
-	if path == "" {
-		return fmt.Errorf("没有已下载的更新包")
+	path, err := update.ValidateInstallPath(path, s.dataDir)
+	if err != nil {
+		return err
 	}
 	ext := strings.ToLower(filepath.Ext(path))
 	switch ext {

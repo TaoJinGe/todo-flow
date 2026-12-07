@@ -170,8 +170,9 @@ export function useAppBootstrap() {
           target.isContentEditable);
       const key = event.key.toLowerCase();
       if (event.key === "Escape") {
-        if (ui.quickAddOpen) ui.closeQuickAdd();
-        else if (tasks.selectedId) tasks.clearSelection();
+        // 弹层自己处理 Esc；输入中也不关闭详情，避免误丢草稿。
+        if (typing || document.querySelector(".modal")) return;
+        if (tasks.selectedId) tasks.clearSelection();
         return;
       }
       if (typing) return;

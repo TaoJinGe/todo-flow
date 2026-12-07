@@ -23,9 +23,11 @@ import (
 )
 
 const (
-	shutdownTimeout = 15 * time.Second
-	loginRateLimit  = 10
-	loginRateWindow = time.Minute
+	shutdownTimeout   = 15 * time.Second
+	loginRateLimit    = 10
+	loginRateWindow   = time.Minute
+	registerRateLimit = 5
+	refreshRateLimit  = 30
 )
 
 func main() {
@@ -78,17 +80,19 @@ func run() error {
 	deviceService := service.NewDeviceService(st)
 
 	router := httpapi.New(httpapi.Deps{
-		Version:        buildinfo.String(),
-		Auth:           authService,
-		Sync:           syncService,
-		Devices:        deviceService,
-		Tokens:         tokens,
-		Users:          st,
-		DeviceRepo:     st,
-		CORSOrigins:    cfg.CORSOrigins,
-		TrustedProxies: cfg.TrustedProxies,
-		LoginLimiter:   security.NewIPLimiter(loginRateLimit, loginRateWindow),
-		Logger:         logger,
+		Version:         buildinfo.String(),
+		Auth:            authService,
+		Sync:            syncService,
+		Devices:         deviceService,
+		Tokens:          tokens,
+		Users:           st,
+		DeviceRepo:      st,
+		CORSOrigins:     cfg.CORSOrigins,
+		TrustedProxies:  cfg.TrustedProxies,
+		LoginLimiter:    security.NewIPLimiter(loginRateLimit, loginRateWindow),
+		RegisterLimiter: security.NewIPLimiter(registerRateLimit, loginRateWindow),
+		RefreshLimiter:  security.NewIPLimiter(refreshRateLimit, loginRateWindow),
+		Logger:          logger,
 	})
 
 	server := &http.Server{

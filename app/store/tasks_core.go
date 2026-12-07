@@ -192,8 +192,8 @@ func (s *TaskStore) generateNextOccurrence(tx *sql.Tx, t model.Task) error {
 	}
 	// 幂等：同一父任务、同一日期已存在未删除的实例则跳过。
 	var count int
-	if err := tx.QueryRow(`SELECT COUNT(*) FROM tasks WHERE parent_id = '' AND title = ? AND due_date = ? AND deleted_at = ''`,
-		t.Title, next).Scan(&count); err != nil {
+	if err := tx.QueryRow(`SELECT COUNT(*) FROM tasks WHERE parent_id = '' AND list_id = ? AND title = ? AND due_date = ? AND repeat_rule = ? AND deleted_at = ''`,
+		t.ListID, t.Title, next, t.RepeatRule).Scan(&count); err != nil {
 		return err
 	}
 	if count > 0 {

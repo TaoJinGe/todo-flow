@@ -30,7 +30,8 @@ const dueLabel = computed(() => {
     timeFormat: "24",
   });
   if (!props.task.dueTime) return label;
-  return `${label} ${formatTime(props.task.dueTime, "24")}`;
+  const format = settings.values["datetime.timeFormat"] === "12" ? "12" : "24";
+  return `${label} ${formatTime(props.task.dueTime, format)}`;
 });
 </script>
 

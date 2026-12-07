@@ -97,3 +97,29 @@ func TestPushAndPullShapes(t *testing.T) {
 		t.Fatalf("pull: %v %+v", err, pull)
 	}
 }
+
+func TestValidateServerURL(t *testing.T) {
+	valid := []string{
+		"https://todo.example.com",
+		"https://todo.example.com/",
+		"http://127.0.0.1:8080",
+		"http://localhost:8080",
+	}
+	for _, raw := range valid {
+		if err := ValidateServerURL(raw); err != nil {
+			t.Fatalf("expected valid %q: %v", raw, err)
+		}
+	}
+	invalid := []string{
+		"http://example.com",
+		"ftp://example.com",
+		"", "not-a-url",
+		"https://user:pass@example.com",
+		"https://example.com/?token=x",
+	}
+	for _, raw := range invalid {
+		if err := ValidateServerURL(raw); err == nil {
+			t.Fatalf("expected invalid %q", raw)
+		}
+	}
+}

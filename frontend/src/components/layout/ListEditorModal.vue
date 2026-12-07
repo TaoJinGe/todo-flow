@@ -12,7 +12,7 @@ const props = withDefaults(
   defineProps<{ open: boolean; editing?: List | null; kind?: "list" | "folder" }>(),
   { editing: null, kind: "list" },
 );
-const emit = defineEmits<{ close: []; saved: [id: string] }>();
+const emit = defineEmits<{ close: []; saved: [id: string]; deleted: [id: string] }>();
 
 const { t } = useI18n();
 const lists = useListsStore();
@@ -88,12 +88,17 @@ async function remove() {
   if (!props.editing) return;
   const ok = await ui.askConfirm({
     title: t("common.delete"),
-    message: t("nav.archive") + "? " + props.editing.name,
+    message: t("common.delete") + " " + props.editing.name + "?",
     danger: true,
   });
   if (!ok) return;
-  await lists.remove(props.editing.id);
-  emit("close");
+  try {
+    await lists.remove(props.editing.id);
+    emit("deleted", props.editing.id);
+    emit("close");
+  } catch (err) {
+    error.value = String(err);
+  }
 }
 </script>
 

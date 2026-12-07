@@ -6,6 +6,7 @@ import (
 
 	"github.com/TaoJinGe/todo-flow/app/db"
 	"github.com/TaoJinGe/todo-flow/app/model"
+	"github.com/TaoJinGe/todo-flow/app/settings"
 )
 
 // SyncStore 把拉取到的远端变更写入本地数据库。
@@ -21,10 +22,19 @@ func NewSyncStore(d *db.DB) *SyncStore {
 
 // Apply 应用一条远端变更。
 func (s *SyncStore) Apply(entity, entityID string, payload json.RawMessage) error {
+	return s.apply(entity, entityID, payload, false)
+}
+
+// ApplyRemote 强制应用远端版本（冲突采纳），即使本地仍有未推送变更。
+func (s *SyncStore) ApplyRemote(entity, entityID string, payload json.RawMessage) error {
+	return s.apply(entity, entityID, payload, true)
+}
+
+func (s *SyncStore) apply(entity, entityID string, payload json.RawMessage, force bool) error {
 	if entityID == "" {
 		entityID = entityIDOf(payload)
 	}
-	if s.hasPendingLocal(entity, entityID) {
+	if !force && s.hasPendingLocal(entity, entityID) {
 		return nil
 	}
 	switch entity {
@@ -220,13 +230,31 @@ func (s *SyncStore) applyHabitLog(payload json.RawMessage) error {
 		_, err := s.db.SQL.Exec(`DELETE FROM habit_logs WHERE id = ?`, l.ID)
 		return err
 	}
-	_, err := s.db.SQL.Exec(`INSERT INTO habit_logs(id, habit_id, date, count, note, created_at,
-		updated_at, deleted_at, version) VALUES(?,?,?,?,?,?,?,?,?)
-		ON CONFLICT(id) DO UPDATE SET count=excluded.count, note=excluded.note,
-		updated_at=excluded.updated_at, deleted_at=excluded.deleted_at, version=excluded.version`,
-		l.ID, l.HabitID, l.Date, l.Count, l.Note, orStr(l.CreatedAt, db.Now()),
-		orStr(l.UpdatedAt, db.Now()), l.DeletedAt, atLeastOne(l.Version))
-	return err
+	return s.db.Tx(func(tx *sql.Tx) error {
+		// 先按 id 更新；再按 habit_id+date 合并（部分唯一索引），避免不同设备同日打卡导致 pull 卡死。
+		res, err := tx.Exec(`UPDATE habit_logs SET count=MAX(count, ?), note=?, updated_at=?, deleted_at=?, version=?
+			WHERE id=?`, l.Count, l.Note, orStr(l.UpdatedAt, db.Now()), l.DeletedAt, atLeastOne(l.Version), l.ID)
+		if err != nil {
+			return err
+		}
+		if n, _ := res.RowsAffected(); n > 0 {
+			return nil
+		}
+		res, err = tx.Exec(`UPDATE habit_logs SET count=MAX(count, ?), note=?, updated_at=?, deleted_at=?, version=?
+			WHERE habit_id=? AND date=? AND deleted_at=''`,
+			l.Count, l.Note, orStr(l.UpdatedAt, db.Now()), l.DeletedAt, atLeastOne(l.Version), l.HabitID, l.Date)
+		if err != nil {
+			return err
+		}
+		if n, _ := res.RowsAffected(); n > 0 {
+			return nil
+		}
+		_, err = tx.Exec(`INSERT INTO habit_logs(id, habit_id, date, count, note, created_at,
+			updated_at, deleted_at, version) VALUES(?,?,?,?,?,?,?,?,?)`,
+			l.ID, l.HabitID, l.Date, l.Count, l.Note, orStr(l.CreatedAt, db.Now()),
+			orStr(l.UpdatedAt, db.Now()), l.DeletedAt, atLeastOne(l.Version))
+		return err
+	})
 }
 
 func (s *SyncStore) applyFocus(payload json.RawMessage) error {
@@ -261,6 +289,14 @@ func (s *SyncStore) applySetting(payload json.RawMessage) error {
 	if json.Unmarshal(payload, &probe) == nil && probe.Key != "" {
 		key, value = probe.Key, probe.Value
 	} else {
+		return nil
+	}
+	// 远端设置只允许写入已注册且声明为跨设备同步的键，避免被篡改本地路径/服务器地址。
+	item, ok := settings.ByKey()[key]
+	if !ok || item.Scope != settings.ScopeSynced {
+		return nil
+	}
+	if err := ValidateValue(item.Type, value); err != nil {
 		return nil
 	}
 	_, err := s.db.SQL.Exec(`INSERT INTO settings(key, value, updated_at) VALUES(?, ?, ?)

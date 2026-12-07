@@ -12,6 +12,7 @@ import (
 	"github.com/TaoJinGe/todo-flow/app/model"
 	"github.com/TaoJinGe/todo-flow/app/platform"
 	"github.com/TaoJinGe/todo-flow/app/store"
+	"github.com/TaoJinGe/todo-flow/app/util"
 	"github.com/google/uuid"
 )
 
@@ -170,6 +171,12 @@ func (s *DesktopService) OpenURL(url string) error {
 
 // AddAttachment 弹出文件选择框，把文件复制到附件目录并记录。
 func (s *DesktopService) AddAttachment(taskID string) (model.Attachment, error) {
+	if !util.IsSafeID(taskID) {
+		return model.Attachment{}, fmt.Errorf("任务标识无效")
+	}
+	if _, err := s.tasks.GetTask(taskID); err != nil {
+		return model.Attachment{}, fmt.Errorf("任务不存在")
+	}
 	path, err := s.desktop.PickFile()
 	if err != nil || path == "" {
 		return model.Attachment{}, err
@@ -181,12 +188,21 @@ func (s *DesktopService) AddAttachment(taskID string) (model.Attachment, error) 
 	if stat.Size() > 50*1024*1024 {
 		return model.Attachment{}, fmt.Errorf("附件不能超过 50MB")
 	}
-	dir := filepath.Join(s.attachDir, taskID)
+	dir, err := util.SafeJoin(s.attachDir, filepath.Join(s.attachDir, taskID))
+	if err != nil {
+		return model.Attachment{}, fmt.Errorf("附件目录无效")
+	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return model.Attachment{}, err
 	}
 	name := filepath.Base(path)
-	target := filepath.Join(dir, uuid.NewString()+"_"+name)
+	if name == "" || name == "." {
+		name = "attachment"
+	}
+	target, err := util.SafeJoin(dir, filepath.Join(dir, uuid.NewString()+"_"+name))
+	if err != nil {
+		return model.Attachment{}, fmt.Errorf("附件路径无效")
+	}
 	if err := copyFile(path, target); err != nil {
 		return model.Attachment{}, err
 	}
@@ -206,10 +222,14 @@ func (s *DesktopService) OpenAttachment(id string) error {
 	if err != nil {
 		return fmt.Errorf("附件不存在")
 	}
-	if _, err := os.Stat(a.Path); err != nil {
+	safe, err := util.SafeJoin(s.attachDir, a.Path)
+	if err != nil {
+		return fmt.Errorf("附件路径不安全，已拒绝打开")
+	}
+	if _, err := os.Stat(safe); err != nil {
 		return fmt.Errorf("附件文件已丢失")
 	}
-	return platform.OpenPath(a.Path)
+	return platform.OpenPath(safe)
 }
 
 // DeleteAttachment 删除附件记录并移除本地文件。
@@ -218,10 +238,14 @@ func (s *DesktopService) DeleteAttachment(id string) error {
 	if err != nil {
 		return err
 	}
+	safe, err := util.SafeJoin(s.attachDir, a.Path)
+	if err != nil {
+		return fmt.Errorf("附件路径不安全，已拒绝删除")
+	}
 	if err := s.tasks.DeleteAttachment(id); err != nil {
 		return err
 	}
-	_ = os.Remove(a.Path)
+	_ = os.Remove(safe)
 	s.hub.TasksChanged()
 	return nil
 }

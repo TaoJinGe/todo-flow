@@ -13,3 +13,4 @@ scripts/ui-smoke.mjs —— 真实桌面界面冒烟测试脚本（影响发布�
 docs/web-client.md —— Web 客户端启动、部署、限制与安全说明（影响自托管使用文档）
 docs/research.md —— 竞品与开源项目调研、许可证边界与借鉴结论（影响架构决策）
 docs/PROJECT_CONTEXT.md —— 项目上下文与交接总结（功能、验证证据、阻塞条件、续接命令；影响后续维护）
+docs/known-issues.md —— 已知问题、审查结论、外部阻塞与回归清单（影响后续修复排期）

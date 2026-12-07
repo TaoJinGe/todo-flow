@@ -23,3 +23,8 @@ app/platform/state.go —— 窗口位置/尺寸状态持久化与多屏可见�
 app/platform/status.go —— 运行时状态文件 runtime-status.json 写入（影响运维与自检）
 app/platform/tray.go —— 系统托盘创建、菜单重建与可用性判断（影响托盘入口）（关联 FLOW_ID：TRAY_MENU_001）
 app/platform/dnd_test.go —— 免打扰时段判断单元测试，覆盖跨午夜与非法输入（影响通知静默逻辑回归）
+app/platform/open_windows.go —— Windows ShellExecuteW 打开实现（影响命令注入防护）
+app/platform/open_other.go —— macOS/Linux 直接 exec 打开实现（影响命令注入防护）
+app/platform/open_test.go —— 打开 URL 安全校验单测（影响安全回归）
+app/platform/tray_icon.go —— 托盘同步异常红色角标生成（影响托盘状态提示）
+app/platform/tray_icon_test.go —— 托盘角标 PNG 生成单测（影响托盘状态回归）

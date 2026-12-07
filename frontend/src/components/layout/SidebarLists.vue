@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useListsStore } from "../../stores/lists";
+import { useTasksStore } from "../../stores/tasks";
 import { useUiStore } from "../../stores/ui";
 import type { List } from "../../types";
 import AppIcon from "../common/AppIcon.vue";
@@ -11,6 +12,7 @@ import SmartListModal from "./SmartListModal.vue";
 
 const { t } = useI18n();
 const lists = useListsStore();
+const tasks = useTasksStore();
 const ui = useUiStore();
 const route = useRoute();
 const router = useRouter();
@@ -52,6 +54,13 @@ function openSmart(list: List | null = null) {
 function goList(id: string) {
   if (id === "inbox") router.push("/inbox");
   else router.push(`/list/${id}`);
+}
+
+function handleDeleted(id: string) {
+  if (route.path === `/list/${id}`) {
+    tasks.clearSelection();
+    router.push("/today");
+  }
 }
 
 function flatten(): string[] {
@@ -166,6 +175,7 @@ async function createTaskFor(list: List) {
       :kind="editorKind"
       @close="editorOpen = false"
       @saved="(id) => goList(id)"
+      @deleted="handleDeleted"
     />
     <SmartListModal
       :open="smartOpen"

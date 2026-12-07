@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -163,6 +164,9 @@ func (c *Checker) Download(info ReleaseInfo, dataDir string, progress func(downl
 	if info.DownloadURL == "" || info.DownloadName == "" {
 		return "", fmt.Errorf("当前平台没有可用的安装包")
 	}
+	if !trustedUpdateURL(info.DownloadURL) {
+		return "", fmt.Errorf("更新下载地址不受信任")
+	}
 	dir := filepath.Join(dataDir, "updates")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
@@ -216,11 +220,47 @@ func (c *Checker) Download(info ReleaseInfo, dataDir string, progress func(downl
 			sigURL = a.URL
 		}
 	}
-	if sumURL != "" {
-		if err := verifyChecksum(c.Client, sumURL, sigURL, target, filepath.Base(target)); err != nil {
-			_ = os.Remove(target)
-			return "", err
-		}
+	if sumURL == "" {
+		_ = os.Remove(target)
+		return "", fmt.Errorf("发布缺少 SHA256SUMS.txt，已拒绝下载安装包")
+	}
+	if !trustedUpdateURL(sumURL) || (sigURL != "" && !trustedUpdateURL(sigURL)) {
+		_ = os.Remove(target)
+		return "", fmt.Errorf("校验文件地址不受信任")
+	}
+	if err := verifyChecksum(c.Client, sumURL, sigURL, target, filepath.Base(target)); err != nil {
+		_ = os.Remove(target)
+		return "", err
 	}
 	return target, nil
+}
+
+// trustedUpdateURL 只允许 GitHub 官方资产与本地测试地址，禁止明文 HTTP（localhost 例外）。
+func trustedUpdateURL(raw string) bool {
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Host == "" {
+		return false
+	}
+	host := strings.ToLower(parsed.Hostname())
+	localhost := host == "localhost" || host == "127.0.0.1" || host == "::1"
+	if parsed.Scheme == "http" {
+		if !localhost {
+			return false
+		}
+	} else if parsed.Scheme != "https" {
+		return false
+	}
+	if localhost {
+		return true
+	}
+	allowed := map[string]bool{
+		"github.com":                            true,
+		"api.github.com":                        true,
+		"objects.githubusercontent.com":         true,
+		"github-releases.githubusercontent.com": true,
+		"release-assets.githubusercontent.com":  true,
+		"raw.githubusercontent.com":             true,
+		"codeload.github.com":                   true,
+	}
+	return allowed[host]
 }

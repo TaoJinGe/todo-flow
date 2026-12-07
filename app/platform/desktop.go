@@ -24,6 +24,7 @@ type Desktop struct {
 	dataDir  string
 	tray     *application.SystemTray
 	trayMenu *application.Menu
+	trayLang string
 
 	trayIcon []byte
 	appIcon  []byte
@@ -253,8 +254,12 @@ func (d *Desktop) NotificationsSuppressed() bool {
 func (d *Desktop) SetSyncState(state string) {
 	d.syncState = state
 	if d.tray != nil {
+		if icon := d.trayVisualIcon(); len(icon) > 0 {
+			d.tray.SetIcon(icon)
+		}
 		d.tray.SetTooltip(d.trayTooltip())
 	}
+	d.writeRuntimeStatus()
 }
 
 func (d *Desktop) trayTooltip() string {

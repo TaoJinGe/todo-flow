@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useUiStore } from "./stores/ui";
 import { useTasksStore } from "./stores/tasks";
-import { useSettingsStore } from "./stores/settings";
+import { useSettingsStore, errorText } from "./stores/settings";
 import { useSyncStore } from "./stores/sync";
 import { isWeb } from "./platform";
 import { useAppBootstrap } from "./composables/useAppBootstrap";
@@ -39,6 +39,12 @@ onMounted(async () => {
     ready.value = true;
   }
 });
+
+function onUnhandledRejection(event: PromiseRejectionEvent) {
+  ui.toast(t("errors.generic", { message: errorText(event.reason) }), "error", 6000);
+}
+onMounted(() => window.addEventListener("unhandledrejection", onUnhandledRejection));
+onBeforeUnmount(() => window.removeEventListener("unhandledrejection", onUnhandledRejection));
 
 const showDetail = computed(
   () => settings.values["appearance.detailVisible"] !== "false" && Boolean(tasks.selectedId),

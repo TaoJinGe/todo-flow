@@ -207,6 +207,7 @@ func TestOutboxRecordsChanges(t *testing.T) {
 func TestPurgeTaskWritesHardTombstone(t *testing.T) {
 	f := newFixture(t)
 	created, _ := f.tasks.Create(model.TaskInput{Title: str("永久删除")}, true)
+	original := created.UpdatedAt
 	if err := f.tasks.Delete(created.ID); err != nil {
 		t.Fatalf("delete: %v", err)
 	}
@@ -227,6 +228,14 @@ func TestPurgeTaskWritesHardTombstone(t *testing.T) {
 			if err := json.Unmarshal([]byte(change.Payload), &payload); err == nil {
 				if hard, _ := payload["hard"].(bool); hard {
 					foundHard = true
+					updatedAt, _ := payload["updatedAt"].(string)
+					deletedAt, _ := payload["deletedAt"].(string)
+					if updatedAt == "" || updatedAt < original {
+						t.Fatalf("tombstone updatedAt must be refreshed, got %q (original %q)", updatedAt, original)
+					}
+					if updatedAt != deletedAt {
+						t.Fatalf("tombstone updatedAt/deletedAt mismatch: %q vs %q", updatedAt, deletedAt)
+					}
 				}
 			}
 		}
@@ -285,5 +294,35 @@ func TestListDeleteMovesTasksToInbox(t *testing.T) {
 	}
 	if moved.ListID != model.ListInbox {
 		t.Fatalf("task not moved, list=%s", moved.ListID)
+	}
+}
+
+func TestListDeleteMovesTrashedTasksToInbox(t *testing.T) {
+	f := newFixture(t)
+	name := "回收站清单"
+	list, err := f.lists.Create(model.ListInput{Name: &name})
+	if err != nil {
+		t.Fatal(err)
+	}
+	title := "已进回收站"
+	task, err := f.tasks.Create(model.TaskInput{Title: &title, ListID: &list.ID}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.tasks.Delete(task.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.lists.Delete(list.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.tasks.Restore(task.ID); err != nil {
+		t.Fatalf("restore: %v", err)
+	}
+	restored, err := f.tasks.GetTask(task.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if restored.ListID != model.ListInbox {
+		t.Fatalf("trashed task should move to inbox, got %q", restored.ListID)
 	}
 }

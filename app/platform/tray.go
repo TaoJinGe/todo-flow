@@ -11,9 +11,10 @@ func (d *Desktop) CreateTray() {
 		d.tray = nil
 	}
 	lang := d.Language()
+	d.trayLang = lang
 	tray := d.App.SystemTray.New()
-	if len(d.trayIcon) > 0 {
-		tray.SetIcon(d.trayIcon)
+	if icon := d.trayVisualIcon(); len(icon) > 0 {
+		tray.SetIcon(icon)
 	}
 	tray.SetTooltip(d.trayTooltip())
 
@@ -61,8 +62,8 @@ func (d *Desktop) CreateTray() {
 		d.ToggleWindow()
 	})
 	d.tray = tray
-	d.writeRuntimeStatus()
 	d.trayMenu = menu
+	d.writeRuntimeStatus()
 }
 
 // RebuildTray 在语言或状态变化后重建托盘菜单。
@@ -71,6 +72,32 @@ func (d *Desktop) RebuildTray() {
 		return
 	}
 	d.CreateTray()
+}
+
+// trayVisualIcon 在同步失败时返回带红色角标的图标，其余状态使用原图标。
+func (d *Desktop) trayVisualIcon() []byte {
+	if d.syncState == "error" {
+		if icon, err := badgedIconPNG(d.appIcon); err == nil {
+			return icon
+		}
+	}
+	return d.trayIcon
+}
+
+// trayMenuLabels 返回当前托盘菜单文案，用于运行时诊断与自动化验收。
+func (d *Desktop) trayMenuLabels() []string {
+	if d.trayMenu == nil {
+		return nil
+	}
+	labels := []string{}
+	for i := 0; ; i++ {
+		item := d.trayMenu.ItemAt(i)
+		if item == nil {
+			break
+		}
+		labels = append(labels, item.Label())
+	}
+	return labels
 }
 
 // TrayAvailable 判断当前平台是否成功创建托盘。

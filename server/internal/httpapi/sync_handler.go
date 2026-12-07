@@ -112,6 +112,9 @@ func buildMutation(item pushMutation) (model.Mutation, error) {
 	if item.UpdatedAt.IsZero() {
 		return model.Mutation{}, errors.New("updatedAt is required (RFC3339)")
 	}
+	if item.UpdatedAt.After(time.Now().UTC().Add(5 * time.Minute)) {
+		return model.Mutation{}, errors.New("updatedAt is too far in the future")
+	}
 	deleted, _, err := model.ParsePayloadMeta(item.Payload)
 	if err != nil {
 		return model.Mutation{}, err

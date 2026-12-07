@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
 import { useTasksStore } from "../../stores/tasks";
 import { useListsStore } from "../../stores/lists";
+import { useSettingsStore } from "../../stores/settings";
 import { parseRepeat, serializeRepeat, WEEKDAY_VALUES, type RepeatRule } from "../../utils/repeat";
 import { formatTime } from "../../utils/date";
 import TagPicker from "./TagPicker.vue";
@@ -12,6 +13,7 @@ import AppIcon from "../common/AppIcon.vue";
 const props = defineProps<{ task: Task }>();
 const tasks = useTasksStore();
 const lists = useListsStore();
+const settings = useSettingsStore();
 const { t } = useI18n();
 
 const repeat = ref<RepeatRule | null>(parseRepeat(props.task.repeatRule));
@@ -107,7 +109,11 @@ async function updateTags(ids: string[]) {
   await patch({ tagIds: ids });
 }
 
-const timeLabel = computed(() => (props.task.dueTime ? formatTime(props.task.dueTime, "24") : ""));
+const timeLabel = computed(() => {
+  if (!props.task.dueTime) return "";
+  const format = settings.values["datetime.timeFormat"] === "12" ? "12" : "24";
+  return formatTime(props.task.dueTime, format);
+});
 </script>
 
 <template>
@@ -130,7 +136,7 @@ const timeLabel = computed(() => (props.task.dueTime ? formatTime(props.task.due
           <AppIcon name="x" :size="13" />
         </button>
         <label class="allday">
-          <input type="checkbox" :checked="task.allDay || !task.dueTime" @change="toggleAllDay" />
+          <input type="checkbox" :checked="task.allDay" @change="toggleAllDay" />
           {{ t("task.allDay") }}
         </label>
         <span v-if="timeLabel" class="muted">{{ timeLabel }}</span>

@@ -211,3 +211,17 @@ func TestPushRejectsMoreThan500Mutations(t *testing.T) {
 		t.Fatalf("status = %d, want 413", status)
 	}
 }
+
+func TestPushRejectsFarFutureUpdatedAt(t *testing.T) {
+	api := newTestAPI(t)
+	user := api.register(t, "future@example.com", "correct-password")
+	future := time.Now().UTC().Add(24 * time.Hour)
+	mutation := pushMutationBody{
+		MutationID: "future", Entity: model.EntityTask, EntityID: "task-future", Op: "upsert",
+		Payload: payloadAt("future", future), UpdatedAt: future,
+	}
+	status, _ := api.push(t, user.AccessToken, user.DeviceID, []pushMutationBody{mutation})
+	if status != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400", status)
+	}
+}

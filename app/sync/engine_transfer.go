@@ -51,7 +51,9 @@ func (e *Engine) push(client *Client, token string) (int, error) {
 		}
 		for i, m := range req.Mutations {
 			if r, ok := conflicts[m.MutationID]; ok {
-				_ = e.syncDB.Apply(m.Entity, m.EntityID, r.ServerPayload)
+				if err := e.syncDB.ApplyRemote(m.Entity, m.EntityID, r.ServerPayload); err != nil {
+					return total, fmt.Errorf("应用冲突版本失败: %w", err)
+				}
 				_ = entities[i].ID
 			}
 		}

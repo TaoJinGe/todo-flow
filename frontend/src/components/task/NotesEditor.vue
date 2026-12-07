@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
 import { useTasksStore } from "../../stores/tasks";
@@ -13,22 +13,46 @@ const mode = ref<"edit" | "preview">("edit");
 const draft = ref(props.task.notes ?? "");
 const preview = computed(() => renderMarkdown(draft.value));
 let timer: number | undefined;
+let currentTask = props.task;
 
 watch(
-  () => props.task.id,
-  () => {
-    draft.value = props.task.notes ?? "";
+  () => props.task,
+  (task) => {
+    currentTask = task;
   },
 );
 
+watch(
+  () => props.task.id,
+  async () => {
+    window.clearTimeout(timer);
+    // 切换任务前先落盘，避免 500ms 防抖窗口内的输入丢失。
+    await flush();
+    currentTask = props.task;
+    draft.value = currentTask.notes ?? "";
+  },
+);
+
+onBeforeUnmount(() => {
+  window.clearTimeout(timer);
+  void flush();
+});
+
 function scheduleSave() {
   window.clearTimeout(timer);
-  timer = window.setTimeout(() => save(), 500);
+  timer = window.setTimeout(() => {
+    void flush();
+  }, 500);
+}
+
+async function flush() {
+  if (draft.value === (currentTask.notes ?? "")) return;
+  await tasks.patch(currentTask.id, { notes: draft.value });
+  currentTask = { ...currentTask, notes: draft.value };
 }
 
 async function save() {
-  if (draft.value === (props.task.notes ?? "")) return;
-  await tasks.patch(props.task.id, { notes: draft.value });
+  await flush();
 }
 
 async function switchTo(target: "edit" | "preview") {

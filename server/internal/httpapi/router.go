@@ -13,17 +13,19 @@ import (
 
 // Deps are the dependencies required to build the HTTP router.
 type Deps struct {
-	Version        string
-	Auth           *service.AuthService
-	Sync           *service.SyncService
-	Devices        *service.DeviceService
-	Tokens         security.TokenParser
-	Users          store.UserRepository
-	DeviceRepo     store.DeviceRepository
-	CORSOrigins    []string
-	TrustedProxies []string
-	LoginLimiter   *security.IPLimiter
-	Logger         *slog.Logger
+	Version         string
+	Auth            *service.AuthService
+	Sync            *service.SyncService
+	Devices         *service.DeviceService
+	Tokens          security.TokenParser
+	Users           store.UserRepository
+	DeviceRepo      store.DeviceRepository
+	CORSOrigins     []string
+	TrustedProxies  []string
+	LoginLimiter    *security.IPLimiter
+	RegisterLimiter *security.IPLimiter
+	RefreshLimiter  *security.IPLimiter
+	Logger          *slog.Logger
 }
 
 // New builds the Gin router with all routes and middleware.
@@ -53,9 +55,9 @@ func New(deps Deps) *gin.Engine {
 	api.GET("/health", healthHandler.Get)
 
 	auth := api.Group("/auth")
-	auth.POST("/register", authHandler.Register)
+	auth.POST("/register", RateLimit(deps.RegisterLimiter), authHandler.Register)
 	auth.POST("/login", RateLimit(deps.LoginLimiter), authHandler.Login)
-	auth.POST("/refresh", authHandler.Refresh)
+	auth.POST("/refresh", RateLimit(deps.RefreshLimiter), authHandler.Refresh)
 
 	protected := api.Group("")
 	protected.Use(authMiddleware.Require())

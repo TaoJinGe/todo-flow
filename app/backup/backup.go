@@ -11,6 +11,7 @@ import (
 
 	"github.com/TaoJinGe/todo-flow/app/db"
 	"github.com/TaoJinGe/todo-flow/app/store"
+	"github.com/TaoJinGe/todo-flow/app/util"
 )
 
 // Manager 管理 SQLite 备份文件。
@@ -67,7 +68,7 @@ func (m *Manager) List() ([]BackupFile, error) {
 	}
 	out := []BackupFile{}
 	for _, entry := range entries {
-		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".db") {
+		if entry.IsDir() || !strings.HasPrefix(entry.Name(), "todoflow-") || !strings.HasSuffix(entry.Name(), ".db") {
 			continue
 		}
 		info, err := entry.Info()
@@ -155,7 +156,29 @@ func (m *Manager) Verify(path string) error {
 
 // Restore 用备份替换当前数据库。恢复前会为当前数据再创建一份备份。
 func (m *Manager) Restore(path string) error {
-	if err := m.Verify(path); err != nil {
+	source, err := filepath.Abs(path)
+	if err != nil {
+		return fmt.Errorf("备份路径无效: %w", err)
+	}
+	current, err := filepath.Abs(m.db.Path)
+	if err != nil {
+		return fmt.Errorf("数据库路径无效: %w", err)
+	}
+	if sameFile(source, current) {
+		return fmt.Errorf("不能用当前数据库作为恢复源")
+	}
+	backupDir, err := filepath.Abs(m.Dir())
+	if err != nil {
+		return fmt.Errorf("备份目录无效: %w", err)
+	}
+	if _, err := util.SafeJoin(backupDir, source); err != nil {
+		return fmt.Errorf("只能恢复备份目录中的快照")
+	}
+	name := filepath.Base(source)
+	if !strings.HasPrefix(name, "todoflow-") || !strings.HasSuffix(name, ".db") {
+		return fmt.Errorf("不是 Todo Flow 备份文件")
+	}
+	if err := m.Verify(source); err != nil {
 		return err
 	}
 	pre, err := m.Snapshot()
@@ -174,7 +197,26 @@ func (m *Manager) Restore(path string) error {
 	if err := m.db.Reopen(); err != nil {
 		return fmt.Errorf("重新打开数据库失败，备份仍保留在 %s: %w", pre, err)
 	}
+	// 快照可能带有旧 outbox/游标：清空待推送变更并从头拉取，避免旧变更复活已删除实体。
+	_, _ = m.db.SQL.Exec(`DELETE FROM changes`)
+	_, _ = m.db.SQL.Exec(`INSERT INTO sync_state(key, value) VALUES('sync_cursor', '0')
+		ON CONFLICT(key) DO UPDATE SET value = '0'`)
 	return nil
+}
+
+func sameFile(a, b string) bool {
+	if a == b {
+		return true
+	}
+	left, err := os.Stat(a)
+	if err != nil {
+		return false
+	}
+	right, err := os.Stat(b)
+	if err != nil {
+		return false
+	}
+	return os.SameFile(left, right)
 }
 
 func copyReplace(src, dst string) error {

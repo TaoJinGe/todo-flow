@@ -13,6 +13,7 @@ import (
 	"github.com/TaoJinGe/todo-flow/app/backup"
 	"github.com/TaoJinGe/todo-flow/app/core"
 	"github.com/TaoJinGe/todo-flow/app/db"
+	"github.com/TaoJinGe/todo-flow/app/model"
 	"github.com/TaoJinGe/todo-flow/app/platform"
 	"github.com/TaoJinGe/todo-flow/app/reminder"
 	"github.com/TaoJinGe/todo-flow/app/service"
@@ -132,6 +133,10 @@ func main() {
 	hub.SetApp(app)
 
 	desktop = platform.NewDesktop(app, hub, settingsStore, dataDir, trayIcon, appIcon)
+	syncEngine.OnStatus = func(status model.SyncStatus) {
+		desktop.SetSyncState(status.State)
+	}
+	desktop.SetSyncState(syncEngine.Status().State)
 	backupService.SetDesktop(desktop)
 	updateService.SetDesktop(desktop)
 	desktopService.SetDesktop(desktop)
