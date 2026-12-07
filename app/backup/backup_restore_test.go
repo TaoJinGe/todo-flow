@@ -111,3 +111,74 @@ func TestICSImportSkipsPreviouslyImportedUID(t *testing.T) {
 		t.Fatalf("expected one task after duplicate import, got %d", len(tasks))
 	}
 }
+
+func TestRestoreKeepsCurrentSyncIdentity(t *testing.T) {
+	e := setup(t)
+	if err := e.settings.SetMany(map[string]string{
+		"sync.enabled": "true", "sync.serverURL": "https://current.example", "sync.email": "current@example.com",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.database.SQL.Exec(`INSERT INTO sync_state(key,value) VALUES('device_id','current-device')
+		ON CONFLICT(key) DO UPDATE SET value='current-device'`); err != nil {
+		t.Fatal(err)
+	}
+	manager := backup.NewManager(e.database, e.settings, e.dataDir)
+	snapshot, err := manager.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 模拟当前会话已切换到另一个账号/设备。
+	if err := e.settings.SetMany(map[string]string{
+		"sync.enabled": "true", "sync.serverURL": "https://other.example", "sync.email": "other@example.com",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.database.SQL.Exec(`UPDATE sync_state SET value='other-device' WHERE key='device_id'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := manager.Restore(snapshot); err != nil {
+		t.Fatalf("restore: %v", err)
+	}
+	if value, _ := e.settings.Get("sync.serverURL"); value != "https://other.example" {
+		t.Fatalf("current sync server should be preserved, got %q", value)
+	}
+	if value, _ := e.settings.Get("sync.email"); value != "other@example.com" {
+		t.Fatalf("current sync email should be preserved, got %q", value)
+	}
+	var device string
+	_ = e.database.SQL.QueryRow(`SELECT value FROM sync_state WHERE key='device_id'`).Scan(&device)
+	if device != "other-device" {
+		t.Fatalf("current device should be preserved, got %q", device)
+	}
+}
+
+func TestRestoreDisablesSyncWhenLoggedOut(t *testing.T) {
+	e := setup(t)
+	manager := backup.NewManager(e.database, e.settings, e.dataDir)
+	snapshot, err := manager.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.database.SQL.Exec(`INSERT INTO sync_state(key,value) VALUES('device_id','stale-device')
+		ON CONFLICT(key) DO UPDATE SET value='stale-device'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.settings.Set("sync.enabled", "true"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.database.SQL.Exec(`DELETE FROM sync_state WHERE key='device_id'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := manager.Restore(snapshot); err != nil {
+		t.Fatalf("restore: %v", err)
+	}
+	if value, _ := e.settings.Get("sync.enabled"); value != "false" {
+		t.Fatalf("sync should be disabled when logged out, got %q", value)
+	}
+	var count int
+	_ = e.database.SQL.QueryRow(`SELECT COUNT(*) FROM sync_state WHERE key='device_id'`).Scan(&count)
+	if count != 0 {
+		t.Fatal("stale device_id should be removed")
+	}
+}

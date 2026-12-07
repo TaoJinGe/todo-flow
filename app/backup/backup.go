@@ -197,6 +197,25 @@ func (m *Manager) Restore(path string) error {
 	if sourceVersion > currentVersion {
 		return fmt.Errorf("备份 schema 版本 %d 高于当前程序版本 %d，请升级应用后再恢复", sourceVersion, currentVersion)
 	}
+	authValues := map[string]string{}
+	authRows, err := m.db.SQL.Query(`SELECT key, value FROM settings WHERE key IN
+		('sync.enabled','sync.serverURL','sync.email','sync.deviceName','sync.autoSync','sync.intervalSeconds')`)
+	if err != nil {
+		return err
+	}
+	for authRows.Next() {
+		var key, value string
+		if err := authRows.Scan(&key, &value); err != nil {
+			authRows.Close()
+			return err
+		}
+		authValues[key] = value
+	}
+	authRows.Close()
+	if err := authRows.Err(); err != nil {
+		return err
+	}
+	currentDeviceID := m.getState("device_id")
 	pre, err := m.Snapshot()
 	if err != nil {
 		return fmt.Errorf("恢复前自动备份失败，已中止: %w", err)
@@ -236,6 +255,30 @@ func (m *Manager) Restore(path string) error {
 	if _, err := tx.Exec(`INSERT INTO main.sync_state(key, value) VALUES('sync_cursor', '0')
 		ON CONFLICT(key) DO UPDATE SET value = '0'`); err != nil {
 		return rollback(err)
+	}
+	// 保留当前登录身份，避免恢复其他账号/设备的备份后 token 与 device_id 不匹配。
+	if currentDeviceID == "" {
+		if _, err := tx.Exec(`DELETE FROM main.settings WHERE key LIKE 'sync.%'`); err != nil {
+			return rollback(err)
+		}
+		if _, err := tx.Exec(`INSERT INTO main.settings(key, value, updated_at) VALUES('sync.enabled', 'false', ?)`, db.Now()); err != nil {
+			return rollback(err)
+		}
+		if _, err := tx.Exec(`DELETE FROM main.sync_state WHERE key = 'device_id'`); err != nil {
+			return rollback(err)
+		}
+	} else {
+		for key, value := range authValues {
+			if _, err := tx.Exec(`INSERT INTO main.settings(key, value, updated_at) VALUES(?, ?, ?)
+				ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+				key, value, db.Now()); err != nil {
+				return rollback(err)
+			}
+		}
+		if _, err := tx.Exec(`INSERT INTO main.sync_state(key, value) VALUES('device_id', ?)
+			ON CONFLICT(key) DO UPDATE SET value = excluded.value`, currentDeviceID); err != nil {
+			return rollback(err)
+		}
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("提交恢复失败，当前库未修改（恢复前快照：%s）: %w", pre, err)

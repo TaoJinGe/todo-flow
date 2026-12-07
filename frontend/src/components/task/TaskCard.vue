@@ -43,7 +43,12 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
     :class="{ done, selected, overdue }"
     draggable="true"
     :data-task-id="task.id"
+    tabindex="0"
+    role="button"
+    :aria-label="task.title"
     @click="emit('select')"
+    @keydown.enter.prevent="emit('select')"
+    @keydown.space.prevent="emit('select')"
   >
     <div class="head">
       <TaskCheckbox :done="done" :title="t('task.complete')" @toggle="emit('toggle')" />
@@ -158,5 +163,11 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
   padding: 0 4px;
   line-height: 15px;
   opacity: 0.9;
+}
+</style>
+<style scoped>
+.card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 </style>

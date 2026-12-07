@@ -41,7 +41,12 @@ const dueLabel = computed(() => {
     :class="{ done, selected, overdue }"
     draggable="true"
     :data-task-id="task.id"
+    tabindex="0"
+    role="button"
+    :aria-label="task.title"
     @click="emit('select')"
+    @keydown.enter.prevent="emit('select')"
+    @keydown.space.prevent="emit('select')"
   >
     <TaskCheckbox :done="done" :title="t('task.complete')" @toggle="emit('toggle')" />
     <span class="title text-truncate">{{ task.title }}</span>
@@ -132,5 +137,11 @@ const dueLabel = computed(() => {
 }
 .row:hover .open {
   opacity: 1;
+}
+</style>
+<style scoped>
+.row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 </style>
