@@ -2,6 +2,7 @@
 import type { Reminder } from "../../types";
 import { newId, nextTimestamp, nowIso, readReminders, readTasks, writeReminders } from "./repo";
 import { findTask, remindAtFrom } from "./task_common";
+import { LocalizedError } from "../../utils/errors";
 
 export async function addTaskReminder(
   taskId: string,
@@ -10,7 +11,7 @@ export async function addTaskReminder(
 ): Promise<Reminder> {
   const tasks = await readTasks();
   const task = findTask(tasks, taskId);
-  if (!task) throw new Error("任务不存在");
+  if (!task) throw new LocalizedError("notFound");
   const now = nowIso();
   const reminder: Reminder = {
     id: newId(),
@@ -40,7 +41,7 @@ export async function addTaskReminder(
 export async function deleteTaskReminder(id: string): Promise<void> {
   const reminders = await readReminders();
   const reminder = reminders.find((item) => item.id === id);
-  if (!reminder) throw new Error("提醒不存在");
+  if (!reminder) throw new LocalizedError("notFound");
   const updated: Reminder = {
     ...reminder,
     deletedAt: nowIso(),

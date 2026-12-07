@@ -2,11 +2,12 @@
 import type { Reminder, Task } from "../../types";
 import { newId, nowIso, readLists, readReminders, readTags, readTasks, writeReminders, writeTasks } from "./repo";
 import { decorateOne, descendantsOf, ensureListId, findTask, touch } from "./task_common";
+import { LocalizedError } from "../../utils/errors";
 
 export async function moveTask(id: string, listId: string): Promise<void> {
   const [tasks, lists] = await Promise.all([readTasks(), readLists()]);
   const task = findTask(tasks, id);
-  if (!task) throw new Error("任务不存在");
+  if (!task) throw new LocalizedError("notFound");
   const target = ensureListId(listId, lists);
   const affected = [task, ...descendantsOf(tasks, id)];
   const changed = affected.map((item) => {
@@ -77,7 +78,7 @@ function cloneTaskTree(
 export async function duplicateTask(id: string): Promise<Task> {
   const [tasks, tags, reminders] = await Promise.all([readTasks(), readTags(), readReminders()]);
   const source = findTask(tasks, id);
-  if (!source) throw new Error("任务不存在");
+  if (!source) throw new LocalizedError("notFound");
   const clone = cloneTaskTree(tasks, reminders, source, "", true);
   await writeTasks(clone.tasks);
   if (clone.reminders.length > 0) await writeReminders(clone.reminders);

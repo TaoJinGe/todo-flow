@@ -11,6 +11,7 @@ import {
   writeHabits,
 } from "./repo";
 import { addDays, daysBetween, todayString } from "../../utils/date";
+import { LocalizedError } from "../../utils/errors";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -135,16 +136,16 @@ export async function createHabit(input: Habit): Promise<Habit> {
     totalDone: 0,
     completionRate: 0,
   };
-  if (!habit.name) throw new Error("习惯名称不能为空");
+  if (!habit.name) throw new LocalizedError("nameRequired");
   await writeHabits([habit]);
   return enrichHabit(habit, [], todayString());
 }
 
 export async function updateHabit(input: Habit): Promise<Habit> {
-  if (!input.id) throw new Error("缺少习惯 ID");
+  if (!input.id) throw new LocalizedError("invalidInput");
   const habits = await readHabits();
   const current = habits.find((habit) => habit.id === input.id && habit.deletedAt === "");
-  if (!current) throw new Error("习惯不存在");
+  if (!current) throw new LocalizedError("notFound");
   const habit: Habit = {
     ...current,
     ...input,
@@ -152,7 +153,7 @@ export async function updateHabit(input: Habit): Promise<Habit> {
     version: current.version + 1,
     deletedAt: "",
   };
-  if (!String(habit.name).trim()) throw new Error("习惯名称不能为空");
+  if (!String(habit.name).trim()) throw new LocalizedError("nameRequired");
   await writeHabits([habit]);
   return enrichHabit(habit, await readHabitLogs(), todayString());
 }
@@ -160,7 +161,7 @@ export async function updateHabit(input: Habit): Promise<Habit> {
 export async function removeHabit(id: string): Promise<void> {
   const [habits, logs] = await Promise.all([readHabits(), readHabitLogs()]);
   const habit = habits.find((item) => item.id === id && item.deletedAt === "");
-  if (!habit) throw new Error("习惯不存在");
+  if (!habit) throw new LocalizedError("notFound");
   const now = nowIso();
   const deleted = { ...habit, deletedAt: now, updatedAt: nextTimestamp(habit.updatedAt), version: habit.version + 1 };
   const affected = logs
@@ -171,7 +172,7 @@ export async function removeHabit(id: string): Promise<void> {
 }
 
 export async function logHabit(habitId: string, date: string, count: number, note = ""): Promise<HabitLog> {
-  if (!DATE_PATTERN.test(date)) throw new Error("日期格式无效");
+  if (!DATE_PATTERN.test(date)) throw new LocalizedError("dateInvalid");
   const logs = await readHabitLogs();
   const existing = logs.find((log) => log.habitId === habitId && log.date === date);
   const now = nowIso();

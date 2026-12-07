@@ -4,10 +4,11 @@ import type { PlatformAdapter } from "../types";
 import { addDays } from "../../utils/date";
 import { newId, nextTimestamp, nowIso, readFocusSessions, writeFocusSessions } from "./repo";
 import { localStartIso } from "./stats";
+import { LocalizedError } from "../../utils/errors";
 
 export async function saveFocusSession(input: FocusSession): Promise<FocusSession> {
-  if (!["pomodoro", "stopwatch", "countdown"].includes(input.mode)) throw new Error("专注模式无效");
-  if ((input.actualSeconds ?? 0) < 0) throw new Error("专注时长无效");
+  if (!["pomodoro", "stopwatch", "countdown"].includes(input.mode)) throw new LocalizedError("invalidInput");
+  if ((input.actualSeconds ?? 0) < 0) throw new LocalizedError("invalidInput");
   const now = nowIso();
   const session: FocusSession = {
     ...input,
@@ -45,7 +46,7 @@ export async function listFocusSessions(from: string, to: string): Promise<Focus
 export async function removeFocusSession(id: string): Promise<void> {
   const sessions = await readFocusSessions();
   const session = sessions.find((item) => item.id === id);
-  if (!session) throw new Error("专注记录不存在");
+  if (!session) throw new LocalizedError("notFound");
   const updated: FocusSession = {
     ...session,
     deletedAt: nowIso(),

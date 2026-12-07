@@ -24,6 +24,8 @@ describe("errorText", () => {
   it("translates web-only codes", async () => {
     const { LocalizedError } = await import("./errors");
     expect(errorText(new LocalizedError("webUnsupported"))).toContain("桌面客户端");
+    expect(errorText(new LocalizedError("nameRequired"))).toBe("名称不能为空");
+    expect(errorText(new LocalizedError("notFound"))).toContain("不存在");
   });
 
   it("maps HTTP status codes", () => {

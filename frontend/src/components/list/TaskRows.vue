@@ -140,3 +140,10 @@ watch(
   background: var(--bg-elevated);
 }
 </style>
+
+<style scoped>
+.row-wrap {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 46px;
+}
+</style>

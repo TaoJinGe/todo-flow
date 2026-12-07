@@ -1,5 +1,6 @@
 // 任务写入：创建、更新、状态、删除/恢复、清空回收站与批量更新。
 import type { Reminder, Task, TaskInput } from "../../types";
+import { LocalizedError } from "../../utils/errors";
 import { nextOccurrence } from "./repeat";
 import {
   hardDeleteTasks,
@@ -113,9 +114,9 @@ async function updateWithData(
   reminders: Reminder[],
   input: TaskInput,
 ): Promise<Task> {
-  if (!input.id.trim()) throw new Error("缺少任务 ID");
+  if (!input.id.trim()) throw new LocalizedError("invalidInput");
   const task = findTask(tasks, input.id);
-  if (!task) throw new Error("任务不存在");
+  if (!task) throw new LocalizedError("notFound");
   const previousStatus = task.status;
   const previousDueDate = task.dueDate;
   const previousDueTime = task.dueTime;
@@ -227,12 +228,12 @@ export async function emptyTrash(): Promise<number> {
 export async function purgeTask(id: string): Promise<void> {
   const tasks = await readTasks();
   const task = findTask(tasks, id);
-  if (!task) throw new Error("任务不存在");
+  if (!task) throw new LocalizedError("notFound");
   await hardDeleteTasks([task]);
 }
 
 export async function bulkTasks(ids: string[], input: TaskInput): Promise<number> {
-  if (ids.length === 0) throw new Error("未选择任务");
+  if (ids.length === 0) throw new LocalizedError("noTasksSelected");
   let updated = 0;
   for (const id of ids) {
     try {

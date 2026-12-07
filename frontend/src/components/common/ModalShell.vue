@@ -17,6 +17,29 @@ function onKey(event: KeyboardEvent) {
   if (event.key === "Escape") {
     event.preventDefault();
     emit("close");
+    return;
+  }
+  if (event.key !== "Tab") return;
+  const focusable = Array.from(
+    modal.value?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ) ?? [],
+  ).filter((element) => element.offsetParent !== null);
+  if (focusable.length === 0) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const active = document.activeElement;
+  if (!modal.value?.contains(active)) {
+    event.preventDefault();
+    first.focus();
+    return;
+  }
+  if (event.shiftKey && active === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault();
+    first.focus();
   }
 }
 
@@ -40,7 +63,7 @@ function overlayClick() {
 <template>
   <Teleport to="body">
     <div class="overlay" @mousedown.self="overlayClick">
-      <div ref="modal" class="modal" :style="{ width: `min(${width}, calc(100vw - 32px))` }" role="dialog" aria-modal="true">
+      <div ref="modal" class="modal" :style="{ width: `min(${width}, calc(100vw - 32px))` }" role="dialog" aria-modal="true" :aria-label="title || undefined">
         <header v-if="title || $slots.header" class="modal-header">
           <slot name="header">
             <h3>{{ title }}</h3>

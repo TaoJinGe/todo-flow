@@ -13,6 +13,7 @@ import {
   writeTasks,
 } from "./repo";
 import { touch } from "./task_common";
+import { LocalizedError } from "../../utils/errors";
 
 function applyListInput(list: List, input: ListInput): void {
   if (input.name !== null) list.name = input.name;
@@ -29,9 +30,9 @@ function applyListInput(list: List, input: ListInput): void {
 }
 
 function validateList(list: List): void {
-  if (!list.name.trim()) throw new Error("清单名称不能为空");
+  if (!list.name.trim()) throw new LocalizedError("nameRequired");
   if (list.kind !== "list" && list.kind !== "folder" && list.kind !== "smart") {
-    throw new Error("清单类型无效");
+    throw new LocalizedError("listKindInvalid");
   }
 }
 
@@ -86,7 +87,7 @@ export async function updateList(input: ListInput): Promise<List> {
   const lists = await readLists();
   if (!input.id) throw new Error("缺少清单 ID");
   const list = lists.find((item) => item.id === input.id && item.deletedAt === "");
-  if (!list) throw new Error("清单不存在");
+  if (!list) throw new LocalizedError("notFound");
   applyListInput(list, input);
   if (list.kind === "folder") list.folderId = "";
   validateList(list);
@@ -97,10 +98,10 @@ export async function updateList(input: ListInput): Promise<List> {
 }
 
 export async function removeList(id: string): Promise<void> {
-  if (id === "inbox") throw new Error("收集箱不能删除");
+  if (id === "inbox") throw new LocalizedError("inboxNotDeletable");
   const [lists, tasks] = await Promise.all([readLists(), readTasks()]);
   const list = lists.find((item) => item.id === id);
-  if (!list) throw new Error("清单不存在");
+  if (!list) throw new LocalizedError("notFound");
   const now = nowIso();
   const movedTasks: Task[] = [];
   const movedLists: List[] = [];
@@ -173,7 +174,7 @@ export async function createTag(input: TagInput): Promise<Tag> {
   };
   applyTagInput(tag, input);
   tag.name = tag.name.trim();
-  if (!tag.name) throw new Error("标签名称不能为空");
+  if (!tag.name) throw new LocalizedError("nameRequired");
   await writeTags([tag]);
   return tag;
 }
@@ -182,10 +183,10 @@ export async function updateTag(input: TagInput): Promise<Tag> {
   if (!input.id) throw new Error("缺少标签 ID");
   const tags = await readTags();
   const tag = tags.find((item) => item.id === input.id && item.deletedAt === "");
-  if (!tag) throw new Error("标签不存在");
+  if (!tag) throw new LocalizedError("notFound");
   applyTagInput(tag, input);
   tag.name = tag.name.trim();
-  if (!tag.name) throw new Error("标签名称不能为空");
+  if (!tag.name) throw new LocalizedError("nameRequired");
   touch(tag, tag.updatedAt);
   await writeTags([tag]);
   return tag;
@@ -194,7 +195,7 @@ export async function updateTag(input: TagInput): Promise<Tag> {
 export async function removeTag(id: string): Promise<void> {
   const tags = await readTags();
   const tag = tags.find((item) => item.id === id);
-  if (!tag) throw new Error("标签不存在");
+  if (!tag) throw new LocalizedError("notFound");
   const updated: Tag = {
     ...tag,
     deletedAt: nowIso(),

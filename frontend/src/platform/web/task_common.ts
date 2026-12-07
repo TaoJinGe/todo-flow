@@ -1,6 +1,7 @@
 // 任务公共逻辑：输入合并、校验、排序值、标签与子任务装饰。
 import type { List, Reminder, Tag, Task, TaskDetail, TaskInput } from "../../types";
 import { nextTimestamp, newId, nowIso } from "./repo";
+import { LocalizedError } from "../../utils/errors";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^\d{2}:\d{2}$/;
@@ -94,22 +95,22 @@ export function applyTaskInput(task: Task, input: TaskInput): void {
 
 /** 校验任务字段，错误文案与 Go 端保持一致。 */
 export function validateTask(task: Task): void {
-  if (!task.title.trim()) throw new Error("任务标题不能为空");
+  if (!task.title.trim()) throw new LocalizedError("titleRequired");
   if (task.status !== "todo" && task.status !== "done") throw new Error(`任务状态无效: ${task.status}`);
   if (![0, 1, 3, 5].includes(task.priority)) throw new Error(`优先级无效: ${task.priority}`);
-  if (task.dueDate && !DATE_PATTERN.test(task.dueDate)) throw new Error("截止日期格式应为 YYYY-MM-DD");
-  if (task.startDate && !DATE_PATTERN.test(task.startDate)) throw new Error("开始日期格式应为 YYYY-MM-DD");
-  if (task.dueTime && !TIME_PATTERN.test(task.dueTime)) throw new Error("截止时间格式应为 HH:mm");
-  if (task.startTime && !TIME_PATTERN.test(task.startTime)) throw new Error("开始时间格式应为 HH:mm");
+  if (task.dueDate && !DATE_PATTERN.test(task.dueDate)) throw new LocalizedError("dateInvalid");
+  if (task.startDate && !DATE_PATTERN.test(task.startDate)) throw new LocalizedError("dateInvalid");
+  if (task.dueTime && !TIME_PATTERN.test(task.dueTime)) throw new LocalizedError("timeInvalid");
+  if (task.startTime && !TIME_PATTERN.test(task.startTime)) throw new LocalizedError("timeInvalid");
   if (task.repeatRule) {
     try {
       const parsed = JSON.parse(task.repeatRule) as { freq?: string };
       if (!parsed || typeof parsed !== "object") throw new Error("invalid");
     } catch {
-      throw new Error("重复规则无效");
+      throw new LocalizedError("repeatInvalid");
     }
   }
-  if (task.quadrantOverride < 0 || task.quadrantOverride > 4) throw new Error("象限值无效");
+  if (task.quadrantOverride < 0 || task.quadrantOverride > 4) throw new LocalizedError("quadrantInvalid");
 }
 
 /** 清单不存在时回退收集箱，语义同 Go ensureList。 */

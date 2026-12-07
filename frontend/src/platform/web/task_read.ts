@@ -1,5 +1,6 @@
 // 任务读取：列表、分组、详情、计数、搜索与回收站。
 import type { List, Reminder, Tag, Task, TaskDetail, TaskGroup, TaskQuery } from "../../types";
+import { LocalizedError } from "../../utils/errors";
 import {
   readLists,
   readReminders,
@@ -62,7 +63,7 @@ export async function groupTaskViews(query: TaskQuery): Promise<TaskGroup[]> {
 export async function getTaskDetail(id: string): Promise<TaskDetail> {
   const data = await snapshot();
   const task = findTask(data.tasks, id);
-  if (!task) throw new Error("任务不存在");
+  if (!task) throw new LocalizedError("notFound");
   return buildTaskDetail(task, data.tasks, data.tags, data.reminders);
 }
 
