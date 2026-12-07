@@ -12,11 +12,17 @@ func TestEmbeddedMigrationsLoad(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loadMigrations() error = %v", err)
 	}
-	if len(loaded) != 1 {
-		t.Fatalf("got %d migrations, want 1", len(loaded))
+	if len(loaded) != 2 {
+		t.Fatalf("got %d migrations, want 2", len(loaded))
 	}
 	if loaded[0].version != 1 || loaded[0].name != "0001_init.sql" {
 		t.Fatalf("unexpected migration: %+v", loaded[0])
+	}
+	if loaded[1].version != 2 || loaded[1].name != "0002_device_token_version.sql" {
+		t.Fatalf("unexpected migration: %+v", loaded[1])
+	}
+	if !strings.Contains(loaded[1].sql, "token_version") {
+		t.Fatal("device token version migration is missing token_version")
 	}
 	for _, table := range []string{"users", "devices", "entities", "sync_mutations"} {
 		if !strings.Contains(loaded[0].sql, "CREATE TABLE "+table) {

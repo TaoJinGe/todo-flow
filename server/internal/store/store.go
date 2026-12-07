@@ -33,6 +33,9 @@ type DeviceRepository interface {
 	ListDevices(ctx context.Context, userID uuid.UUID) ([]model.Device, error)
 	RevokeDevice(ctx context.Context, userID, deviceID uuid.UUID) error
 	TouchDevice(ctx context.Context, deviceID uuid.UUID) error
+	// RotateTokenVersion increments the device token version only when it still
+	// equals expected, returning the new version and whether rotation happened.
+	RotateTokenVersion(ctx context.Context, userID, deviceID uuid.UUID, expected int) (int, bool, error)
 }
 
 // SyncRepository atomically applies pushes and reads incremental pulls.

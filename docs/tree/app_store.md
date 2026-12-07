@@ -28,3 +28,4 @@ app/store/perf_test.go —— 2000 任务列表/搜索性能回归测试（影�
 app/store/lists_delete.go —— 清单/文件夹删除与任务迁移、同步变更记录（影响清单删除与任务归属）
 app/store/sync_apply_test.go —— 远端设置作用域/类型过滤测试（影响同步安全回归）
 app/store/sync_apply_remote_test.go —— 冲突强制应用服务端版本测试（影响同步一致性回归）
+app/store/tasks_tree.go —— 任务树/子任务递归收集（影响硬删除级联）

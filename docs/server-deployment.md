@@ -120,9 +120,9 @@ docker compose exec -T postgres pg_restore -U todo_flow -d todo_flow --clean --i
 | 方法 | 路径 | 认证 | 说明 |
 | --- | --- | --- | --- |
 | GET | `/api/health` | 否 | `{"status":"ok","version":"..."}` |
-| POST | `/api/auth/register` | 否 | `{email,password,deviceName,platform}` → `{accessToken,user,deviceId}` |
+| POST | `/api/auth/register` | 否 | `{email,password,deviceName,platform}` → `{accessToken,user,deviceId}`；每 IP 5 次/分钟 |
 | POST | `/api/auth/login` | 否 | 同上入参 → `{accessToken,refreshToken,user,deviceId}`；每 IP 10 次/分钟 |
-| POST | `/api/auth/refresh` | 否 | `{refreshToken}` → 新 `{accessToken,refreshToken}` |
+| POST | `/api/auth/refresh` | 否 | `{refreshToken}` → 新 `{accessToken,refreshToken}`；每 IP 30 次/分钟；旧 refresh 立即失效 |
 | POST | `/api/auth/logout` | 是 | 吊销当前设备，返回 204 |
 | GET | `/api/me` | 是 | `{id,email,createdAt}` |
 | GET | `/api/devices` | 是 | `{devices:[{id,name,platform,createdAt,lastSeenAt,revoked}]}`，不含 token |
@@ -156,8 +156,7 @@ docker compose exec -T postgres pg_restore -U todo_flow -d todo_flow --clean --i
   而不是 duplicate；这样冲突可以持续可见，不会被幂等记录吞掉。
 - **pull 的 `op`**：当前实体表保存的是最新快照，pull 统一返回 `op: "upsert"`；墓碑通过
   `payload.deletedAt` / `payload.hard` 表达，客户端据此软删/硬删。
-- **refresh token 无状态**：协议表结构没有 refresh token 表，因此刷新后旧 refresh token 在 30 天内
-  仍可解析；吊销设备会立即使其失效。若需要一次性 refresh token，需要新增表并扩展协议。
+- **refresh token 轮换**：每次刷新都会原子递增设备的 `token_version`；旧 refresh token 因版本不匹配立即失效（服务端单测覆盖重放拒绝）。吊销设备同样立即使其失效。
 - **注册不签发 refresh token**：遵循协议第 3 节的注册响应字段；需要长期会话时客户端应登录。
 - **`updatedAt` 精确到微秒**：服务端统一转 UTC 并截断到微秒，与 PostgreSQL `timestamptz` 精度一致。
 - **删除 op**：接受 `op` 为 `upsert` 或 `delete`，墓碑判定始终来自 `payload.deletedAt`；`op=delete`
@@ -166,7 +165,7 @@ docker compose exec -T postgres pg_restore -U todo_flow -d todo_flow --clean --i
 ## 8. 安全实现
 
 - 密码：Argon2id，64 MiB 内存、3 次迭代、4 并行、16 字节随机 salt、32 字节输出，PHC 字符串存储。
-- JWT：HS256，access 15 分钟、refresh 30 天；claims 含 `sub`（用户）、`did`（设备）、`typ`、`exp`、`iat`。
+- JWT：HS256，access 15 分钟、refresh 30 天；claims 含 `sub`（用户）、`did`（设备）、`typ`、`ver`（设备令牌版本）、`exp`、`iat`。
   解析时强制校验算法、类型与有效期。
 - 登录限流：进程内滑动窗口，每 IP 每分钟 10 次，超出返回 429 + `Retry-After`。
   多副本部署需要改用共享存储。

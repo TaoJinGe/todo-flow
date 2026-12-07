@@ -34,13 +34,15 @@ type testAPI struct {
 type testOptions struct {
 	allowRegistration bool
 	loginLimit        int
+	registerLimit     int
+	refreshLimit      int
 	corsOrigins       []string
 	syncRepo          store.SyncRepository
 }
 
 func newTestAPI(t *testing.T, opts ...func(*testOptions)) *testAPI {
 	t.Helper()
-	options := testOptions{allowRegistration: true, loginLimit: 10}
+	options := testOptions{allowRegistration: true, loginLimit: 10, registerLimit: 1000, refreshLimit: 1000}
 	for _, opt := range opts {
 		opt(&options)
 	}
@@ -60,16 +62,18 @@ func newTestAPI(t *testing.T, opts ...func(*testOptions)) *testAPI {
 	logger := slog.New(slog.NewTextHandler(io.Discard, &slog.HandlerOptions{Level: slog.LevelError}))
 
 	router := httpapi.New(httpapi.Deps{
-		Version:      "test-version",
-		Auth:         authService,
-		Sync:         syncService,
-		Devices:      deviceService,
-		Tokens:       tokens,
-		Users:        st,
-		DeviceRepo:   st,
-		CORSOrigins:  options.corsOrigins,
-		LoginLimiter: security.NewIPLimiter(options.loginLimit, time.Minute),
-		Logger:       logger,
+		Version:         "test-version",
+		Auth:            authService,
+		Sync:            syncService,
+		Devices:         deviceService,
+		Tokens:          tokens,
+		Users:           st,
+		DeviceRepo:      st,
+		CORSOrigins:     options.corsOrigins,
+		LoginLimiter:    security.NewIPLimiter(options.loginLimit, time.Minute),
+		RegisterLimiter: security.NewIPLimiter(options.registerLimit, time.Minute),
+		RefreshLimiter:  security.NewIPLimiter(options.refreshLimit, time.Minute),
+		Logger:          logger,
 	})
 	return &testAPI{store: st, http: router}
 }
@@ -80,6 +84,10 @@ func withRegistration(enabled bool) func(*testOptions) {
 
 func withLoginLimit(limit int) func(*testOptions) {
 	return func(options *testOptions) { options.loginLimit = limit }
+}
+
+func withRegisterLimit(limit int) func(*testOptions) {
+	return func(options *testOptions) { options.registerLimit = limit }
 }
 
 func withCORS(origins ...string) func(*testOptions) {

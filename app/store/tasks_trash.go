@@ -68,7 +68,7 @@ func (s *TaskStore) PurgeTrashOlderThan(days int) (int, error) {
 	if days <= 0 {
 		return 0, nil
 	}
-	cutoff := time.Now().AddDate(0, 0, -days).UTC().Format(time.RFC3339)
+	cutoff := time.Now().AddDate(0, 0, -days).UTC().Format(time.RFC3339Nano)
 	return s.purgeWhere(`deleted_at <> '' AND deleted_at < '` + cutoff + `'`)
 }
 
@@ -90,6 +90,10 @@ func (s *TaskStore) purgeWhere(condition string) (int, error) {
 		}
 		rows.Close()
 		if err := rows.Err(); err != nil {
+			return err
+		}
+		ids, err = taskTreeIDs(tx, ids)
+		if err != nil {
 			return err
 		}
 		for _, id := range ids {
@@ -150,31 +154,41 @@ func (s *TaskStore) TrashList() ([]model.Task, error) {
 // PurgeTask 永久删除单个任务及其关联数据（不可恢复），并写入 hard 墓碑。
 func (s *TaskStore) PurgeTask(id string) error {
 	return s.db.Tx(func(tx *sql.Tx) error {
-		t, err := getTaskAnyTx(tx, id)
+		ids, err := taskTreeIDs(tx, []string{id})
 		if err != nil {
 			return err
 		}
-		t.DeletedAt = db.Now()
-		t.UpdatedAt = t.DeletedAt
-		t.Version++
-		raw, err := hardDeletePayload(t)
-		if err != nil {
-			return err
+		for _, taskID := range ids {
+			t, err := getTaskAnyTx(tx, taskID)
+			if err != nil {
+				return err
+			}
+			t.DeletedAt = db.Now()
+			t.UpdatedAt = t.DeletedAt
+			t.Version++
+			raw, err := hardDeletePayload(t)
+			if err != nil {
+				return err
+			}
+			if err := s.changes.Add(tx, "task", taskID, "delete", raw); err != nil {
+				return err
+			}
 		}
-		if err := s.changes.Add(tx, "task", id, "delete", raw); err != nil {
-			return err
+		for _, taskID := range ids {
+			if _, err := tx.Exec(`DELETE FROM task_tags WHERE task_id = ?`, taskID); err != nil {
+				return err
+			}
+			if _, err := tx.Exec(`DELETE FROM reminders WHERE task_id = ?`, taskID); err != nil {
+				return err
+			}
+			if _, err := tx.Exec(`DELETE FROM attachments WHERE task_id = ?`, taskID); err != nil {
+				return err
+			}
+			if _, err := tx.Exec(`DELETE FROM tasks WHERE id = ?`, taskID); err != nil {
+				return err
+			}
 		}
-		if _, err := tx.Exec(`DELETE FROM task_tags WHERE task_id = ?`, id); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(`DELETE FROM reminders WHERE task_id = ?`, id); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(`DELETE FROM attachments WHERE task_id = ?`, id); err != nil {
-			return err
-		}
-		_, err = tx.Exec(`DELETE FROM tasks WHERE id = ?`, id)
-		return err
+		return nil
 	})
 }
 

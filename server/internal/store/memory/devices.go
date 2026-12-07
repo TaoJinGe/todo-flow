@@ -20,12 +20,13 @@ func (s *Store) CreateDevice(_ context.Context, userID uuid.UUID, name, platform
 	}
 	now := s.now().UTC()
 	device := model.Device{
-		ID:         uuid.New(),
-		UserID:     userID,
-		Name:       name,
-		Platform:   platform,
-		CreatedAt:  now,
-		LastSeenAt: now,
+		ID:           uuid.New(),
+		UserID:       userID,
+		Name:         name,
+		Platform:     platform,
+		CreatedAt:    now,
+		LastSeenAt:   now,
+		TokenVersion: 1,
 	}
 	s.devices[device.ID] = device
 	return device, nil
@@ -75,6 +76,21 @@ func (s *Store) RevokeDevice(_ context.Context, userID, deviceID uuid.UUID) erro
 	device.Revoked = true
 	s.devices[deviceID] = device
 	return nil
+}
+
+// RotateTokenVersion increments the device token version when it matches expected.
+func (s *Store) RotateTokenVersion(_ context.Context, userID, deviceID uuid.UUID, expected int) (int, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	device, ok := s.devices[deviceID]
+	if !ok || device.UserID != userID || device.Revoked || device.TokenVersion != expected {
+		return 0, false, nil
+	}
+	device.TokenVersion++
+	device.LastSeenAt = s.now().UTC()
+	s.devices[deviceID] = device
+	return device.TokenVersion, true, nil
 }
 
 // TouchDevice updates last_seen_at.

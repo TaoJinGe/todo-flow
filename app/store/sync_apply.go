@@ -94,8 +94,27 @@ func (s *SyncStore) applyTask(payload json.RawMessage) error {
 		return err
 	}
 	if isHardDelete(payload) {
-		_, err := s.db.SQL.Exec(`DELETE FROM tasks WHERE id = ?`, t.ID)
-		return err
+		return s.db.Tx(func(tx *sql.Tx) error {
+			ids, err := taskTreeIDs(tx, []string{t.ID})
+			if err != nil {
+				return err
+			}
+			for _, id := range ids {
+				if _, err := tx.Exec(`DELETE FROM task_tags WHERE task_id = ?`, id); err != nil {
+					return err
+				}
+				if _, err := tx.Exec(`DELETE FROM reminders WHERE task_id = ?`, id); err != nil {
+					return err
+				}
+				if _, err := tx.Exec(`DELETE FROM attachments WHERE task_id = ?`, id); err != nil {
+					return err
+				}
+				if _, err := tx.Exec(`DELETE FROM tasks WHERE id = ?`, id); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
 	}
 	return s.db.Tx(func(tx *sql.Tx) error {
 		_, err := tx.Exec(`INSERT INTO tasks(`+taskColumns+`) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)

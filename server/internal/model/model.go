@@ -27,6 +27,8 @@ type Device struct {
 	CreatedAt  time.Time
 	LastSeenAt time.Time
 	Revoked    bool
+	// TokenVersion increments on every refresh; older refresh tokens are rejected.
+	TokenVersion int
 }
 
 // Entity is one server-side synced record.

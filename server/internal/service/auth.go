@@ -76,7 +76,7 @@ func (s *AuthService) Register(ctx context.Context, email, password, deviceName,
 	if err != nil {
 		return Session{}, err
 	}
-	pair, err := s.tokens.Issue(user.ID, device.ID)
+	pair, err := s.tokens.Issue(user.ID, device.ID, device.TokenVersion)
 	if err != nil {
 		return Session{}, err
 	}
@@ -100,7 +100,7 @@ func (s *AuthService) Login(ctx context.Context, email, password, deviceName, pl
 	if err != nil {
 		return Session{}, err
 	}
-	pair, err := s.tokens.Issue(user.ID, device.ID)
+	pair, err := s.tokens.Issue(user.ID, device.ID, device.TokenVersion)
 	if err != nil {
 		return Session{}, err
 	}
@@ -129,6 +129,9 @@ func (s *AuthService) Refresh(ctx context.Context, refreshToken string) (Session
 	if device.UserID != claims.UserID || device.Revoked {
 		return Session{}, ErrInvalidToken
 	}
+	if claims.Version != device.TokenVersion {
+		return Session{}, ErrInvalidToken
+	}
 	user, err := s.users.UserByID(ctx, claims.UserID)
 	if err != nil {
 		if errors.Is(err, store.ErrNotFound) {
@@ -136,11 +139,18 @@ func (s *AuthService) Refresh(ctx context.Context, refreshToken string) (Session
 		}
 		return Session{}, err
 	}
-	pair, err := s.tokens.Issue(user.ID, device.ID)
+	nextVersion, rotated, err := s.devices.RotateTokenVersion(ctx, device.UserID, device.ID, device.TokenVersion)
 	if err != nil {
 		return Session{}, err
 	}
-	_ = s.devices.TouchDevice(ctx, device.ID)
+	if !rotated {
+		return Session{}, ErrInvalidToken
+	}
+	device.TokenVersion = nextVersion
+	pair, err := s.tokens.Issue(user.ID, device.ID, nextVersion)
+	if err != nil {
+		return Session{}, err
+	}
 	return Session{
 		User:         user,
 		Device:       device,

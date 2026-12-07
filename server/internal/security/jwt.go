@@ -32,6 +32,7 @@ type Claims struct {
 	UserID    uuid.UUID
 	DeviceID  uuid.UUID
 	Type      string
+	Version   int
 	ExpiresAt time.Time
 	IssuedAt  time.Time
 }
@@ -93,29 +94,31 @@ func NewTokenManager(secret string, accessTTL, refreshTTL time.Duration, opts ..
 }
 
 type jwtClaims struct {
-	DeviceID string `json:"did"`
-	Type     string `json:"typ"`
+	DeviceID      string `json:"did"`
+	Type          string `json:"typ"`
+	DeviceVersion int    `json:"ver"`
 	jwt.RegisteredClaims
 }
 
-// Issue creates a new access/refresh token pair.
-func (m *TokenManager) Issue(userID, deviceID uuid.UUID) (TokenPair, error) {
+// Issue creates a new access/refresh token pair tied to a device token version.
+func (m *TokenManager) Issue(userID, deviceID uuid.UUID, version int) (TokenPair, error) {
 	now := m.now().UTC()
-	access, err := m.sign(userID, deviceID, AccessTokenType, now, m.accessTTL)
+	access, err := m.sign(userID, deviceID, AccessTokenType, version, now, m.accessTTL)
 	if err != nil {
 		return TokenPair{}, err
 	}
-	refresh, err := m.sign(userID, deviceID, RefreshTokenType, now, m.refreshTTL)
+	refresh, err := m.sign(userID, deviceID, RefreshTokenType, version, now, m.refreshTTL)
 	if err != nil {
 		return TokenPair{}, err
 	}
 	return TokenPair{AccessToken: access, RefreshToken: refresh}, nil
 }
 
-func (m *TokenManager) sign(userID, deviceID uuid.UUID, typ string, now time.Time, ttl time.Duration) (string, error) {
+func (m *TokenManager) sign(userID, deviceID uuid.UUID, typ string, version int, now time.Time, ttl time.Duration) (string, error) {
 	claims := jwtClaims{
-		DeviceID: deviceID.String(),
-		Type:     typ,
+		DeviceID:      deviceID.String(),
+		Type:          typ,
+		DeviceVersion: version,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   userID.String(),
 			IssuedAt:  jwt.NewNumericDate(now),
@@ -157,6 +160,7 @@ func (m *TokenManager) Parse(token, wantType string) (Claims, error) {
 		UserID:    userID,
 		DeviceID:  deviceID,
 		Type:      claims.Type,
+		Version:   claims.DeviceVersion,
 		ExpiresAt: claims.ExpiresAt.Time,
 		IssuedAt:  claims.IssuedAt.Time,
 	}, nil

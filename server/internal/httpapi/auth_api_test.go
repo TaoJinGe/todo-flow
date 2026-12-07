@@ -99,6 +99,12 @@ func TestRegisterLoginRefreshLogout(t *testing.T) {
 		t.Fatalf("refresh response missing tokens: %+v", refreshed)
 	}
 
+	// A consumed refresh token must not be replayable.
+	replay := api.request(t, http.MethodPost, "/api/auth/refresh", map[string]any{
+		"refreshToken": loggedIn.RefreshToken,
+	}, "")
+	wantStatus(t, replay, http.StatusUnauthorized)
+
 	me = api.request(t, http.MethodGet, "/api/me", nil, refreshed.AccessToken)
 	wantStatus(t, me, http.StatusOK)
 
@@ -190,5 +196,16 @@ func TestDeviceIsolationAndRevocation(t *testing.T) {
 	}](t, listRecorder)
 	if len(devices.Devices) != 1 || devices.Devices[0].CreatedAt.IsZero() {
 		t.Fatalf("unexpected device payload: %+v", devices)
+	}
+}
+
+func TestRegisterRateLimit(t *testing.T) {
+	api := newTestAPI(t, withRegisterLimit(1))
+	api.register(t, "first@example.com", "correct-password")
+	recorder := api.request(t, http.MethodPost, "/api/auth/register", map[string]any{
+		"email": "second@example.com", "password": "correct-password", "deviceName": "Desktop", "platform": "windows",
+	}, "")
+	if recorder.Code != http.StatusTooManyRequests {
+		t.Fatalf("second register status = %d, want 429", recorder.Code)
 	}
 }

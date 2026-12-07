@@ -360,3 +360,40 @@ func TestDuplicateRecordsSubtasksAndReminders(t *testing.T) {
 		t.Fatalf("duplicate should record child task and reminder changes, got tasks=%d reminders=%d", tasks, reminders)
 	}
 }
+
+func TestUpdatedAtAdvancesWithinSameSecond(t *testing.T) {
+	f := newFixture(t)
+	created, err := f.tasks.Create(model.TaskInput{Title: str("时间戳精度")}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	updated, err := f.tasks.Update(model.TaskInput{ID: created.ID, Title: str("时间戳精度2")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if updated.UpdatedAt <= created.UpdatedAt {
+		t.Fatalf("updatedAt should advance, got %q -> %q", created.UpdatedAt, updated.UpdatedAt)
+	}
+}
+
+func TestPurgeParentRemovesSubtasks(t *testing.T) {
+	f := newFixture(t)
+	parent, err := f.tasks.Create(model.TaskInput{Title: str("父任务")}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	childTitle := "子任务"
+	child, err := f.tasks.Create(model.TaskInput{Title: &childTitle, ParentID: &parent.ID}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.tasks.Delete(parent.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.tasks.PurgeTask(parent.ID); err != nil {
+		t.Fatalf("purge: %v", err)
+	}
+	if _, err := f.tasks.GetTask(child.ID); err == nil {
+		t.Fatal("subtask should be purged with parent")
+	}
+}

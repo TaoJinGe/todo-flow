@@ -5,3 +5,4 @@
 app/db/db.go —— 连接打开、PRAGMA、只读/替换打开、完整性检查与事务封装（影响所有仓储）
 app/db/migrate.go —— 按版本顺序执行迁移并记录 schema_migrations（影响升级与数据兼容）
 app/db/schema.go —— V1 全量建表 DDL，本地数据结构唯一来源（影响表结构与同步负载）
+app/db/integrity_test.go —— 孤儿数据完整性检查单测（影响诊断回归）

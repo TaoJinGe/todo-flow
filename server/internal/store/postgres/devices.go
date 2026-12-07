@@ -13,7 +13,7 @@ import (
 	"github.com/TaoJinGe/todo-flow/server/internal/store"
 )
 
-const deviceColumns = `id::text, user_id::text, name, platform, created_at, last_seen_at, revoked`
+const deviceColumns = `id::text, user_id::text, name, platform, created_at, last_seen_at, revoked, token_version`
 
 // CreateDevice registers a new login device for a user.
 func (s *Store) CreateDevice(ctx context.Context, userID uuid.UUID, name, platform string) (model.Device, error) {
@@ -27,7 +27,7 @@ func (s *Store) CreateDevice(ctx context.Context, userID uuid.UUID, name, platfo
 		`INSERT INTO devices (id, user_id, name, platform) VALUES ($1::uuid, $2::uuid, $3, $4)
 		 RETURNING `+deviceColumns,
 		deviceID.String(), userID.String(), name, platform,
-	).Scan(&idText, &userIDText, &device.Name, &device.Platform, &device.CreatedAt, &device.LastSeenAt, &device.Revoked)
+	).Scan(&idText, &userIDText, &device.Name, &device.Platform, &device.CreatedAt, &device.LastSeenAt, &device.Revoked, &device.TokenVersion)
 	if err != nil {
 		return model.Device{}, fmt.Errorf("insert device: %w", err)
 	}
@@ -94,6 +94,24 @@ func (s *Store) TouchDevice(ctx context.Context, deviceID uuid.UUID) error {
 	return nil
 }
 
+// RotateTokenVersion atomically increments the token version for a device.
+func (s *Store) RotateTokenVersion(ctx context.Context, userID, deviceID uuid.UUID, expected int) (int, bool, error) {
+	var next int
+	err := s.pool.QueryRow(ctx,
+		`UPDATE devices SET token_version = token_version + 1, last_seen_at = now()
+		 WHERE id = $1::uuid AND user_id = $2::uuid AND revoked = false AND token_version = $3
+		 RETURNING token_version`,
+		deviceID.String(), userID.String(), expected,
+	).Scan(&next)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, false, nil
+	}
+	if err != nil {
+		return 0, false, fmt.Errorf("rotate device token: %w", err)
+	}
+	return next, true, nil
+}
+
 type rowScanner interface {
 	Scan(dest ...any) error
 }
@@ -114,7 +132,7 @@ func scanDeviceRow(row rowScanner) (model.Device, error) {
 		createdAt  time.Time
 		lastSeen   time.Time
 	)
-	if err := row.Scan(&idText, &userIDText, &device.Name, &device.Platform, &createdAt, &lastSeen, &device.Revoked); err != nil {
+	if err := row.Scan(&idText, &userIDText, &device.Name, &device.Platform, &createdAt, &lastSeen, &device.Revoked, &device.TokenVersion); err != nil {
 		return model.Device{}, err
 	}
 	device.CreatedAt = createdAt

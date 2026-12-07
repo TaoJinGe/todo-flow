@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
+	"sync"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -17,10 +19,22 @@ type DB struct {
 	Path string
 }
 
-// Now 返回统一使用的 UTC RFC3339 时间戳。
+// Now 返回统一使用的 UTC RFC3339Nano 时间戳；同进程内严格递增，避免同秒/同时钟刻度写入冲突。
 func Now() string {
-	return time.Now().UTC().Format(time.RFC3339)
+	nowMu.Lock()
+	now := time.Now().UTC()
+	if !now.After(lastNow) {
+		now = lastNow.Add(time.Nanosecond)
+	}
+	lastNow = now
+	nowMu.Unlock()
+	return now.Format(time.RFC3339Nano)
 }
+
+var (
+	nowMu   sync.Mutex
+	lastNow time.Time
+)
 
 // Open 打开（必要时创建）数据库并执行迁移。
 func Open(path string) (*DB, error) {
@@ -126,6 +140,32 @@ func (d *DB) IntegrityCheck() (string, error) {
 	var result string
 	if err := d.SQL.QueryRow("PRAGMA integrity_check").Scan(&result); err != nil {
 		return "", err
+	}
+	checks := []struct {
+		name  string
+		query string
+	}{
+		{"任务标签指向不存在的任务", `SELECT COUNT(*) FROM task_tags tt LEFT JOIN tasks t ON t.id = tt.task_id WHERE t.id IS NULL`},
+		{"任务标签指向不存在的标签", `SELECT COUNT(*) FROM task_tags tt LEFT JOIN tags g ON g.id = tt.tag_id WHERE g.id IS NULL`},
+		{"提醒指向不存在的任务", `SELECT COUNT(*) FROM reminders r LEFT JOIN tasks t ON t.id = r.task_id WHERE t.id IS NULL`},
+		{"附件指向不存在的任务", `SELECT COUNT(*) FROM attachments a LEFT JOIN tasks t ON t.id = a.task_id WHERE t.id IS NULL`},
+		{"子任务指向不存在的父任务", `SELECT COUNT(*) FROM tasks c LEFT JOIN tasks p ON p.id = c.parent_id WHERE c.parent_id <> '' AND p.id IS NULL`},
+		{"任务指向不存在的清单", `SELECT COUNT(*) FROM tasks t LEFT JOIN lists l ON l.id = t.list_id WHERE t.list_id <> '' AND l.id IS NULL`},
+		{"习惯打卡指向不存在的习惯", `SELECT COUNT(*) FROM habit_logs h LEFT JOIN habits g ON g.id = h.habit_id WHERE g.id IS NULL`},
+		{"专注记录指向不存在的任务", `SELECT COUNT(*) FROM focus_sessions f LEFT JOIN tasks t ON t.id = f.task_id WHERE f.task_id <> '' AND t.id IS NULL`},
+	}
+	var problems []string
+	for _, check := range checks {
+		var count int
+		if err := d.SQL.QueryRow(check.query).Scan(&count); err != nil {
+			return "", err
+		}
+		if count > 0 {
+			problems = append(problems, fmt.Sprintf("%s：%d 条", check.name, count))
+		}
+	}
+	if len(problems) > 0 {
+		return "发现孤儿数据：" + strings.Join(problems, "；"), nil
 	}
 	return result, nil
 }

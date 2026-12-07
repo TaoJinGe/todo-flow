@@ -17,7 +17,7 @@ func TestTokenManagerIssueAndParse(t *testing.T) {
 	}
 	userID, deviceID := uuid.New(), uuid.New()
 
-	pair, err := manager.Issue(userID, deviceID)
+	pair, err := manager.Issue(userID, deviceID, 1)
 	if err != nil {
 		t.Fatalf("Issue() error = %v", err)
 	}
@@ -61,7 +61,7 @@ func TestTokenManagerExpiry(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewTokenManager() error = %v", err)
 	}
-	pair, err := manager.Issue(uuid.New(), uuid.New())
+	pair, err := manager.Issue(uuid.New(), uuid.New(), 1)
 	if err != nil {
 		t.Fatalf("Issue() error = %v", err)
 	}
@@ -89,7 +89,7 @@ func TestTokenManagerRejectsInvalidTokens(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewTokenManager() error = %v", err)
 	}
-	pair, err := manager.Issue(uuid.New(), uuid.New())
+	pair, err := manager.Issue(uuid.New(), uuid.New(), 1)
 	if err != nil {
 		t.Fatalf("Issue() error = %v", err)
 	}
