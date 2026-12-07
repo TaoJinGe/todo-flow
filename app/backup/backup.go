@@ -289,7 +289,7 @@ func (m *Manager) Restore(path string) error {
 // restoreTables 是恢复时复制的数据表；schema_migrations 保持当前版本不覆盖。
 var restoreTables = []string{
 	"lists", "tasks", "tags", "task_tags", "reminders", "attachments",
-	"habits", "habit_logs", "focus_sessions", "settings", "sync_state", "changes", "ics_imports",
+	"habits", "habit_logs", "focus_sessions", "settings", "sync_state", "changes", "ics_imports", "task_sections",
 }
 
 func sameFile(a, b string) bool {

@@ -153,6 +153,7 @@ func (d *DB) IntegrityCheck() (string, error) {
 		{"任务指向不存在的清单", `SELECT COUNT(*) FROM tasks t LEFT JOIN lists l ON l.id = t.list_id WHERE t.list_id <> '' AND l.id IS NULL`},
 		{"习惯打卡指向不存在的习惯", `SELECT COUNT(*) FROM habit_logs h LEFT JOIN habits g ON g.id = h.habit_id WHERE g.id IS NULL`},
 		{"专注记录指向不存在的任务", `SELECT COUNT(*) FROM focus_sessions f LEFT JOIN tasks t ON t.id = f.task_id WHERE f.task_id <> '' AND t.id IS NULL`},
+		{"任务指向不存在的分组", `SELECT COUNT(*) FROM tasks t LEFT JOIN task_sections s ON s.id = t.section_id WHERE t.section_id <> '' AND s.id IS NULL`},
 	}
 	var problems []string
 	for _, check := range checks {

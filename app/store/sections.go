@@ -154,8 +154,20 @@ func (s *SectionStore) Delete(id string) error {
 func (s *SectionStore) Reorder(ids []string) error {
 	return s.db.Tx(func(tx *sql.Tx) error {
 		for index, id := range ids {
-			if _, err := tx.Exec(`UPDATE task_sections SET sort_order=?, updated_at=?, version=version+1
-				WHERE id=? AND deleted_at=''`, float64(index+1), db.Now(), id); err != nil {
+			var item model.TaskSection
+			if err := tx.QueryRow(`SELECT id, list_id, name, sort_order, created_at, updated_at, deleted_at, version
+				FROM task_sections WHERE id = ? AND deleted_at = ''`, id).Scan(&item.ID, &item.ListID, &item.Name,
+				&item.SortOrder, &item.CreatedAt, &item.UpdatedAt, &item.DeletedAt, &item.Version); err != nil {
+				return err
+			}
+			item.SortOrder = float64(index + 1)
+			item.UpdatedAt = db.Now()
+			item.Version++
+			if _, err := tx.Exec(`UPDATE task_sections SET sort_order=?, updated_at=?, version=? WHERE id=?`,
+				item.SortOrder, item.UpdatedAt, item.Version, item.ID); err != nil {
+				return err
+			}
+			if err := s.recordChange(tx, item); err != nil {
 				return err
 			}
 		}
