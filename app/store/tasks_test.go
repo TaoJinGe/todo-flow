@@ -326,3 +326,37 @@ func TestListDeleteMovesTrashedTasksToInbox(t *testing.T) {
 		t.Fatalf("trashed task should move to inbox, got %q", restored.ListID)
 	}
 }
+
+func TestDuplicateRecordsSubtasksAndReminders(t *testing.T) {
+	f := newFixture(t)
+	parent, err := f.tasks.Create(model.TaskInput{Title: str("父任务")}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	childTitle := "子任务"
+	if _, err := f.tasks.Create(model.TaskInput{Title: &childTitle, ParentID: &parent.ID}, true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.tasks.AddReminder(parent.ID, 0, "2026-12-07T10:00:00Z"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.tasks.Duplicate(parent.ID); err != nil {
+		t.Fatalf("duplicate: %v", err)
+	}
+	changes, err := f.changes.Pending(100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tasks, reminders := 0, 0
+	for _, change := range changes {
+		switch change.Entity {
+		case "task":
+			tasks++
+		case "reminder":
+			reminders++
+		}
+	}
+	if tasks < 2 || reminders < 1 {
+		t.Fatalf("duplicate should record child task and reminder changes, got tasks=%d reminders=%d", tasks, reminders)
+	}
+}

@@ -2,6 +2,7 @@ package store
 
 import (
 	"database/sql"
+	"encoding/json"
 	"strings"
 
 	"github.com/TaoJinGe/todo-flow/app/db"
@@ -197,7 +198,7 @@ func (s *TaskStore) GetDetail(id string) (model.TaskDetail, error) {
 }
 
 // copyReminders 复制任务的提醒（用于复制/重复任务）。
-func copyReminders(tx *sql.Tx, srcID, dstID string) error {
+func (s *TaskStore) copyReminders(tx *sql.Tx, srcID, dstID string) error {
 	rows, err := tx.Query(`SELECT offset_minutes, remind_at FROM reminders WHERE task_id = ? AND deleted_at = ''`, srcID)
 	if err != nil {
 		return err
@@ -218,8 +219,19 @@ func copyReminders(tx *sql.Tx, srcID, dstID string) error {
 	rows.Close()
 	now := db.Now()
 	for _, r := range items {
+		id := uuid.NewString()
 		if _, err := tx.Exec(`INSERT INTO reminders(id, task_id, remind_at, offset_minutes, sent, created_at, updated_at)
-			VALUES(?, ?, ?, ?, 0, ?, ?)`, uuid.NewString(), dstID, r.at, r.offset, now, now); err != nil {
+			VALUES(?, ?, ?, ?, 0, ?, ?)`, id, dstID, r.at, r.offset, now, now); err != nil {
+			return err
+		}
+		raw, err := json.Marshal(model.Reminder{
+			ID: id, TaskID: dstID, RemindAt: r.at, OffsetMinutes: r.offset,
+			CreatedAt: now, UpdatedAt: now, Version: 1,
+		})
+		if err != nil {
+			return err
+		}
+		if err := s.changes.Add(tx, "reminder", id, "upsert", string(raw)); err != nil {
 			return err
 		}
 	}
@@ -227,7 +239,7 @@ func copyReminders(tx *sql.Tx, srcID, dstID string) error {
 }
 
 // copySubtasks 递归复制子任务（仅一层复制，多级由递归承担）。
-func copySubtasks(tx *sql.Tx, srcParent, dstParent, now string) error {
+func (s *TaskStore) copySubtasks(tx *sql.Tx, srcParent, dstParent, now string) error {
 	rows, err := tx.Query(`SELECT `+taskColumns+` FROM tasks WHERE parent_id = ? AND deleted_at = '' ORDER BY sort_order`, srcParent)
 	if err != nil {
 		return err
@@ -263,10 +275,14 @@ func copySubtasks(tx *sql.Tx, srcParent, dstParent, now string) error {
 		if err := setTaskTags(tx, child.ID, tags); err != nil {
 			return err
 		}
-		if err := copyReminders(tx, srcID, child.ID); err != nil {
+		child.TagIDs = tags
+		if err := s.recordTaskChange(tx, child); err != nil {
 			return err
 		}
-		if err := copySubtasks(tx, srcID, child.ID, now); err != nil {
+		if err := s.copyReminders(tx, srcID, child.ID); err != nil {
+			return err
+		}
+		if err := s.copySubtasks(tx, srcID, child.ID, now); err != nil {
 			return err
 		}
 	}

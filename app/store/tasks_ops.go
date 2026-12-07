@@ -105,10 +105,10 @@ func (s *TaskStore) Duplicate(id string) (model.Task, error) {
 			return err
 		}
 		clone.TagIDs = tags
-		if err := copyReminders(tx, id, newID); err != nil {
+		if err := s.copyReminders(tx, id, newID); err != nil {
 			return err
 		}
-		if err := copySubtasks(tx, id, newID, now); err != nil {
+		if err := s.copySubtasks(tx, id, newID, now); err != nil {
 			return err
 		}
 		return s.recordTaskChange(tx, clone)
