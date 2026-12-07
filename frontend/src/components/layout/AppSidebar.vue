@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -54,11 +54,18 @@ const syncLabel = computed(() => {
 
 <style scoped>
 .sidebar {
+  position: fixed;
+  left: 62px;
+  top: 0;
+  bottom: 0;
+  width: 245px;
+  z-index: 70;
   display: flex;
   flex-direction: column;
   height: 100%;
   background: var(--bg-sidebar);
   border-right: 1px solid #f0f0f0;
+  box-shadow: 2px 0 12px rgba(15, 23, 42, 0.05);
   min-width: 0;
 }
 .brand {
@@ -147,5 +154,13 @@ const syncLabel = computed(() => {
   font-size: 11px;
   color: var(--text-muted);
   padding: 0;
+}
+</style>
+<style scoped>
+@media (max-width: 720px) {
+  .sidebar {
+    left: 62px;
+    width: min(280px, calc(100vw - 62px));
+  }
 }
 </style>

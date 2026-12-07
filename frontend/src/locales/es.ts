@@ -84,6 +84,7 @@ export default {
     archive: "Archivar",
     emptyTrash: "Vaciar papelera",
     collapseSidebar: "Contraer barra lateral",
+    expandSidebar: "Expandir barra lateral",
     hide: "Ocultar ventana",
   },
   task: {
@@ -184,6 +185,7 @@ export default {
     columnCount: "{n} tareas",
     hideEmpty: "Ocultar columnas vacías",
     ungrouped: "Sin grupo",
+    deleteSectionConfirm: "Las tareas de esta sección pasarán a Sin grupo. ¿Eliminarla?",
     showEmpty: "Mostrar columnas vacías",
     columnWidth: "Ancho de columna",
     newColumn: "Nueva columna",

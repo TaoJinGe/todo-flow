@@ -84,6 +84,7 @@ export default {
     archive: "封存",
     emptyTrash: "清空回收筒",
     collapseSidebar: "收合側欄",
+    expandSidebar: "展開側欄",
     hide: "隱藏視窗",
   },
   task: {
@@ -184,6 +185,7 @@ export default {
     columnCount: "{n} 個任務",
     hideEmpty: "隱藏空欄",
     ungrouped: "未分組",
+    deleteSectionConfirm: "刪除分組後，組內任務會移到未分組。繼續？",
     showEmpty: "顯示空欄",
     columnWidth: "欄寬",
     newColumn: "新增欄",

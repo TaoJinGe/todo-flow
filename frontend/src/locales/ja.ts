@@ -84,6 +84,7 @@ export default {
     archive: "アーカイブ",
     emptyTrash: "ゴミ箱を空にする",
     collapseSidebar: "サイドバーを折りたたむ",
+    expandSidebar: "サイドバーを開く",
     hide: "ウィンドウを隠す",
   },
   task: {
@@ -184,6 +185,7 @@ export default {
     columnCount: "{n} 件のタスク",
     hideEmpty: "空の列を隠す",
     ungrouped: "未分類",
+    deleteSectionConfirm: "このセクションのタスクは未分類に移動します。削除しますか？",
     showEmpty: "空の列を表示",
     columnWidth: "列の幅",
     newColumn: "新しい列",

@@ -9,6 +9,7 @@ import { useSyncStore } from "./stores/sync";
 import { isWeb } from "./platform";
 import { useAppBootstrap } from "./composables/useAppBootstrap";
 import AppSidebar from "./components/layout/AppSidebar.vue";
+import SidebarRail from "./components/layout/SidebarRail.vue";
 import TopBar from "./components/layout/TopBar.vue";
 import TaskDetailPanel from "./components/task/TaskDetailPanel.vue";
 import QuickAddModal from "./components/task/QuickAddModal.vue";
@@ -50,7 +51,7 @@ const showDetail = computed(
   () => settings.values["appearance.detailVisible"] !== "false" && Boolean(tasks.selectedId),
 );
 const layoutStyle = computed(() => ({
-  gridTemplateColumns: `${ui.sidebarVisible ? ui.sidebarWidth : 0}px 1fr 0px`,
+  gridTemplateColumns: "62px 1fr 0px",
 }));
 
 function startResize(kind: "sidebar" | "detail", event: PointerEvent) {
@@ -81,13 +82,13 @@ const pageTitle = computed(() => {
   <div v-if="!ready" class="boot" />
   <WebLoginView v-else-if="showLogin" />
   <div v-else class="app" :style="layoutStyle">
+    <SidebarRail />
     <AppSidebar v-show="ui.sidebarVisible" />
     <div
       v-if="ui.sidebarVisible"
       class="mobile-backdrop"
       @click="ui.toggleSidebar()"
     />
-    <div v-show="ui.sidebarVisible" class="resizer left" @pointerdown="startResize('sidebar', $event)" />
     <main class="main">
       <TopBar :title="pageTitle" />
       <div class="content">

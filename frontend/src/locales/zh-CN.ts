@@ -83,6 +83,7 @@ export default {
     archive: "归档",
     emptyTrash: "清空回收站",
     collapseSidebar: "收起侧栏",
+    expandSidebar: "展开侧栏",
     hide: "隐藏窗口",
   },
   task: {
@@ -183,6 +184,7 @@ export default {
     columnCount: "{n} 个任务",
     hideEmpty: "隐藏空列",
     ungrouped: "未分组",
+    deleteSectionConfirm: "删除分组后，组内任务会移到未分组。继续？",
     showEmpty: "显示空列",
     columnWidth: "列宽",
     newColumn: "新建列",

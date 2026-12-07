@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TaskGroup } from "../../types";
@@ -12,8 +12,9 @@ const props = withDefaults(
     showCount: boolean;
     draggableColumn?: boolean;
     collapsed?: boolean;
+    sectionMode?: boolean;
   }>(),
-  { showCount: true, draggableColumn: false, collapsed: false },
+  { showCount: true, draggableColumn: false, collapsed: false, sectionMode: false },
 );
 const emit = defineEmits<{
   dragStart: [taskId: string];
@@ -24,6 +25,8 @@ const emit = defineEmits<{
   columnDragStart: [key: string];
   columnDrop: [key: string];
   toggleCollapse: [key: string];
+  renameSection: [id: string, name: string];
+  removeSection: [id: string];
 }>();
 
 const { t } = useI18n();
@@ -31,6 +34,28 @@ const adding = ref(false);
 const draft = ref("");
 const inputRef = ref<HTMLInputElement | null>(null);
 const dropActive = ref(false);
+const menuOpen = ref(false);
+const renaming = ref(false);
+const nameDraft = ref("");
+
+async function beginRename() {
+  menuOpen.value = false;
+  renaming.value = true;
+  nameDraft.value = props.column.label;
+  await nextTick();
+  (document.querySelector(`[data-rename="${props.column.key}"]`) as HTMLInputElement | null)?.focus();
+}
+
+function submitRename() {
+  const name = nameDraft.value.trim();
+  renaming.value = false;
+  if (name && name !== props.column.label) emit("renameSection", props.column.key, name);
+}
+
+function remove() {
+  menuOpen.value = false;
+  emit("removeSection", props.column.key);
+}
 
 const label = computed(() => {
   const key = props.column.label;
@@ -126,8 +151,27 @@ function onColumnDrop(event: DragEvent) {
       >
         <AppIcon :name="props.collapsed ? 'chevronRight' : 'chevronDown'" :size="13" />
       </button>
-      <span v-if="!props.collapsed" class="name text-truncate">{{ label }}</span>
+      <span v-if="!props.collapsed && renaming" class="name">
+        <input
+          :data-rename="column.key"
+          v-model="nameDraft"
+          class="rename-input"
+          @keydown.enter.prevent="submitRename"
+          @keydown.esc="renaming = false"
+          @blur="submitRename"
+        />
+      </span>
+      <span v-else-if="!props.collapsed" class="name text-truncate">{{ label }}</span>
       <span v-if="!props.collapsed && showCount" class="count">{{ visibleTasks.length }}</span>
+      <div v-if="!props.collapsed && sectionMode && column.key !== 'ungrouped'" class="col-menu-wrap" @click.stop>
+        <button type="button" class="more" :title="t('common.more')" @click="menuOpen = !menuOpen">
+          <AppIcon name="more" :size="15" />
+        </button>
+        <div v-if="menuOpen" class="col-menu">
+          <button type="button" @click="beginRename">{{ t("common.edit") }}</button>
+          <button type="button" class="danger" @click="remove">{{ t("common.delete") }}</button>
+        </div>
+      </div>
       <button v-if="!props.collapsed" type="button" class="add" :title="t('board.addTask')" @click="beginAdd">
         <AppIcon name="plus" :size="15" />
       </button>
@@ -251,5 +295,42 @@ function onColumnDrop(event: DragEvent) {
 .add-row:hover {
   background: var(--bg-hover);
   color: var(--text-secondary);
+}
+</style>
+<style scoped>
+.col-menu-wrap {
+  position: relative;
+}
+.more {
+  color: var(--text-muted);
+  padding: 2px 3px;
+}
+.col-menu {
+  position: absolute;
+  right: 0;
+  top: 24px;
+  z-index: 20;
+  min-width: 110px;
+  padding: 4px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  box-shadow: var(--shadow-md);
+}
+.col-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+  padding: 6px 8px;
+}
+.col-menu button.danger {
+  color: var(--danger);
+}
+.rename-input {
+  width: 120px;
+  height: 26px;
+  font-size: 14px;
+  font-weight: 600;
 }
 </style>

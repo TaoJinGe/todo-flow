@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 // 看板视图：列由后端 Groups 接口返回，拖拽写库。
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -48,6 +48,18 @@ async function submitGroup() {
   groupDraft.value = "";
   if (!name) return;
   await tasks.createSection(baseListID.value, name);
+  await reload();
+}
+
+async function renameSection(id: string, name: string) {
+  await tasks.renameSection(id, name);
+  await reload();
+}
+
+async function removeSection(id: string) {
+  const ok = await ui.askConfirm({ title: t("common.delete"), message: t("board.deleteSectionConfirm"), danger: true });
+  if (!ok) return;
+  await tasks.removeSection(id);
   await reload();
 }
 
@@ -185,12 +197,15 @@ async function onColumnDrop(targetKey: string) {
         :show-completed="showCompleted"
         :show-count="settings.showTaskCounts"
         :draggable-column="groupBy === 'list'"
+        :section-mode="groupBy === 'section'"
         :collapsed="Boolean(collapsed[column.key])"
         @drag-start="startDrag"
         @drop-task="dropTo(column.key)"
         @column-drag-start="columnDragKey = $event"
         @column-drop="onColumnDrop"
         @toggle-collapse="toggleCollapse"
+        @rename-section="renameSection"
+        @remove-section="removeSection"
         @add-task="(title) => addTo(column.key, title)"
         @toggle="toggle"
         @select="tasks.select($event)"

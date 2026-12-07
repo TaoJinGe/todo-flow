@@ -84,6 +84,7 @@ export default {
     archive: "Archive",
     emptyTrash: "Empty trash",
     collapseSidebar: "Collapse sidebar",
+    expandSidebar: "Expand sidebar",
     hide: "Hide window",
   },
   task: {
@@ -184,6 +185,7 @@ export default {
     columnCount: "{n} tasks",
     hideEmpty: "Hide empty columns",
     ungrouped: "Ungrouped",
+    deleteSectionConfirm: "Tasks in this section will move to Ungrouped. Delete it?",
     showEmpty: "Show empty columns",
     columnWidth: "Column width",
     newColumn: "New column",
