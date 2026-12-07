@@ -68,7 +68,7 @@ export async function pushAll(deps: TransferDeps): Promise<number> {
     await removeOutbox([...processed]);
     total += processed.size;
     if (conflicts > 0) {
-      await deps.bus.emit("app:notify", `同步冲突 ${conflicts} 条：已采用服务端较新版本`);
+      await deps.bus.emit("app:notify", { code: "syncConflict", count: conflicts });
       // 冲突采纳的远端版本已写入 IndexedDB，通知界面刷新，避免详情停留在本地旧值。
       void deps.bus.emit("tasks:changed");
       void deps.bus.emit("lists:changed");

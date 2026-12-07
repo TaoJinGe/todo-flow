@@ -2,6 +2,7 @@
 import type { PlatformAdapter, SettingItem } from "../types";
 import { allLists, allTags, createCatalogMethods } from "./catalog";
 import { createWebDesktop, WEB_UNSUPPORTED } from "./desktop";
+import { LocalizedError } from "../../utils/errors";
 import { createEventBus } from "./events";
 import { createFocusMethods } from "./focus";
 import { createHabitMethods } from "./habits";
@@ -17,7 +18,7 @@ import { WebSyncEngine } from "./sync";
 import { createTaskMethods } from "./tasks";
 
 function unsupported<T>(): Promise<T> {
-  return Promise.reject(new Error(WEB_UNSUPPORTED));
+  return Promise.reject(new LocalizedError("webUnsupported"));
 }
 
 function validateSettingValue(type: string, value: string): void {

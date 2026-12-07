@@ -14,3 +14,5 @@ frontend/src/utils/date.test.ts —— 日期工具单元测试（影响回归�
 frontend/src/utils/nl.test.ts —— 自然语言解析单元测试（影响回归保护）
 frontend/src/utils/smartList.ts —— 智能清单规则解析与查询合并，影响筛选语义（关联 FLOW_ID：SMART_LIST_001）
 frontend/src/utils/smartList.test.ts —— 智能清单规则与查询合并单测，影响筛选回归
+frontend/src/utils/errors.ts —— 可本地化错误码（LocalizedError，影响 Web/桌面错误文案与 i18n）
+frontend/src/utils/errors.test.ts —— 错误码本地化映射单测（影响 Web 错误文案回归）

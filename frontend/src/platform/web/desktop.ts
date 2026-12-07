@@ -1,10 +1,11 @@
 // Web 桌面能力：仅开放浏览器可实现的打开链接与系统通知，其余明确报不支持。
 import type { PlatformAdapter } from "../types";
+import { LocalizedError } from "../../utils/errors";
 
 export const WEB_UNSUPPORTED = "Web 端不支持，请使用桌面客户端";
 
 function unsupported<T>(): Promise<T> {
-  return Promise.reject(new Error(WEB_UNSUPPORTED));
+  return Promise.reject(new LocalizedError("webUnsupported"));
 }
 
 async function notificationsAvailable(): Promise<typeof Notification> {

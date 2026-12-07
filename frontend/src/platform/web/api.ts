@@ -1,5 +1,6 @@
 // Web 端同步服务 HTTP 封装：只依赖 fetch，不引入第三方库。
 // 对应服务端 server/internal/httpapi 的认证、同步与设备接口。
+import { LocalizedError } from "../../utils/errors";
 
 export interface AuthUser {
   id: string;
@@ -89,12 +90,17 @@ export class ApiError extends Error {
 /** 去掉末尾斜杠并校验协议；空地址给出明确提示。 */
 export function normalizeBaseUrl(raw: string): string {
   const trimmed = String(raw ?? "").trim().replace(/\/+$/, "");
-  if (!trimmed) throw new Error("请填写服务器地址");
-  if (!/^https?:\/\//i.test(trimmed)) throw new Error("服务器地址必须以 http:// 或 https:// 开头");
+  if (!trimmed) throw new LocalizedError("invalidServer");
+  if (!/^https?:\/\//i.test(trimmed) || !/^https?:\/\/[^/\s]+/i.test(trimmed)) {
+    throw new LocalizedError("invalidServer");
+  }
   return trimmed;
 }
 
-async function readError(response: Response): Promise<ApiError> {
+async function readError(response: Response): Promise<Error> {
+  if (response.status === 401) return new LocalizedError("unauthorized");
+  if (response.status === 429) return new LocalizedError("rateLimited");
+  if (response.status >= 500) return new LocalizedError("server");
   let code = `http_${response.status}`;
   let message = `同步服务返回错误（HTTP ${response.status}）`;
   try {
@@ -120,7 +126,10 @@ async function request<T>(base: string, path: string, init: RequestInit = {}, to
   try {
     response = await fetch(`${base}${path}`, { ...init, headers, signal: controller.signal });
   } catch (err) {
-    throw new Error(`无法连接同步服务：${errorMessage(err)}`);
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new LocalizedError("timeout");
+    }
+    throw new LocalizedError("network");
   } finally {
     clearTimeout(timer);
   }
@@ -199,6 +208,6 @@ export function createSyncApi(serverUrl: string): SyncApi {
 export async function testServerConnection(raw: string): Promise<HealthResponse> {
   const api = createSyncApi(raw);
   const health = await api.health();
-  if (health?.status !== "ok") throw new Error("同步服务健康检查未通过");
+  if (health?.status !== "ok") throw new LocalizedError("server");
   return health;
 }

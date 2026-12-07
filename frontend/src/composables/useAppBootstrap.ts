@@ -118,7 +118,14 @@ export function useAppBootstrap() {
       events.on("sync:status", (status: SyncStatus) => {
         if (status) sync.status = status;
       }),
-      events.on("app:notify", (message: string) => ui.toast(String(message))),
+      events.on("app:notify", (message: unknown) => {
+        if (message && typeof message === "object" && "code" in message) {
+          const payload = message as { code: string; count?: number };
+          ui.toast(t(`web.${payload.code}`, { count: payload.count ?? 0 }), "info", 6000);
+          return;
+        }
+        ui.toast(String(message));
+      }),
       events.on("reminder:fired", (data: { taskId?: string; title?: string }) => {
         if (!data?.taskId) return;
         const minutes = settings.num("notifications.snoozeMinutes") || 10;

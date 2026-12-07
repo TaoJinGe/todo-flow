@@ -1,6 +1,8 @@
-import { defineStore } from "pinia";
+﻿import { defineStore } from "pinia";
 import { platform } from "../platform";
 import type { SettingItem } from "../platform/types";
+import { i18n } from "../i18n";
+import { isLocalizedError } from "../utils/errors";
 
 /** 设置中心唯一数据源：schema 来自 Go 端，值来自数据库。 */
 export const useSettingsStore = defineStore("settings", {
@@ -116,9 +118,30 @@ export const useSettingsStore = defineStore("settings", {
 
 /** 把未知异常转换为可展示文本。 */
 export function errorText(err: unknown): string {
+  const globalI18n = i18n.global as unknown as {
+    t: (key: string, params?: Record<string, unknown>) => string;
+    te: (key: string) => boolean;
+  };
+  if (isLocalizedError(err)) {
+    const webKey = `web.${err.code}`;
+    const errorKey = `errors.${err.code}`;
+    if (globalI18n.te(errorKey)) return globalI18n.t(errorKey, err.params);
+    if (globalI18n.te(webKey)) return globalI18n.t(webKey, err.params);
+    return err.code;
+  }
+  if (err && typeof err === "object" && "status" in err) {
+    const status = Number((err as { status: unknown }).status);
+    if (status === 401) return globalI18n.t("errors.unauthorized");
+    if (status === 429) return globalI18n.t("errors.rateLimited");
+    if (status >= 500) return globalI18n.t("errors.server");
+  }
+  if (err instanceof TypeError && /fetch|network|load failed/i.test(err.message)) {
+    return globalI18n.t("errors.network");
+  }
+  if (err instanceof Error && err.name === "AbortError") return globalI18n.t("errors.timeout");
   if (typeof err === "string") return err;
   if (err && typeof err === "object" && "message" in err) {
     return String((err as { message: unknown }).message);
   }
-  return String(err ?? "未知错误");
+  return String(err ?? globalI18n.t("errors.generic", { message: "" }));
 }

@@ -1,5 +1,6 @@
-﻿// WebSyncEngine：token、游标、outbox、push/pull、冲突采纳与自动同步。
+// WebSyncEngine：token、游标、outbox、push/pull、冲突采纳与自动同步。
 import type { Device, SyncStatus } from "../../types";
+import { LocalizedError } from "../../utils/errors";
 import {
   createSyncApi,
   errorMessage,
@@ -117,20 +118,20 @@ export class WebSyncEngine {
   }
   async login(serverUrl: string, email: string, password: string, deviceName: string): Promise<void> {
     await this.ensureBooted();
-    if (!email.trim() || !password) throw new Error("请填写邮箱与密码");
+    if (!email.trim() || !password) throw new LocalizedError("invalidCredentials");
     const api = createSyncApi(serverUrl);
     const health = await api.health();
-    if (health.status !== "ok") throw new Error("同步服务健康检查未通过");
+    if (health.status !== "ok") throw new LocalizedError("server");
     const auth = await api.login(email.trim(), password, deviceName.trim() || defaultDeviceName());
     await this.persist(serverUrl, email, deviceName, auth);
   }
   async register(serverUrl: string, email: string, password: string, deviceName: string): Promise<void> {
     await this.ensureBooted();
-    if (!email.trim() || !password) throw new Error("请填写邮箱与密码");
-    if (password.length < 8) throw new Error("密码至少 8 位");
+    if (!email.trim() || !password) throw new LocalizedError("invalidCredentials");
+    if (password.length < 8) throw new LocalizedError("passwordTooShort");
     const api = createSyncApi(serverUrl);
     const health = await api.health();
-    if (health.status !== "ok") throw new Error("同步服务健康检查未通过");
+    if (health.status !== "ok") throw new LocalizedError("server");
     const auth = await api.register(email.trim(), password, deviceName.trim() || defaultDeviceName());
     await this.persist(serverUrl, email, deviceName, auth);
   }
@@ -241,12 +242,12 @@ export class WebSyncEngine {
   }
   async syncNow(): Promise<number> {
     await this.ensureBooted();
-    if (!this.session) throw new Error("尚未登录同步账号");
+    if (!this.session) throw new LocalizedError("notLoggedIn");
     if (this.running) return 0;
     if (this.offline) {
       this.state = "offline";
       await this.emitStatus();
-      throw new Error("当前处于离线状态，将在网络恢复后自动同步");
+      throw new LocalizedError("offline");
     }
     this.running = true;
     this.state = "syncing";
