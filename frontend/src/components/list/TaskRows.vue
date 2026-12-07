@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task, TaskGroup } from "../../types";
@@ -105,6 +105,7 @@ watch(
 <style scoped>
 .rows {
   height: 100%;
+  max-width: 900px;
   overflow-y: auto;
 }
 .row-wrap {
@@ -162,7 +163,7 @@ watch(
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 38px;
+  height: 30px;
   padding: 0 16px 0 36px;
   color: var(--text);
   font-size: 14px;
@@ -181,7 +182,7 @@ watch(
   align-items: center;
   gap: 6px;
   width: 100%;
-  height: 38px;
+  height: 30px;
   padding: 0 16px 0 36px;
   color: var(--text-muted);
   font-size: 13px;

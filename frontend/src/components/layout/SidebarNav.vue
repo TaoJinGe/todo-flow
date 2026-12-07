@@ -21,20 +21,10 @@ interface NavItem {
 
 const primary = computed<NavItem[]>(() => [
   { path: "/today", label: t("nav.today"), icon: "today", countKey: "today" },
+  { path: "/next7", label: t("nav.next7"), icon: "calendar", countKey: "next7" },
   { path: "/inbox", label: t("nav.inbox"), icon: "inbox", countKey: "inbox" },
   { path: "/tomorrow", label: t("nav.tomorrow"), icon: "calendar", countKey: "tomorrow" },
-  { path: "/next7", label: t("nav.next7"), icon: "calendar", countKey: "next7" },
   { path: "/all", label: t("nav.all"), icon: "list", countKey: "all" },
-  { path: "/completed", label: t("nav.completed"), icon: "check", countKey: "completed" },
-  { path: "/trash", label: t("nav.trash"), icon: "trash", countKey: "trash" },
-]);
-
-const tools = computed(() => [
-  { path: "/calendar", label: t("nav.calendar"), icon: "calendar" },
-  { path: "/quadrant", label: t("nav.quadrant"), icon: "grid" },
-  { path: "/focus", label: t("nav.focus"), icon: "focus" },
-  { path: "/habits", label: t("nav.habits"), icon: "habit" },
-  { path: "/stats", label: t("nav.stats"), icon: "chart" },
 ]);
 
 const active = (path: string) => route.path === path;
@@ -70,18 +60,6 @@ function createTask() {
       <AppIcon :name="item.icon" :size="17" />
       <span class="label">{{ item.label }}</span>
       <span v-if="countFor(item) > 0" class="count">{{ countFor(item) }}</span>
-    </button>
-    <div class="section-label">{{ t("nav.workspace") }}</div>
-    <button
-      v-for="item in tools"
-      :key="item.path"
-      type="button"
-      class="nav-item"
-      :class="{ active: active(item.path) }"
-      @click="go(item.path)"
-    >
-      <AppIcon :name="item.icon" :size="17" />
-      <span class="label">{{ item.label }}</span>
     </button>
   </nav>
 </template>

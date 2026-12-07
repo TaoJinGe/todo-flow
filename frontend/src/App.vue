@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -51,7 +51,7 @@ const showDetail = computed(
   () => settings.values["appearance.detailVisible"] !== "false" && Boolean(tasks.selectedId),
 );
 const layoutStyle = computed(() => ({
-  gridTemplateColumns: "62px 1fr 0px",
+  gridTemplateColumns: `50px ${ui.sidebarVisible ? 245 : 0}px 1fr 0px`,
 }));
 
 function startResize(kind: "sidebar" | "detail", event: PointerEvent) {
@@ -116,15 +116,15 @@ const pageTitle = computed(() => {
   flex-direction: column;
   min-width: 0;
   background: var(--bg);
-  grid-column: 2;
+  grid-column: 3;
   grid-row: 1;
 }
 .app :deep(.sidebar) {
-  grid-column: 1;
+  grid-column: 2;
   grid-row: 1;
 }
 .app :deep(.panel) {
-  grid-column: 3;
+  grid-column: 4;
   grid-row: 1;
 }
 .content {
@@ -162,7 +162,7 @@ const pageTitle = computed(() => {
 /* 窄屏（浏览器/小窗口）：侧栏变抽屉、详情栏全屏覆盖，看板自身横向滚动。 */
 @media (max-width: 900px) {
   .app {
-    grid-template-columns: 0 minmax(0, 1fr) 0 !important;
+    grid-template-columns: 50px 0 minmax(0, 1fr) 0 !important;
   }
   .resizer {
     display: none;
@@ -178,8 +178,8 @@ const pageTitle = computed(() => {
     position: fixed;
     top: 0;
     bottom: 0;
-    left: 0;
-    width: min(290px, 84vw);
+    left: 50px;
+    width: min(280px, calc(100vw - 50px));
     z-index: 40;
     box-shadow: var(--shadow-md);
   }

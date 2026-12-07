@@ -227,7 +227,7 @@ function onColumnDrop(event: DragEvent) {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 38px;
+  height: 30px;
   padding: 0 10px;
 }
 .col-head.draggable {

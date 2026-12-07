@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -55,7 +55,7 @@ function go(path: string) {
 
 <style scoped>
 .rail {
-  width: 62px;
+  width: 50px;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -67,8 +67,8 @@ function go(path: string) {
   z-index: 75;
 }
 .brand {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 9px;
   background: var(--accent);
   color: #fff;
@@ -79,8 +79,8 @@ function go(path: string) {
 }
 .rail-item {
   position: relative;
-  width: 42px;
-  height: 38px;
+  width: 36px;
+  height: 34px;
   border-radius: 8px;
   display: inline-flex;
   align-items: center;

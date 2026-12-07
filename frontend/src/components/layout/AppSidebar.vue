@@ -17,8 +17,6 @@ const tasks = useTasksStore();
 const router = useRouter();
 const { t } = useI18n();
 
-const finishedToday = computed(() => tasks.counts["completed"] ?? 0);
-
 const syncLabel = computed(() => {
   if (!sync.status.enabled) return t("sync.localMode");
   return t(sync.stateLabel);
@@ -39,33 +37,33 @@ const syncLabel = computed(() => {
       <SidebarLists />
     </div>
     <footer class="footer">
+      <div class="footer-nav">
+        <button type="button" @click="router.push('/completed')">
+          <AppIcon name="check" :size="15" />
+          <span>{{ t("nav.completed") }}</span>
+          <span v-if="(tasks.counts['completed'] ?? 0) > 0" class="pending">{{ tasks.counts["completed"] }}</span>
+        </button>
+        <button type="button" @click="router.push('/trash')">
+          <AppIcon name="trash" :size="15" />
+          <span>{{ t("nav.trash") }}</span>
+        </button>
+      </div>
       <button type="button" class="status" @click="router.push('/settings/sync')">
         <span class="dot" :class="sync.status.state" />
         <span class="text-truncate">{{ syncLabel }}</span>
         <span v-if="sync.status.pendingChanges > 0" class="pending">{{ sync.status.pendingChanges }}</span>
       </button>
-      <div class="stats">
-        <span>{{ t("stats.completedToday") }} {{ finishedToday }}</span>
-        <button type="button" @click="router.push('/settings/about')">{{ t("about.title") }}</button>
-      </div>
     </footer>
   </aside>
 </template>
 
 <style scoped>
 .sidebar {
-  position: fixed;
-  left: 62px;
-  top: 0;
-  bottom: 0;
-  width: 245px;
-  z-index: 70;
   display: flex;
   flex-direction: column;
   height: 100%;
   background: var(--bg-sidebar);
   border-right: 1px solid #f0f0f0;
-  box-shadow: 2px 0 12px rgba(15, 23, 42, 0.05);
   min-width: 0;
 }
 .brand {
@@ -157,10 +155,29 @@ const syncLabel = computed(() => {
 }
 </style>
 <style scoped>
-@media (max-width: 720px) {
-  .sidebar {
-    left: 62px;
-    width: min(280px, calc(100vw - 62px));
-  }
+
+</style>
+
+<style scoped>
+.footer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+.footer-nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: left;
+}
+.footer-nav .pending {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-muted);
 }
 </style>
