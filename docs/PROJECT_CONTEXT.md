@@ -293,3 +293,13 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 已完成自定义分组全链路：SQLite v3/v4 迁移（`task_sections` + `tasks.section_id`）、分组 CRUD/排序、列表/看板按分组展示、列表与看板新建分组、任务落入分组、拖拽写 sectionId、备份恢复包含分组、`task_section` 同步实体、Web IndexedDB 分组。
 - 验证：分组单测、列表新建分组/组内任务/拖拽到未分组后 SQLite 检查、UI 冒烟 28 项、索引 MISSING=0。
 - 仍待：详情内部日期/时间段面板、62px 图标栏 + 浮层侧栏、分组重命名/删除 UI、Web 分组运行时验证、真实鼠标拖拽复核。
+
+## 16. 品牌 logo 统一（2026-12-07）
+
+- 唯一源文件：`frontend/src/assets/logo.svg`（蓝色圆角方块 `#5A97FF→#1B45C9`、白色对勾、半透明 flow 弧线）。
+- 由该 SVG 经无头 Chrome 渲染 1024px，再用 Pillow LANCZOS 生成 16/24/32/48/64/128/256 七档并打包：
+  - `build/appicon.png`（1024，用于应用/通知图标）
+  - `build/windows/icon.ico`（多尺寸，用于窗口、任务栏、托盘、安装包）
+- 界面侧：`frontend/src/components/common/AppLogo.vue` 内联同一组路径，用于 50px 图标栏、展开侧栏、Web 登录页；`frontend/public/logo.svg` 作为 favicon。
+- 验证：exe 内嵌全部 7 档 ICO 与 appicon.png；安装包图标已提取确认为新 logo；主窗口左上角/标题栏/侧栏截图确认为新 logo；UI 冒烟 28 项通过。
+- 注意：Windows 11 默认把新托盘图标放进“显示隐藏的图标”溢出区，需用户在任务栏设置里固定才常驻可见。

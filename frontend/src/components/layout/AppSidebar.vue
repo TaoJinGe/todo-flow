@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -9,6 +9,7 @@ import { useTasksStore } from "../../stores/tasks";
 import SidebarNav from "./SidebarNav.vue";
 import SidebarLists from "./SidebarLists.vue";
 import AppIcon from "../common/AppIcon.vue";
+import AppLogo from "../common/AppLogo.vue";
 
 const ui = useUiStore();
 const sync = useSyncStore();
@@ -26,7 +27,7 @@ const syncLabel = computed(() => {
 <template>
   <aside class="sidebar">
     <header class="brand">
-      <div class="mark"><AppIcon name="check" :size="14" /></div>
+      <div class="mark"><AppLogo :size="26" /></div>
       <strong class="name">{{ t("app.name") }}</strong>
       <button type="button" class="collapse" :title="t('nav.collapseSidebar')" @click="ui.toggleSidebar()">
         <AppIcon name="chevronLeft" :size="16" />
@@ -74,15 +75,12 @@ const syncLabel = computed(() => {
   height: 44px;
 }
 .mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: var(--accent);
-  color: var(--accent-contrast);
   display: flex;
   align-items: center;
   justify-content: center;
   flex: none;
+  border-radius: 7px;
+  overflow: hidden;
 }
 .name {
   flex: 1;

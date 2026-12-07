@@ -4,6 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useUiStore } from "../../stores/ui";
 import AppIcon from "../common/AppIcon.vue";
+import AppLogo from "../common/AppLogo.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -32,7 +33,7 @@ function go(path: string) {
 <template>
   <nav class="rail">
     <button type="button" class="brand" :title="t('nav.expandSidebar')" @click="ui.toggleSidebar()">
-      <AppIcon name="check" :size="16" />
+      <AppLogo :size="30" />
     </button>
     <button
       v-for="item in items"
@@ -67,15 +68,14 @@ function go(path: string) {
   z-index: 75;
 }
 .brand {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 9px;
-  background: var(--accent);
-  color: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 8px;
+  padding: 0;
 }
 .rail-item {
   position: relative;

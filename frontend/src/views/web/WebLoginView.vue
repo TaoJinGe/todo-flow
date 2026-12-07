@@ -1,9 +1,10 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 // Web 登录页：品牌信息 + 登录表单容器，桌面端访问时回到主界面。
 import { onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import AppIcon from "../../components/common/AppIcon.vue";
+import AppLogo from "../../components/common/AppLogo.vue";
 import WebLoginForm from "../../components/web/WebLoginForm.vue";
 import { useWebText } from "../../components/web/useWebText";
 import { isDesktop } from "../../platform";
@@ -21,7 +22,7 @@ onMounted(() => {
   <div class="login-page">
     <section class="card">
       <header class="brand">
-        <div class="mark"><AppIcon name="check" :size="18" /></div>
+        <div class="mark"><AppLogo :size="34" /></div>
         <div class="brand-text">
           <strong>{{ t("app.name") }}</strong>
           <span>{{ t("app.tagline") }}</span>
@@ -67,8 +68,7 @@ onMounted(() => {
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  background: var(--accent);
-  color: var(--accent-contrast);
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -7,3 +7,4 @@ frontend/src/components/common/ConfirmDialog.vue —— 全局确认框，承接
 frontend/src/components/common/EmptyState.vue —— 通用空状态占位（影响各列表空态展示）
 frontend/src/components/common/ModalShell.vue —— 通用弹层外壳：遮罩、ESC 关闭、焦点与尺寸（影响所有弹窗）
 frontend/src/components/common/ToastHost.vue —— 全局 Toast 容器与停留时长（影响操作反馈）
+frontend/src/components/common/AppLogo.vue —— 内联 SVG 品牌标志组件（侧栏/登录页使用，尺寸可配、渐变 id 唯一）
