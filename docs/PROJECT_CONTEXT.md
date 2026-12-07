@@ -1,9 +1,9 @@
-# Todo Flow 项目上下文与交接总结
+﻿# Todo Flow 项目上下文与交接总结
 
 > 生成时间：2026-12-07（Asia/Shanghai）
 > 仓库：`C:\Users\Administrator\Desktop\project\todo-flow`
 > GitHub：`https://github.com/TaoJinGe/todo-flow`（私有）
-> 最新提交：`9c80850 fix: 复制任务 outbox、重复实例去重与前端体验修复`
+> 最新提交：`051b3b6 fix: refresh token 轮换、级联清理与亚秒时间戳，补注册/刷新限流`
 > 当前状态：功能与验证基本完成；Docker 容器实跑、GitHub Actions 云端实跑、正式 Release 三项受外部条件阻塞。
 > 安全/完整性未完成项与回归清单见 `docs/known-issues.md`。
 
