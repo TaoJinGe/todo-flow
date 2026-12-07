@@ -3,7 +3,7 @@
 > 生成时间：2026-12-07（Asia/Shanghai）
 > 仓库：`C:\Users\Administrator\Desktop\project\todo-flow`
 > GitHub：`https://github.com/TaoJinGe/todo-flow`（私有）
-> 最新提交：`b048f40 test: 设置 94 键持久化、真实通知拒绝与更新检查接线`
+> 最新提交：`a454a1f docs: 收口总任务进度与外部阻塞说明`
 > 当前状态：功能与验证基本完成；Docker 容器实跑、GitHub Actions 云端实跑、正式 Release 三项受外部条件阻塞。
 > 安全/完整性未完成项与回归清单见 `docs/known-issues.md`。
 
