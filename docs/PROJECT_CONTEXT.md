@@ -3,7 +3,7 @@
 > 生成时间：2026-12-07（Asia/Shanghai）
 > 仓库：`C:\Users\Administrator\Desktop\project\todo-flow`
 > GitHub：`https://github.com/TaoJinGe/todo-flow`（私有）
-> 最新提交：`8481d1e feat: IndexedDB/通知错误本地化与五语言 v0.1.0 发布说明`
+> 最新提交：`d76546d fix: 备注退出落盘、恢复默认单测与 TODO 真实进度`
 > 当前状态：功能与验证基本完成；Docker 容器实跑、GitHub Actions 云端实跑、正式 Release 三项受外部条件阻塞。
 > 安全/完整性未完成项与回归清单见 `docs/known-issues.md`。
 
