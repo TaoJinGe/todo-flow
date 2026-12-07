@@ -1,4 +1,4 @@
-﻿// 本地实体仓储：所有 IndexedDB 读写与 outbox 追加都集中在这里。
+// 本地实体仓储：所有 IndexedDB 读写与 outbox 追加都集中在这里。
 import type {
   FocusSession,
   Habit,

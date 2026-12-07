@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useUiStore } from "../../stores/ui";

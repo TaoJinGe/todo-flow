@@ -1,4 +1,4 @@
-﻿// Package model 定义 Todo Flow 的领域数据结构。
+// Package model 定义 Todo Flow 的领域数据结构。
 // 所有结构体均为 Wails 绑定与 API 传输共用，字段使用 JSON 标签。
 package model
 

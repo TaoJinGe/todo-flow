@@ -1,4 +1,4 @@
-﻿// 简体中文（默认基准语言）。
+// 简体中文（默认基准语言）。
 export default {
   app: {
     name: "Todo Flow",

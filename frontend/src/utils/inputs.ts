@@ -1,4 +1,4 @@
-﻿import type { ListInput, TaskInput, TaskQuery } from "../types";
+import type { ListInput, TaskInput, TaskQuery } from "../types";
 
 /** 构造完整 TaskInput：未提供的字段为 null（表示不修改）。 */
 export function taskInput(partial: Partial<TaskInput>): TaskInput {

@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { List, Tag, Task, TaskQuery } from "../../types";
 import {
   computeCounts,

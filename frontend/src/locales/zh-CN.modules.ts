@@ -1,4 +1,4 @@
-﻿// 功能模块文案（简体中文）。
+// 功能模块文案（简体中文）。
 export default {
   calendar: {
     day: "日",

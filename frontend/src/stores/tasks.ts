@@ -1,4 +1,4 @@
-﻿import { defineStore } from "pinia";
+import { defineStore } from "pinia";
 import { platform } from "../platform";
 import type { Task, TaskDetail, TaskGroup, TaskInput, TaskQuery, TaskSection } from "../types";
 import { taskInput, taskQuery } from "../utils/inputs";

@@ -17,7 +17,6 @@ build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/
-frontend/bindings/
 node_modules/
 .pnpm-store/
 coverage/

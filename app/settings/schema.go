@@ -1,4 +1,4 @@
-﻿// Package settings 定义设置项的唯一权威清单（键、类型、默认值、作用域）。
+// Package settings 定义设置项的唯一权威清单（键、类型、默认值、作用域）。
 // 前端通过 SettingsService.Schema() 获取，不在前端重复维护默认值。
 package settings
 

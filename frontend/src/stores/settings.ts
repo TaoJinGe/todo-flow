@@ -1,4 +1,4 @@
-﻿import { defineStore } from "pinia";
+import { defineStore } from "pinia";
 import { platform } from "../platform";
 import type { SettingItem } from "../platform/types";
 import { i18n } from "../i18n";

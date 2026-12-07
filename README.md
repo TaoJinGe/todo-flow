@@ -1,4 +1,4 @@
-﻿<p align="center">
+<p align="center">
   <b>简体中文（默认）</b> ·
   <a href="./README.en.md">English</a> ·
   <a href="./README.es.md">Español</a> ·

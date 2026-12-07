@@ -1,4 +1,4 @@
-﻿# FLOW_TREE —— 任务生命周期 / 详情 / 搜索
+# FLOW_TREE —— 任务生命周期 / 详情 / 搜索
 
 > 对应 FLOW_ROOT_MAP：`/docs/flow-root/FLOW_ROOT_MAP_desktop.md`（任务生命周期、任务详情与关联数据、全局搜索）。
 > 覆盖页面：`/today`、`/inbox`、`/tomorrow`、`/next7`、`/all`、`/completed`、`/list/:id`、`/trash`、`/search` 与全局快速添加弹层。

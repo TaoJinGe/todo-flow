@@ -1,4 +1,4 @@
-﻿import { LocalizedError } from "../../utils/errors";
+import { LocalizedError } from "../../utils/errors";
 // IndexedDB 打开与通用读写：无第三方依赖，所有仓储逻辑都基于这里的原语。
 
 export const DB_NAME = "todoflow-web";

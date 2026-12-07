@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 // Web 登录页：品牌信息 + 登录表单容器，桌面端访问时回到主界面。
 import { onMounted } from "vue";
 import { useRouter } from "vue-router";

@@ -77,11 +77,6 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - name: 生成 Wails 绑定
-        working-directory: .
-        run: |
-          go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
-          wails3 generate bindings -ts -i -clean=true
       - run: npm run typecheck
       - run: npm run test
       - run: npm run build
@@ -145,6 +140,14 @@ jobs:
           wails3 generate bindings -ts -i -clean=true
           cd frontend
           npm run build
+      - name: 校验绑定与 Go 源码一致
+        shell: pwsh
+        run: |
+          $diff = git status --porcelain -- frontend/bindings
+          if ($diff) {
+            Write-Error "frontend/bindings 与 Go 源码不一致，请运行 wails3 generate bindings 后提交：`n$diff"
+            exit 1
+          }
       - name: 构建桌面可执行文件
         shell: pwsh
         run: |

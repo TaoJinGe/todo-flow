@@ -1,4 +1,4 @@
-﻿# TREE_MAP · frontend/src/locales
+# TREE_MAP · frontend/src/locales
 
 > 覆盖五种语言文案资源（含 `additions/` 子目录）。zh-CN 为内容基准，五种语言均已提供完整文案，个别缺失键回退 zh-CN。
 

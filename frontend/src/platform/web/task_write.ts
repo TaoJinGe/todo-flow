@@ -1,4 +1,4 @@
-﻿// 任务写入：创建、更新、状态、删除/恢复、清空回收站与批量更新。
+// 任务写入：创建、更新、状态、删除/恢复、清空回收站与批量更新。
 import type { Reminder, Task, TaskInput } from "../../types";
 import { LocalizedError } from "../../utils/errors";
 import { nextOccurrence } from "./repeat";
