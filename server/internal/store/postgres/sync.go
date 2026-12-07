@@ -179,6 +179,15 @@ func (s *Store) Pull(ctx context.Context, userID uuid.UUID, since int64, limit i
 	return changes, hasMore, nil
 }
 
+// PruneMutations removes idempotency records older than the retention window.
+func (s *Store) PruneMutations(ctx context.Context, before time.Time) (int64, error) {
+	tag, err := s.pool.Exec(ctx, `DELETE FROM sync_mutations WHERE created_at < $1`, before)
+	if err != nil {
+		return 0, fmt.Errorf("prune sync mutations: %w", err)
+	}
+	return tag.RowsAffected(), nil
+}
+
 var (
 	_ store.UserRepository   = (*Store)(nil)
 	_ store.DeviceRepository = (*Store)(nil)

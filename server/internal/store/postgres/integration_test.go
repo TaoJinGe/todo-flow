@@ -165,11 +165,28 @@ func TestPostgresIntegration(t *testing.T) {
 	if len(devices) != 1 || devices[0].ID != aliceDevice.ID {
 		t.Fatalf("devices = %+v", devices)
 	}
+	// Token version rotation invalidates the previous refresh version.
+	next, rotated, err := st.RotateTokenVersion(ctx, alice.ID, aliceDevice.ID, 1)
+	if err != nil || !rotated || next != 2 {
+		t.Fatalf("rotate token version = %d,%v,%v", next, rotated, err)
+	}
+	if _, rotated, _ := st.RotateTokenVersion(ctx, alice.ID, aliceDevice.ID, 1); rotated {
+		t.Fatal("stale token version should not rotate")
+	}
+	if refreshed, err := st.DeviceByID(ctx, aliceDevice.ID); err != nil || refreshed.TokenVersion != 2 {
+		t.Fatalf("device token version = %+v err=%v", refreshed, err)
+	}
+
 	if err := st.RevokeDevice(ctx, alice.ID, aliceDevice.ID); err != nil {
 		t.Fatalf("revoke own device: %v", err)
 	}
 	revoked, err := st.DeviceByID(ctx, aliceDevice.ID)
 	if err != nil || !revoked.Revoked {
 		t.Fatalf("device after revoke = %+v err=%v", revoked, err)
+	}
+
+	// Mutation retention removes idempotency records older than the cutoff.
+	if pruned, err := st.PruneMutations(ctx, time.Now().Add(time.Hour)); err != nil || pruned == 0 {
+		t.Fatalf("prune mutations = %d err=%v", pruned, err)
 	}
 }

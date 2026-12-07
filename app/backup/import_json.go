@@ -103,31 +103,54 @@ func (im *Importer) FromJSON(path string, apply bool) (ImportResult, error) {
 			}
 		}
 		for _, r := range data.Reminders {
-			if _, err := tx.Exec(`INSERT OR IGNORE INTO reminders(id, task_id, remind_at, offset_minutes, sent,
+			if !entityExists(tx, "tasks", r.TaskID) {
+				imported.Skipped++
+				continue
+			}
+			res, err := tx.Exec(`INSERT OR IGNORE INTO reminders(id, task_id, remind_at, offset_minutes, sent,
 				created_at, updated_at, deleted_at, version) VALUES(?,?,?,?,?,?,?,?,?)`,
-				r.ID, r.TaskID, r.RemindAt, r.OffsetMinutes, boolToInt(r.Sent), r.CreatedAt, r.UpdatedAt, "", maxInt64(r.Version)); err != nil {
+				r.ID, r.TaskID, r.RemindAt, r.OffsetMinutes, boolToInt(r.Sent), r.CreatedAt, r.UpdatedAt, "", maxInt64(r.Version))
+			if err != nil {
 				return err
+			}
+			if affected, _ := res.RowsAffected(); affected == 0 {
+				imported.Skipped++
+				continue
 			}
 			if err := recordEntity(tx, im.changes, "reminder", r.ID, r); err != nil {
 				return err
 			}
 		}
 		for _, a := range data.Attachments {
-			if _, err := tx.Exec(`INSERT OR IGNORE INTO attachments(id, task_id, name, path, size, mime,
+			if !entityExists(tx, "tasks", a.TaskID) {
+				imported.Skipped++
+				continue
+			}
+			res, err := tx.Exec(`INSERT OR IGNORE INTO attachments(id, task_id, name, path, size, mime,
 				created_at, updated_at, deleted_at, version) VALUES(?,?,?,?,?,?,?,?,?,?)`,
-				a.ID, a.TaskID, a.Name, a.Path, a.Size, a.Mime, a.CreatedAt, a.UpdatedAt, "", maxInt64(a.Version)); err != nil {
+				a.ID, a.TaskID, a.Name, a.Path, a.Size, a.Mime, a.CreatedAt, a.UpdatedAt, "", maxInt64(a.Version))
+			if err != nil {
 				return err
+			}
+			if affected, _ := res.RowsAffected(); affected == 0 {
+				imported.Skipped++
+				continue
 			}
 			if err := recordEntity(tx, im.changes, "attachment", a.ID, a); err != nil {
 				return err
 			}
 		}
 		for _, h := range data.Habits {
-			if _, err := tx.Exec(`INSERT OR IGNORE INTO habits(id, name, icon, color, frequency, goal,
+			res, err := tx.Exec(`INSERT OR IGNORE INTO habits(id, name, icon, color, frequency, goal,
 				reminder_time, archived, sort_order, created_at, updated_at, deleted_at, version)
 				VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`, h.ID, h.Name, h.Icon, h.Color, h.Frequency, h.Goal,
-				h.ReminderTime, boolToInt(h.Archived), h.SortOrder, h.CreatedAt, h.UpdatedAt, "", maxInt64(h.Version)); err != nil {
+				h.ReminderTime, boolToInt(h.Archived), h.SortOrder, h.CreatedAt, h.UpdatedAt, "", maxInt64(h.Version))
+			if err != nil {
 				return err
+			}
+			if affected, _ := res.RowsAffected(); affected == 0 {
+				imported.Skipped++
+				continue
 			}
 			if err := recordEntity(tx, im.changes, "habit", h.ID, h); err != nil {
 				return err
@@ -135,10 +158,19 @@ func (im *Importer) FromJSON(path string, apply bool) (ImportResult, error) {
 			imported.Habits++
 		}
 		for _, l := range data.HabitLogs {
-			if _, err := tx.Exec(`INSERT OR IGNORE INTO habit_logs(id, habit_id, date, count, note,
+			if !entityExists(tx, "habits", l.HabitID) {
+				imported.Skipped++
+				continue
+			}
+			res, err := tx.Exec(`INSERT OR IGNORE INTO habit_logs(id, habit_id, date, count, note,
 				created_at, updated_at, deleted_at, version) VALUES(?,?,?,?,?,?,?,?,?)`,
-				l.ID, l.HabitID, l.Date, l.Count, l.Note, l.CreatedAt, l.UpdatedAt, "", maxInt64(l.Version)); err != nil {
+				l.ID, l.HabitID, l.Date, l.Count, l.Note, l.CreatedAt, l.UpdatedAt, "", maxInt64(l.Version))
+			if err != nil {
 				return err
+			}
+			if affected, _ := res.RowsAffected(); affected == 0 {
+				imported.Skipped++
+				continue
 			}
 			if err := recordEntity(tx, im.changes, "habit_log", l.ID, l); err != nil {
 				return err
@@ -146,11 +178,16 @@ func (im *Importer) FromJSON(path string, apply bool) (ImportResult, error) {
 			imported.Logs++
 		}
 		for _, f := range data.Focus {
-			if _, err := tx.Exec(`INSERT OR IGNORE INTO focus_sessions(id, task_id, mode, planned_seconds,
+			res, err := tx.Exec(`INSERT OR IGNORE INTO focus_sessions(id, task_id, mode, planned_seconds,
 				actual_seconds, started_at, ended_at, completed, note, created_at, updated_at, deleted_at, version)
 				VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`, f.ID, f.TaskID, f.Mode, f.PlannedSeconds, f.ActualSeconds,
-				f.StartedAt, f.EndedAt, boolToInt(f.Completed), f.Note, f.CreatedAt, f.UpdatedAt, "", maxInt64(f.Version)); err != nil {
+				f.StartedAt, f.EndedAt, boolToInt(f.Completed), f.Note, f.CreatedAt, f.UpdatedAt, "", maxInt64(f.Version))
+			if err != nil {
 				return err
+			}
+			if affected, _ := res.RowsAffected(); affected == 0 {
+				imported.Skipped++
+				continue
 			}
 			if err := recordEntity(tx, im.changes, "focus_session", f.ID, f); err != nil {
 				return err
@@ -176,8 +213,23 @@ func (im *Importer) importSettings(tx *sql.Tx, values map[string]string) error {
 			key, value, db.Now()); err != nil {
 			return err
 		}
+		raw, err := json.Marshal(map[string]string{"key": key, "value": value, "updatedAt": db.Now()})
+		if err != nil {
+			return err
+		}
+		if err := im.changes.Add(tx, "setting", key, "upsert", string(raw)); err != nil {
+			return err
+		}
 	}
 	return nil
+}
+
+func entityExists(tx *sql.Tx, table, id string) bool {
+	if id == "" {
+		return false
+	}
+	var one int
+	return tx.QueryRow(`SELECT 1 FROM `+table+` WHERE id = ?`, id).Scan(&one) == nil
 }
 
 func recordEntity(tx *sql.Tx, changes *store.ChangeStore, entity, id string, value any) error {

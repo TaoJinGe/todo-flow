@@ -28,6 +28,8 @@ const (
 	loginRateWindow   = time.Minute
 	registerRateLimit = 5
 	refreshRateLimit  = 30
+	mutationRetention = 90 * 24 * time.Hour
+	mutationSweep     = 24 * time.Hour
 )
 
 func main() {
@@ -78,6 +80,7 @@ func run() error {
 	authService := service.NewAuthService(st, st, security.NewArgon2Hasher(), tokens, cfg.AllowRegistration)
 	syncService := service.NewSyncService(st)
 	deviceService := service.NewDeviceService(st)
+	go pruneSyncMutations(ctx, st, logger)
 
 	router := httpapi.New(httpapi.Deps{
 		Version:         buildinfo.String(),
@@ -125,5 +128,32 @@ func run() error {
 		}
 		logger.Info("server stopped")
 		return nil
+	}
+}
+
+// pruneSyncMutations 定期清理过期幂等记录，避免 sync_mutations 无界增长。
+func pruneSyncMutations(ctx context.Context, st *postgres.Store, logger *slog.Logger) {
+	prune := func() {
+		count, err := st.PruneMutations(ctx, time.Now().UTC().Add(-mutationRetention))
+		if err != nil {
+			if ctx.Err() == nil {
+				logger.Warn("prune sync mutations failed", "error", err)
+			}
+			return
+		}
+		if count > 0 {
+			logger.Info("pruned sync mutations", "rows", count)
+		}
+	}
+	prune()
+	ticker := time.NewTicker(mutationSweep)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			prune()
+		}
 	}
 }

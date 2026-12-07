@@ -17,6 +17,7 @@ type env struct {
 	lists    *store.ListStore
 	tags     *store.TagStore
 	settings *store.SettingsStore
+	habits   *store.HabitStore
 	changes  *store.ChangeStore
 	dataDir  string
 }
@@ -40,6 +41,7 @@ func setup(t *testing.T) *env {
 		lists:    lists,
 		tags:     store.NewTagStore(database, changes),
 		settings: store.NewSettingsStore(database, changes),
+		habits:   store.NewHabitStore(database, changes),
 		changes:  changes,
 		dataDir:  dir,
 	}

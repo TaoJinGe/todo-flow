@@ -1,6 +1,7 @@
 package backup_test
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -180,5 +181,53 @@ func TestRestoreDisablesSyncWhenLoggedOut(t *testing.T) {
 	_ = e.database.SQL.QueryRow(`SELECT COUNT(*) FROM sync_state WHERE key='device_id'`).Scan(&count)
 	if count != 0 {
 		t.Fatal("stale device_id should be removed")
+	}
+}
+
+func TestJSONImportSkipsOrphansAndRecordsSettings(t *testing.T) {
+	e := setup(t)
+	habit, err := e.habits.Create(model.Habit{Name: "导入习惯"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.habits.Log(habit.ID, "2026-12-07", 1, ""); err != nil {
+		t.Fatal(err)
+	}
+	data := backup.ExportData{
+		Version: 1,
+		Habits:  []model.Habit{habit},
+		HabitLogs: []model.HabitLog{{
+			ID: "other-id", HabitID: habit.ID, Date: "2026-12-07", Count: 1,
+		}},
+		Reminders: []model.Reminder{{
+			ID: "orphan-reminder", TaskID: "missing-task", RemindAt: "2026-12-07T10:00:00Z",
+		}},
+		Settings: map[string]string{"general.language": "en"},
+	}
+	raw, err := json.Marshal(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "import.json")
+	if err := os.WriteFile(path, raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	importer := backup.NewImporter(e.database, e.changes, e.settings)
+	result, err := importer.FromJSON(path, true)
+	if err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	if result.Logs != 0 || result.Skipped < 2 {
+		t.Fatalf("expected duplicate log and orphan reminder skipped, got %+v", result)
+	}
+	var reminders int
+	_ = e.database.SQL.QueryRow(`SELECT COUNT(*) FROM reminders WHERE id='orphan-reminder'`).Scan(&reminders)
+	if reminders != 0 {
+		t.Fatal("orphan reminder should not be imported")
+	}
+	var settingChanges int
+	_ = e.database.SQL.QueryRow(`SELECT COUNT(*) FROM changes WHERE entity='setting' AND entity_id='general.language'`).Scan(&settingChanges)
+	if settingChanges == 0 {
+		t.Fatal("imported synced setting should be written to outbox")
 	}
 }
