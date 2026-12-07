@@ -3,7 +3,7 @@
 > 生成时间：2026-12-07（Asia/Shanghai）
 > 仓库：`C:\Users\Administrator\Desktop\project\todo-flow`
 > GitHub：`https://github.com/TaoJinGe/todo-flow`（私有）
-> 最新提交：`5406df4 fix: 恢复保留当前同步身份，CSP 与任务行键盘可达`
+> 最新提交：`8391342 fix: JSON 导入孤儿/计数/设置 outbox，服务端幂等记录保留期清理`
 > 当前状态：功能与验证基本完成；Docker 容器实跑、GitHub Actions 云端实跑、正式 Release 三项受外部条件阻塞。
 > 安全/完整性未完成项与回归清单见 `docs/known-issues.md`。
 
