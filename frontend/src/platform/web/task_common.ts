@@ -1,4 +1,4 @@
-﻿// 任务公共逻辑：输入合并、校验、排序值、标签与子任务装饰。
+// 任务公共逻辑：输入合并、校验、排序值、标签与子任务装饰。
 import type { List, Reminder, Tag, Task, TaskDetail, TaskInput } from "../../types";
 import { nextTimestamp, newId, nowIso } from "./repo";
 import { LocalizedError } from "../../utils/errors";
@@ -76,6 +76,7 @@ export function blankTask(): Task {
 export function applyTaskInput(task: Task, input: TaskInput): void {
   if (input.id) task.id = input.id;
   if (input.listId !== null) task.listId = input.listId;
+  if (input.sectionId !== null) task.sectionId = input.sectionId;
   if (input.parentId !== null) task.parentId = input.parentId;
   if (input.title !== null) task.title = input.title;
   if (input.notes !== null) task.notes = input.notes;

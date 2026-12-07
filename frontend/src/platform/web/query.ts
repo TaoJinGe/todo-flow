@@ -140,7 +140,7 @@ function priorityGroupKey(priority: number): string {
 }
 
 /** 按 list / priority / due / tag 分组；none 返回单组 all。 */
-export function groupTasks(tasks: Task[], groupBy: string, ctx: QueryContext): TaskGroup[] {
+export function groupTasks(tasks: Task[], groupBy: string, ctx: QueryContext, sections: import("../../../bindings/github.com/TaoJinGe/todo-flow/app/model/models.js").TaskSection[] = []): TaskGroup[] {
   switch (groupBy) {
     case "list":
       return groupByList(tasks, ctx);
@@ -168,6 +168,8 @@ export function groupTasks(tasks: Task[], groupBy: string, ctx: QueryContext): T
     }
     case "tag":
       return groupByTag(tasks, ctx);
+    case "section":
+      return groupBySection(tasks, sections);
     default:
       return [{ key: "all", label: "all", tasks, count: tasks.length }];
   }
@@ -281,3 +283,17 @@ export function searchTasks(tasks: Task[], keyword: string, ctx: QueryContext): 
   );
 }
 
+
+function groupBySection(tasks: Task[], sections: import("../../../bindings/github.com/TaoJinGe/todo-flow/app/model/models.js").TaskSection[]): TaskGroup[] {
+  const groups: TaskGroup[] = [{ key: "ungrouped", label: "ungrouped", tasks: [], count: 0 }];
+  const index = new Map<string, number>([["", 0]]);
+  for (const section of sections) {
+    index.set(section.id, groups.length);
+    groups.push({ key: section.id, label: section.name, tasks: [], count: 0 });
+  }
+  for (const task of tasks) {
+    const position = index.get(task.sectionId) ?? 0;
+    groups[position].tasks!.push(task);
+  }
+  return finishGroups(groups);
+}

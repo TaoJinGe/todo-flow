@@ -1,6 +1,7 @@
 // 任务读取：列表、分组、详情、计数、搜索与回收站。
 import type { List, Reminder, Tag, Task, TaskDetail, TaskGroup, TaskQuery } from "../../types";
 import { LocalizedError } from "../../utils/errors";
+import { listSections } from "./sections";
 import {
   readLists,
   readReminders,
@@ -52,7 +53,9 @@ export async function groupTaskViews(query: TaskQuery): Promise<TaskGroup[]> {
   const context = contextOf(data);
   const effective: TaskQuery = { ...query, limit: 5000 };
   const rows = filterTasks(data.tasks, effective, context);
-  const groups = groupTasks(rows, effective.groupBy, context);
+  const groups = effective.groupBy === "section"
+    ? groupTasks(rows, "section", context, await listSections(effective.listId || "inbox"))
+    : groupTasks(rows, effective.groupBy, context);
   return groups.map((group) => ({
     ...group,
     tasks: decorateTasks(group.tasks ?? [], data.tasks, data.tags),
