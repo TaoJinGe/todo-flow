@@ -3,8 +3,9 @@
 > 生成时间：2026-12-07（Asia/Shanghai）
 > 仓库：`C:\Users\Administrator\Desktop\project\todo-flow`
 > GitHub：`https://github.com/TaoJinGe/todo-flow`（私有）
-> 最新提交：`2063d8e test: ICS 独立解析、冲突客户端刷新与最终产物构建`
+> 最新提交：`9c80850 fix: 复制任务 outbox、重复实例去重与前端体验修复`
 > 当前状态：功能与验证基本完成；Docker 容器实跑、GitHub Actions 云端实跑、正式 Release 三项受外部条件阻塞。
+> 安全/完整性未完成项与回归清单见 `docs/known-issues.md`。
 
 ## 1. 项目目标
 
@@ -277,3 +278,10 @@ $env:ALLOW_REGISTRATION="true"
 ## 13. 结论
 
 Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows 安装包与服务端二进制已生成。唯一未闭环的是外部环境相关的 Docker 云端实跑、GitHub Actions 实跑和正式 Release。拿到 Docker 环境、修复 Actions 计费并明确授权发布后，即可完成最后三项并收尾。
+## 14. 2026-12-07 审查修复追加
+
+- 完成三轮只读审计（安全、前端体验、数据完整性），问题与状态见 `docs/known-issues.md`。
+- 已修复：打开路径命令注入、附件路径穿越、远端设置越权、备份恢复源校验与 outbox/游标重置、更新校验/安装路径、同步 HTTPS/重定向、冲突强制应用、habit_log 同日合并、墓碑 updatedAt、删除清单迁移回收站任务、CSV 按清单去重、复制任务 outbox、重复实例去重。
+- 前端修复：回收站刷新覆盖、备注切换落盘、请求竞态、弹层窄屏/Esc、快速添加防重复、看板日期本地化、12/24 小时制、托盘同步状态与语言。
+- 单测新增：SafeJoin、附件/设置作用域、备份恢复、更新下载/安装路径、同步 URL、冲突应用、habit_log 合并、复制 outbox 等。
+- 仍未完成的高优先级项见 known-issues 第 1 节（恢复并发隔离、refresh token 重放、外键/孤儿、ICS UID、亚秒时间戳）。
