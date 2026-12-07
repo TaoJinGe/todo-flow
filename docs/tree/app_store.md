@@ -31,3 +31,4 @@ app/store/sync_apply_remote_test.go —— 冲突强制应用服务端版本测�
 app/store/tasks_tree.go —— 任务树/子任务递归收集（影响硬删除级联）
 app/store/ics_imports.go —— ICS UID 已导入查询与记录（影响重复导入）
 app/store/settings_reset_test.go —— 全部恢复默认且保留任务数据的单测（影响设置中心回归）
+app/store/settings_persist_test.go —— 全部 94 个设置键跨库重开持久化单测（影响设置中心验收）
