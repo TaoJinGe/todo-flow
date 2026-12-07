@@ -77,7 +77,7 @@ func run() error {
 	}
 
 	st := postgres.New(pool)
-	authService := service.NewAuthService(st, st, security.NewArgon2Hasher(), tokens, cfg.AllowRegistration)
+	authService := service.NewAuthService(st, st, st, security.NewArgon2Hasher(), tokens, cfg.AllowRegistration)
 	syncService := service.NewSyncService(st)
 	deviceService := service.NewDeviceService(st)
 	go pruneSyncMutations(ctx, st, logger)

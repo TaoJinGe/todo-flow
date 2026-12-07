@@ -6,6 +6,7 @@ package store
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -36,6 +37,13 @@ type DeviceRepository interface {
 	// RotateTokenVersion increments the device token version only when it still
 	// equals expected, returning the new version and whether rotation happened.
 	RotateTokenVersion(ctx context.Context, userID, deviceID uuid.UUID, expected int) (int, bool, error)
+}
+
+// AuthGuardRepository tracks failed logins and temporary account locks.
+type AuthGuardRepository interface {
+	LoginLock(ctx context.Context, email string) (time.Time, error)
+	RecordLoginFailure(ctx context.Context, email string) (int, time.Time, error)
+	ClearLoginFailures(ctx context.Context, email string) error
 }
 
 // SyncRepository atomically applies pushes and reads incremental pulls.

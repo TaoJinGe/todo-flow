@@ -52,7 +52,7 @@ func newTestAPI(t *testing.T, opts ...func(*testOptions)) *testAPI {
 	if err != nil {
 		t.Fatalf("NewTokenManager() error = %v", err)
 	}
-	authService := service.NewAuthService(st, st, fakeHasher{}, tokens, options.allowRegistration)
+	authService := service.NewAuthService(st, st, st, fakeHasher{}, tokens, options.allowRegistration)
 	repo := store.SyncRepository(st)
 	if options.syncRepo != nil {
 		repo = options.syncRepo

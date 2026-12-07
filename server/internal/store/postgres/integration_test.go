@@ -189,4 +189,20 @@ func TestPostgresIntegration(t *testing.T) {
 	if pruned, err := st.PruneMutations(ctx, time.Now().Add(time.Hour)); err != nil || pruned == 0 {
 		t.Fatalf("prune mutations = %d err=%v", pruned, err)
 	}
+
+	const lockedEmail = "lock@example.com"
+	for i := 0; i < 5; i++ {
+		if failures, _, err := st.RecordLoginFailure(ctx, lockedEmail); err != nil || failures != i+1 {
+			t.Fatalf("record failure %d = %d err=%v", i, failures, err)
+		}
+	}
+	if until, err := st.LoginLock(ctx, lockedEmail); err != nil || until.IsZero() {
+		t.Fatalf("expected account lock, until=%v err=%v", until, err)
+	}
+	if err := st.ClearLoginFailures(ctx, lockedEmail); err != nil {
+		t.Fatalf("clear login failures: %v", err)
+	}
+	if until, _ := st.LoginLock(ctx, lockedEmail); !until.IsZero() {
+		t.Fatal("lock should be cleared")
+	}
 }

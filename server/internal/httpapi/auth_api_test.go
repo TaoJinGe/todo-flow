@@ -209,3 +209,20 @@ func TestRegisterRateLimit(t *testing.T) {
 		t.Fatalf("second register status = %d, want 429", recorder.Code)
 	}
 }
+
+func TestLoginAccountLockAfterFailures(t *testing.T) {
+	api := newTestAPI(t)
+	api.register(t, "locked@example.com", "correct-password")
+	for i := 0; i < 5; i++ {
+		recorder := api.request(t, http.MethodPost, "/api/auth/login", map[string]any{
+			"email": "locked@example.com", "password": "wrong-password", "deviceName": "Desktop", "platform": "windows",
+		}, "")
+		wantStatus(t, recorder, http.StatusUnauthorized)
+	}
+	locked := api.request(t, http.MethodPost, "/api/auth/login", map[string]any{
+		"email": "locked@example.com", "password": "correct-password", "deviceName": "Desktop", "platform": "windows",
+	}, "")
+	if locked.Code != http.StatusTooManyRequests {
+		t.Fatalf("locked login status = %d, want 429", locked.Code)
+	}
+}

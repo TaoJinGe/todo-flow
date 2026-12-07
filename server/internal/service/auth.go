@@ -26,6 +26,7 @@ type Session struct {
 type AuthService struct {
 	users             store.UserRepository
 	devices           store.DeviceRepository
+	guard             store.AuthGuardRepository
 	hasher            security.Hasher
 	tokens            *security.TokenManager
 	allowRegistration bool
@@ -38,6 +39,7 @@ type AuthService struct {
 func NewAuthService(
 	users store.UserRepository,
 	devices store.DeviceRepository,
+	guard store.AuthGuardRepository,
 	hasher security.Hasher,
 	tokens *security.TokenManager,
 	allowRegistration bool,
@@ -45,6 +47,7 @@ func NewAuthService(
 	return &AuthService{
 		users:             users,
 		devices:           devices,
+		guard:             guard,
 		hasher:            hasher,
 		tokens:            tokens,
 		allowRegistration: allowRegistration,
@@ -85,7 +88,11 @@ func (s *AuthService) Register(ctx context.Context, email, password, deviceName,
 
 // Login verifies the password, registers a device and issues both tokens.
 func (s *AuthService) Login(ctx context.Context, email, password, deviceName, platform string) (Session, error) {
-	user, err := s.users.UserByEmail(ctx, normalizeEmail(email))
+	email = normalizeEmail(email)
+	if lockedUntil, err := s.guard.LoginLock(ctx, email); err == nil && !lockedUntil.IsZero() {
+		return Session{}, ErrAccountLocked
+	}
+	user, err := s.users.UserByEmail(ctx, email)
 	if err != nil {
 		if errors.Is(err, store.ErrNotFound) {
 			s.verifyDummy(password)
@@ -94,8 +101,10 @@ func (s *AuthService) Login(ctx context.Context, email, password, deviceName, pl
 		return Session{}, err
 	}
 	if !s.hasher.Verify(password, user.PasswordHash) {
+		_, _, _ = s.guard.RecordLoginFailure(ctx, email)
 		return Session{}, ErrInvalidCredentials
 	}
+	_ = s.guard.ClearLoginFailures(ctx, email)
 	device, err := s.devices.CreateDevice(ctx, user.ID, deviceName, platform)
 	if err != nil {
 		return Session{}, err

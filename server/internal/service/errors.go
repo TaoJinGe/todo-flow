@@ -7,6 +7,8 @@ import "errors"
 var (
 	// ErrInvalidCredentials is returned for unknown email or wrong password.
 	ErrInvalidCredentials = errors.New("invalid credentials")
+	// ErrAccountLocked is returned while an account is temporarily locked after repeated failures.
+	ErrAccountLocked = errors.New("account temporarily locked")
 	// ErrEmailTaken is returned when registration hits the unique email index.
 	ErrEmailTaken = errors.New("email already registered")
 	// ErrRegistrationDisabled is returned when ALLOW_REGISTRATION is false.

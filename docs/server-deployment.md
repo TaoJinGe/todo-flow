@@ -158,6 +158,7 @@ docker compose exec -T postgres pg_restore -U todo_flow -d todo_flow --clean --i
   `payload.deletedAt` / `payload.hard` 表达，客户端据此软删/硬删。
 - **refresh token 轮换**：每次刷新都会原子递增设备的 `token_version`；旧 refresh token 因版本不匹配立即失效（服务端单测覆盖重放拒绝）。吊销设备同样立即使其失效。
 - **幂等记录保留 90 天**：服务端启动时及每 24 小时清理 `sync_mutations` 中超过 90 天的记录，避免幂等表无界增长；`entities` 快照与墓碑仍保留。
+- **登录防爆破**：同一邮箱连续 5 次密码错误后锁定 15 分钟，返回 429 `account_locked`；成功登录后清除失败计数（PostgreSQL `login_failures` 表，迁移 `0003_login_failures.sql`）。
 - **注册不签发 refresh token**：遵循协议第 3 节的注册响应字段；需要长期会话时客户端应登录。
 - **`updatedAt` 精确到微秒**：服务端统一转 UTC 并截断到微秒，与 PostgreSQL `timestamptz` 精度一致。
 - **删除 op**：接受 `op` 为 `upsert` 或 `delete`，墓碑判定始终来自 `payload.deletedAt`；`op=delete`

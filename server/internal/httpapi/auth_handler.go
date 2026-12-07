@@ -137,6 +137,8 @@ func (h *AuthHandler) Logout(c *gin.Context) {
 
 func writeAuthError(c *gin.Context, err error) {
 	switch {
+	case errors.Is(err, service.ErrAccountLocked):
+		respondError(c, http.StatusTooManyRequests, "account_locked", "too many failed logins; try again later")
 	case errors.Is(err, service.ErrInvalidCredentials):
 		respondError(c, http.StatusUnauthorized, "invalid_credentials", "email or password is incorrect")
 	case errors.Is(err, service.ErrEmailTaken):
