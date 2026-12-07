@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
 import { useTasksStore } from "../../stores/tasks";
+import { platform } from "../../platform";
 import { renderMarkdown } from "../../utils/markdown";
 
 const props = defineProps<{ task: Task }>();
@@ -33,10 +34,13 @@ watch(
   },
 );
 
+let disposeQuit: (() => void) | null = null;
+
 onBeforeUnmount(() => {
   window.clearTimeout(timer);
   void flush();
   window.removeEventListener("beforeunload", onBeforeUnload);
+  disposeQuit?.();
 });
 
 function onBeforeUnload() {
@@ -44,7 +48,13 @@ function onBeforeUnload() {
   void flush();
 }
 
-onMounted(() => window.addEventListener("beforeunload", onBeforeUnload));
+onMounted(() => {
+  window.addEventListener("beforeunload", onBeforeUnload);
+  disposeQuit = platform.events.on("app:before-quit", () => {
+    window.clearTimeout(timer);
+    void flush();
+  });
+});
 
 function scheduleSave() {
   window.clearTimeout(timer);

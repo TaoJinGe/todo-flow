@@ -214,7 +214,7 @@ func (d *Desktop) RequestQuit() {
 	}
 	d.SaveWindowState()
 	d.hub.Emit(core.EventBeforeQuit, nil)
-	time.AfterFunc(220*time.Millisecond, func() {
+	time.AfterFunc(450*time.Millisecond, func() {
 		d.App.Quit()
 	})
 }
