@@ -80,3 +80,34 @@ func TestRestoreResetsOutboxAndCursor(t *testing.T) {
 		t.Fatalf("cursor should reset to 0, got %s", cursor)
 	}
 }
+
+func TestICSImportSkipsPreviouslyImportedUID(t *testing.T) {
+	e := setup(t)
+	path := filepath.Join(t.TempDir(), "events.ics")
+	content := "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:dedupe-event-1\r\nSUMMARY:去重事件\r\nDTSTART:20261210T090000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	importer := backup.NewICSImporter(e.lists, e.tasks)
+	first, err := importer.Import(path, true)
+	if err != nil {
+		t.Fatalf("first import: %v", err)
+	}
+	if first.Tasks != 1 || first.Skipped != 0 {
+		t.Fatalf("unexpected first result: %+v", first)
+	}
+	second, err := importer.Import(path, true)
+	if err != nil {
+		t.Fatalf("second import: %v", err)
+	}
+	if second.Tasks != 0 || second.Skipped != 1 {
+		t.Fatalf("expected duplicate skip, got %+v", second)
+	}
+	tasks, err := e.tasks.List(model.TaskQuery{View: "all", IncludeCompleted: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tasks) != 1 {
+		t.Fatalf("expected one task after duplicate import, got %d", len(tasks))
+	}
+}

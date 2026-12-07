@@ -14,6 +14,7 @@ type migration struct {
 // migrations 必须只追加，不得修改历史版本。
 var migrations = []migration{
 	{Version: 1, SQL: schemaV1},
+	{Version: 2, SQL: schemaV2ICSImports},
 }
 
 func (d *DB) migrate() error {

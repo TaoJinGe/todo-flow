@@ -131,7 +131,21 @@ func parseICSDate(value string) (string, string, bool) {
 	return "", "", false
 }
 
-// Import 导入事件；apply=false 时只返回预览数量。
+func (im *ICSImporter) ensureList() (model.List, error) {
+	existing, err := im.lists.List(true, false)
+	if err == nil {
+		for _, list := range existing {
+			if list.Kind == "list" && list.Name == "导入日历" && list.DeletedAt == "" {
+				return list, nil
+			}
+		}
+	}
+	name := "导入日历"
+	kind := "list"
+	return im.lists.Create(model.ListInput{Name: &name, Kind: &kind})
+}
+
+// Import 导入事件；apply=false 时只返回预览数量。UID 已导入的事件会跳过。
 func (im *ICSImporter) Import(path string, apply bool) (ImportResult, error) {
 	events, err := ParseICS(path)
 	if err != nil {
@@ -142,14 +156,27 @@ func (im *ICSImporter) Import(path string, apply bool) (ImportResult, error) {
 		return result, nil
 	}
 	result.Tasks = 0
-	name := "导入日历"
-	kind := "list"
-	list, err := im.lists.Create(model.ListInput{Name: &name, Kind: &kind})
-	if err != nil {
-		return result, err
-	}
-	result.Lists = 1
+	list := model.List{}
+	listReady := false
 	for _, ev := range events {
+		if ev.UID != "" {
+			imported, err := im.tasks.ICSImported(ev.UID)
+			if err != nil {
+				return result, err
+			}
+			if imported {
+				result.Skipped++
+				continue
+			}
+		}
+		if !listReady {
+			list, err = im.ensureList()
+			if err != nil {
+				return result, err
+			}
+			listReady = true
+			result.Lists = 1
+		}
 		title := ev.Summary
 		notes := ev.Description
 		input := model.TaskInput{Title: &title, Notes: &notes, ListID: &list.ID}
@@ -161,9 +188,15 @@ func (im *ICSImporter) Import(path string, apply bool) (ImportResult, error) {
 			allDay := ev.AllDay
 			input.AllDay = &allDay
 		}
-		if _, err := im.tasks.Create(input, false); err != nil {
+		created, err := im.tasks.Create(input, false)
+		if err != nil {
 			result.Errors = append(result.Errors, err.Error())
 			continue
+		}
+		if ev.UID != "" {
+			if err := im.tasks.RecordICSImport(ev.UID, created.ID); err != nil {
+				return result, err
+			}
 		}
 		result.Tasks++
 	}

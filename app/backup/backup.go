@@ -2,7 +2,6 @@ package backup
 
 import (
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -181,27 +180,73 @@ func (m *Manager) Restore(path string) error {
 	if err := m.Verify(source); err != nil {
 		return err
 	}
+	currentVersion, err := m.db.SchemaVersion()
+	if err != nil {
+		return err
+	}
+	probe, err := db.OpenReadOnly(source)
+	if err != nil {
+		return fmt.Errorf("无法读取备份版本: %w", err)
+	}
+	var sourceVersion int
+	versionErr := probe.SQL.QueryRow(`SELECT COALESCE(MAX(version), 0) FROM schema_migrations`).Scan(&sourceVersion)
+	_ = probe.Close()
+	if versionErr != nil {
+		return fmt.Errorf("无法读取备份版本: %w", versionErr)
+	}
+	if sourceVersion > currentVersion {
+		return fmt.Errorf("备份 schema 版本 %d 高于当前程序版本 %d，请升级应用后再恢复", sourceVersion, currentVersion)
+	}
 	pre, err := m.Snapshot()
 	if err != nil {
 		return fmt.Errorf("恢复前自动备份失败，已中止: %w", err)
 	}
-	if err := m.db.Close(); err != nil {
+	// 使用 ATTACH + 事务复制数据，不关闭在线数据库，避免调度/同步写入撞上关闭窗口。
+	if _, err := m.db.SQL.Exec(`ATTACH DATABASE ? AS restore_src`, source); err != nil {
+		return fmt.Errorf("挂载备份失败（当前库未修改，恢复前快照：%s）: %w", pre, err)
+	}
+	defer func() { _, _ = m.db.SQL.Exec(`DETACH DATABASE restore_src`) }()
+	tx, err := m.db.SQL.Begin()
+	if err != nil {
 		return err
 	}
-	if err := copyReplace(path, m.db.Path); err != nil {
-		_ = m.db.Reopen()
-		return fmt.Errorf("覆盖数据库失败: %w", err)
+	rollback := func(cause error) error {
+		_ = tx.Rollback()
+		return fmt.Errorf("恢复失败，当前库未修改（恢复前快照：%s）: %w", pre, cause)
 	}
-	_ = os.Remove(m.db.Path + "-wal")
-	_ = os.Remove(m.db.Path + "-shm")
-	if err := m.db.Reopen(); err != nil {
-		return fmt.Errorf("重新打开数据库失败，备份仍保留在 %s: %w", pre, err)
+	for _, table := range restoreTables {
+		if _, err := tx.Exec(`DELETE FROM main."` + table + `"`); err != nil {
+			return rollback(err)
+		}
+		var exists int
+		if err := tx.QueryRow(`SELECT COUNT(*) FROM restore_src.sqlite_master WHERE type='table' AND name = ?`, table).Scan(&exists); err != nil {
+			return rollback(err)
+		}
+		if exists == 0 {
+			continue
+		}
+		if _, err := tx.Exec(`INSERT INTO main."` + table + `" SELECT * FROM restore_src."` + table + `"`); err != nil {
+			return rollback(err)
+		}
 	}
 	// 快照可能带有旧 outbox/游标：清空待推送变更并从头拉取，避免旧变更复活已删除实体。
-	_, _ = m.db.SQL.Exec(`DELETE FROM changes`)
-	_, _ = m.db.SQL.Exec(`INSERT INTO sync_state(key, value) VALUES('sync_cursor', '0')
-		ON CONFLICT(key) DO UPDATE SET value = '0'`)
+	if _, err := tx.Exec(`DELETE FROM main.changes`); err != nil {
+		return rollback(err)
+	}
+	if _, err := tx.Exec(`INSERT INTO main.sync_state(key, value) VALUES('sync_cursor', '0')
+		ON CONFLICT(key) DO UPDATE SET value = '0'`); err != nil {
+		return rollback(err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("提交恢复失败，当前库未修改（恢复前快照：%s）: %w", pre, err)
+	}
 	return nil
+}
+
+// restoreTables 是恢复时复制的数据表；schema_migrations 保持当前版本不覆盖。
+var restoreTables = []string{
+	"lists", "tasks", "tags", "task_tags", "reminders", "attachments",
+	"habits", "habit_logs", "focus_sessions", "settings", "sync_state", "changes", "ics_imports",
 }
 
 func sameFile(a, b string) bool {
@@ -217,23 +262,6 @@ func sameFile(a, b string) bool {
 		return false
 	}
 	return os.SameFile(left, right)
-}
-
-func copyReplace(src, dst string) error {
-	in, err := os.Open(src)
-	if err != nil {
-		return err
-	}
-	defer in.Close()
-	out, err := os.Create(dst)
-	if err != nil {
-		return err
-	}
-	defer out.Close()
-	if _, err := io.Copy(out, in); err != nil {
-		return err
-	}
-	return out.Sync()
 }
 
 func (m *Manager) setState(key, value string) {
