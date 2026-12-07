@@ -174,6 +174,7 @@ export default {
     groupPriority: "By priority",
     groupDue: "By date",
     groupTag: "By tag",
+    groupSection: "Sections",
     expandAll: "Expand all",
     collapseAll: "Collapse all",
   },

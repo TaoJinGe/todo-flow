@@ -7,3 +7,5 @@ app/db/migrate.go —— 按版本顺序执行迁移并记录 schema_migrations�
 app/db/schema.go —— V1 全量建表 DDL，本地数据结构唯一来源（影响表结构与同步负载）
 app/db/integrity_test.go —— 孤儿数据完整性检查单测（影响诊断回归）
 app/db/migrations_v2.go —— 本地 schema v2：ICS 导入 UID 去重表（影响导入幂等）
+app/db/migrations_v3.go —— 任务自定义分组表与 tasks.section_id 迁移
+app/db/migrations_v4.go —— 既有清单默认按自定义分组显示

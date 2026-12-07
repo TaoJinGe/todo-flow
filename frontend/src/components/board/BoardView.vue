@@ -1,6 +1,6 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 // 看板视图：列由后端 Groups 接口返回，拖拽写库。
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useTasksStore } from "../../stores/tasks";
 import { useSettingsStore } from "../../stores/settings";
@@ -30,6 +30,26 @@ const dragTaskId = ref("");
 const columnDragKey = ref("");
 const hideEmpty = ref(false);
 const collapsed = ref<Record<string, boolean>>({});
+const groupDraft = ref("");
+const groupAdding = ref(false);
+const groupInput = ref<HTMLInputElement | null>(null);
+const baseListID = computed(() => props.listId || (props.view === "inbox" ? "inbox" : ""));
+const hasSectionList = computed(() => Boolean(baseListID.value));
+
+async function beginGroup() {
+  groupAdding.value = true;
+  await nextTick();
+  groupInput.value?.focus();
+}
+
+async function submitGroup() {
+  const name = groupDraft.value.trim();
+  groupAdding.value = false;
+  groupDraft.value = "";
+  if (!name) return;
+  await tasks.createSection(baseListID.value, name);
+  await reload();
+}
 
 function toggleCollapse(key: string) {
   collapsed.value = { ...collapsed.value, [key]: !collapsed.value[key] };
@@ -38,7 +58,7 @@ function toggleCollapse(key: string) {
 const query = computed<TaskQuery>(() =>
   taskQuery({
     view: props.view,
-    listId: props.listId,
+    listId: props.listId || (props.view === "inbox" ? "inbox" : ""),
     includeCompleted: props.showCompleted,
     completedOnly: props.view === "completed",
     sortBy: props.sortBy,
@@ -83,6 +103,10 @@ async function dropTo(columnKey: string) {
     await tasks.patch(id, { priority: Number(columnKey) });
     return;
   }
+  if (props.groupBy === "section") {
+    await tasks.patch(id, { sectionId: columnKey === "ungrouped" ? "" : columnKey });
+    return;
+  }
   if (props.groupBy === "tag") {
     if (columnKey === "none") return;
     const task = tasks.visibleTasks.find((item) => item.id === id);
@@ -97,11 +121,13 @@ async function addTo(columnKey: string, title: string) {
   let listId = props.listId;
   if (props.groupBy === "list") listId = columnKey;
   if (!listId) listId = lists.inbox?.id ?? "inbox";
+  const sectionId = props.groupBy === "section" && columnKey !== "ungrouped" ? columnKey : null;
   const created = await tasks.create(
     taskInput({
       title: title.trim(),
       listId,
       priority: props.groupBy === "priority" ? Number(columnKey) : null,
+      sectionId,
     }),
   );
   if (props.groupBy === "tag" && columnKey !== "none") {
@@ -136,9 +162,19 @@ async function onColumnDrop(targetKey: string) {
 <template>
   <div class="board">
     <div class="board-tools">
-      <button type="button" @click="hideEmpty = !hideEmpty">
-        {{ hideEmpty ? t("board.showEmpty") : t("board.hideEmpty") }}
-      </button>
+      <template v-if="hasSectionList">
+        <input
+          v-if="groupAdding"
+          ref="groupInput"
+          v-model="groupDraft"
+          class="group-input"
+          :placeholder="t('view.groupSection')"
+          @keydown.enter.prevent="submitGroup"
+          @keydown.esc="groupAdding = false"
+          @blur="submitGroup"
+        />
+        <button v-else type="button" @click="beginGroup">+ {{ t("view.groupSection") }}</button>
+      </template>
     </div>
     <div class="scroller">
       <BoardColumn
@@ -197,5 +233,19 @@ async function onColumnDrop(targetKey: string) {
 }
 .empty {
   flex: 1;
+}
+</style>
+<style scoped>
+.group-input {
+  width: 150px;
+  height: 28px;
+  font-size: 12px;
+}
+.board-tools button {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
 }
 </style>

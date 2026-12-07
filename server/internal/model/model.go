@@ -95,6 +95,7 @@ const (
 	EntityList         = "list"
 	EntityTask         = "task"
 	EntityTag          = "tag"
+	EntityTaskSection  = "task_section"
 	EntityReminder     = "reminder"
 	EntityAttachment   = "attachment"
 	EntityHabit        = "habit"
@@ -108,6 +109,7 @@ var pushableEntities = map[string]struct{}{
 	EntityList:         {},
 	EntityTask:         {},
 	EntityTag:          {},
+	EntityTaskSection:  {},
 	EntityReminder:     {},
 	EntityAttachment:   {},
 	EntityHabit:        {},

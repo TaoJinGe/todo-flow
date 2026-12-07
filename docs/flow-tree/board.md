@@ -49,3 +49,15 @@
 - 关联功能：TASK_CREATE_001、BOARD_LOAD_001、TAG_ASSIGN_001。
 - 风险等级：中
 - 验证方式：在看板“高优先级”列点“+”输入“测试看板任务”回车，断言卡片出现在该列、`tasks.priority=5`、`tasks.list_id` 为当前清单或 `inbox`、`changes` 有 task；空标题回车断言不创建。
+## BOARD_SECTION_001
+- FLOW_ID：BOARD_SECTION_001
+- 功能名称：自定义分组创建、列展示与任务跨组拖拽
+- 入口页面：`/inbox`、`/list/:id` 的列表/看板模式；头部或右上“+ 分组”。
+- 触发点：分组输入回车/失焦 → `TaskService.CreateSection`；卡片拖到目标列 → `tasks.patch({sectionId})`。
+- 前端文件：`frontend/src/components/board/BoardView.vue`、`BoardColumn.vue`、`components/list/ListHeader.vue`、`TaskRows.vue`、`stores/tasks.ts`。
+- API/后端入口：Wails `TaskService.Sections/CreateSection/RenameSection/DeleteSection/ReorderSections`、`TaskService.Update`。
+- 后端核心文件：`app/store/sections.go`、`app/store/tasks_read.go`（`groupBySection`）、`app/store/tasks_write.go`（section_id 更新）。
+- 数据影响：`task_sections` 增删改；`tasks.section_id`；`changes` 记录 `task_section` 与 task。
+- 状态变化：列=分组；未分组固定首列；删除分组后任务回未分组；列表分组头同步显示。
+- 风险等级：中
+- 验证方式：`go test ./app/store -run TestTaskSections`；UI 创建分组、向组内添加任务、拖到未分组后查 SQLite `section_id`。

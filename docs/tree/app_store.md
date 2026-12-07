@@ -32,3 +32,5 @@ app/store/tasks_tree.go —— 任务树/子任务递归收集（影响硬删除
 app/store/ics_imports.go —— ICS UID 已导入查询与记录（影响重复导入）
 app/store/settings_reset_test.go —— 全部恢复默认且保留任务数据的单测（影响设置中心回归）
 app/store/settings_persist_test.go —— 全部 94 个设置键跨库重开持久化单测（影响设置中心验收）
+app/store/sections.go —— 任务分组 CRUD、排序、删除后移回未分组与 outbox 记录
+app/store/sections_test.go —— 分组创建/分组查询/删除迁移任务单测

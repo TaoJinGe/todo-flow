@@ -81,7 +81,8 @@ func main() {
 		return desktop.Apply(keys)
 	}
 
-	taskService := service.NewTaskService(tasks, settingsStore, hub)
+	sectionStore := store.NewSectionStore(database, changes)
+	taskService := service.NewTaskService(tasks, sectionStore, settingsStore, hub)
 	listService := service.NewListService(lists, hub)
 	tagService := service.NewTagService(tags, hub)
 	settingsService := service.NewSettingsService(settingsStore, hub, onSettingsChanged)

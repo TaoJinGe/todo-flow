@@ -174,6 +174,7 @@ export default {
     groupPriority: "依優先順序",
     groupDue: "依日期",
     groupTag: "依標籤",
+    groupSection: "分組",
     expandAll: "全部展開",
     collapseAll: "全部收合",
   },

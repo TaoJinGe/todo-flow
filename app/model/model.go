@@ -1,4 +1,4 @@
-// Package model 定义 Todo Flow 的领域数据结构。
+﻿// Package model 定义 Todo Flow 的领域数据结构。
 // 所有结构体均为 Wails 绑定与 API 传输共用，字段使用 JSON 标签。
 package model
 
@@ -34,6 +34,7 @@ const (
 type Task struct {
 	ID          string  `json:"id"`
 	ListID      string  `json:"listId"`
+	SectionID   string  `json:"sectionId"`
 	ParentID    string  `json:"parentId"`
 	Title       string  `json:"title"`
 	Notes       string  `json:"notes"`
@@ -91,6 +92,7 @@ type TaskInput struct {
 	Pinned           *bool     `json:"pinned"`
 	TagIDs           *[]string `json:"tagIds"`
 	QuadrantOverride *int      `json:"quadrantOverride"`
+	SectionID        *string   `json:"sectionId"`
 }
 
 // TaskQuery 是视图与筛选查询参数。
@@ -202,4 +204,16 @@ type Attachment struct {
 	UpdatedAt string `json:"updatedAt"`
 	DeletedAt string `json:"deletedAt"`
 	Version   int64  `json:"version"`
+}
+
+// TaskSection 是清单内的自定义任务分组（看板列/列表分组）。
+type TaskSection struct {
+	ID        string  `json:"id"`
+	ListID    string  `json:"listId"`
+	Name      string  `json:"name"`
+	SortOrder float64 `json:"sortOrder"`
+	CreatedAt string  `json:"createdAt"`
+	UpdatedAt string  `json:"updatedAt"`
+	DeletedAt string  `json:"deletedAt"`
+	Version   int64   `json:"version"`
 }

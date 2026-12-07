@@ -174,6 +174,7 @@ export default {
     groupPriority: "優先度別",
     groupDue: "日付別",
     groupTag: "タグ別",
+    groupSection: "セクション",
     expandAll: "すべて展開",
     collapseAll: "すべて折りたたむ",
   },

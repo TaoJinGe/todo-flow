@@ -1,8 +1,8 @@
-import { LocalizedError } from "../../utils/errors";
+﻿import { LocalizedError } from "../../utils/errors";
 // IndexedDB 打开与通用读写：无第三方依赖，所有仓储逻辑都基于这里的原语。
 
 export const DB_NAME = "todoflow-web";
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 export type StoreName =
   | "tasks"
@@ -14,7 +14,8 @@ export type StoreName =
   | "reminders"
   | "habits"
   | "habitLogs"
-  | "focusSessions";
+  | "focusSessions"
+  | "sections";
 
 interface StoreSpec {
   name: StoreName;
@@ -42,6 +43,7 @@ const STORES: StoreSpec[] = [
   { name: "habits", keyPath: "id" },
   { name: "habitLogs", keyPath: "id", indexes: [{ name: "habitId", keyPath: "habitId" }] },
   { name: "focusSessions", keyPath: "id" },
+  { name: "sections", keyPath: "id", indexes: [{ name: "listId", keyPath: "listId" }] },
 ];
 
 let dbPromise: Promise<IDBDatabase> | null = null;

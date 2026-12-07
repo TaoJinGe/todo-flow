@@ -1,4 +1,4 @@
-package backup
+﻿package backup
 
 import (
 	"database/sql"
@@ -266,11 +266,11 @@ func insertTag(tx *sql.Tx, t model.Tag) (bool, error) {
 func insertTaskRow(tx *sql.Tx, t model.Task) (bool, error) {
 	res, err := tx.Exec(`INSERT OR IGNORE INTO tasks(id, list_id, parent_id, title, notes, status, priority,
 		due_date, due_time, all_day, start_date, start_time, repeat_rule, repeat_until, completed_at,
-		sort_order, pinned, quadrant_override, created_at, updated_at, deleted_at, version)
-		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, t.ID, orDefault(t.ListID, "inbox"), t.ParentID,
+		sort_order, pinned, quadrant_override, created_at, updated_at, deleted_at, version, section_id)
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, t.ID, orDefault(t.ListID, "inbox"), t.ParentID,
 		t.Title, t.Notes, orDefault(t.Status, "todo"), t.Priority, t.DueDate, t.DueTime, boolToInt(t.AllDay),
 		t.StartDate, t.StartTime, t.RepeatRule, t.RepeatUntil, t.CompletedAt, t.SortOrder,
-		boolToInt(t.Pinned), t.QuadrantOverride, t.CreatedAt, t.UpdatedAt, "", maxInt64(t.Version))
+		boolToInt(t.Pinned), t.QuadrantOverride, t.CreatedAt, t.UpdatedAt, "", maxInt64(t.Version), t.SectionID)
 	if err != nil {
 		return false, err
 	}

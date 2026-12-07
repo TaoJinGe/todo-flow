@@ -1,6 +1,6 @@
-import { defineStore } from "pinia";
+﻿import { defineStore } from "pinia";
 import { platform } from "../platform";
-import type { Task, TaskDetail, TaskGroup, TaskInput, TaskQuery } from "../types";
+import type { Task, TaskDetail, TaskGroup, TaskInput, TaskQuery, TaskSection } from "../types";
 import { taskInput, taskQuery } from "../utils/inputs";
 
 type LoadMode = "list" | "groups";
@@ -10,6 +10,7 @@ export const useTasksStore = defineStore("tasks", {
   state: () => ({
     tasks: [] as Task[],
     groups: [] as TaskGroup[],
+    sections: [] as TaskSection[],
     counts: {} as Record<string, number>,
     selectedId: "",
     detail: null as TaskDetail | null,
@@ -57,6 +58,29 @@ export const useTasksStore = defineStore("tasks", {
         return;
       }
       await this.load(this.lastQuery, this.mode);
+    },
+    async loadSections(listId: string) {
+      this.sections = listId ? await platform.sections.list(listId) : [];
+    },
+    async createSection(listId: string, name: string) {
+      const section = await platform.sections.create(listId || "inbox", name);
+      this.sections.push(section);
+      return section;
+    },
+    async renameSection(id: string, name: string) {
+      const section = await platform.sections.rename(id, name);
+      const index = this.sections.findIndex((item) => item.id === id);
+      if (index >= 0) this.sections[index] = section;
+      return section;
+    },
+    async removeSection(id: string) {
+      await platform.sections.remove(id);
+      this.sections = this.sections.filter((item) => item.id !== id);
+      await this.refresh();
+    },
+    async reorderSections(ids: string[]) {
+      await platform.sections.reorder(ids);
+      await this.loadSections(this.lastQuery.listId);
     },
     async loadCounts() {
       try {

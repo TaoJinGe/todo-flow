@@ -174,6 +174,7 @@ export default {
     groupPriority: "Por prioridad",
     groupDue: "Por fecha",
     groupTag: "Por etiqueta",
+    groupSection: "Secciones",
     expandAll: "Expandir todo",
     collapseAll: "Contraer todo",
   },

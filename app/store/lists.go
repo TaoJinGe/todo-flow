@@ -95,7 +95,7 @@ func (s *ListStore) Create(in model.ListInput) (model.List, error) {
 		Kind:      "list",
 		ViewMode:  model.ViewBoard,
 		SortBy:    "manual",
-		GroupBy:   "none",
+		GroupBy:   "section",
 		CreatedAt: now,
 		UpdatedAt: now,
 		Version:   1,

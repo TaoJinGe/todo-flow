@@ -40,6 +40,13 @@ export interface PlatformAdapter {
     remove(id: string): Promise<void>;
     reorder(ids: string[]): Promise<void>;
   };
+  sections: {
+    list(listId: string): Promise<model.TaskSection[]>;
+    create(listId: string, name: string): Promise<model.TaskSection>;
+    rename(id: string, name: string): Promise<model.TaskSection>;
+    remove(id: string): Promise<void>;
+    reorder(ids: string[]): Promise<void>;
+  };
   tags: {
     all(): Promise<model.Tag[]>;
     create(input: model.TagInput): Promise<model.Tag>;

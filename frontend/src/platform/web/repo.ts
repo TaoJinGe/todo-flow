@@ -1,4 +1,4 @@
-// 本地实体仓储：所有 IndexedDB 读写与 outbox 追加都集中在这里。
+﻿// 本地实体仓储：所有 IndexedDB 读写与 outbox 追加都集中在这里。
 import type {
   FocusSession,
   Habit,
@@ -7,6 +7,7 @@ import type {
   Reminder,
   Tag,
   Task,
+  TaskSection,
 } from "../../../bindings/github.com/TaoJinGe/todo-flow/app/model/models.js";
 import type { SyncEntity } from "./api";
 import {
@@ -44,6 +45,7 @@ export const ENTITY_STORE: Record<SyncEntity, StoreName> = {
   habit_log: "habitLogs",
   focus_session: "focusSessions",
   setting: "settings",
+  task_section: "sections",
 };
 
 let localWriteListener: (() => void) | null = null;

@@ -26,7 +26,7 @@ func NewTaskStore(d *db.DB, changes *ChangeStore) *TaskStore {
 
 const taskColumns = `id, list_id, parent_id, title, notes, status, priority, due_date, due_time,
 	all_day, start_date, start_time, repeat_rule, repeat_until, completed_at, sort_order,
-	pinned, quadrant_override, created_at, updated_at, deleted_at, version`
+	pinned, quadrant_override, created_at, updated_at, deleted_at, version, section_id`
 
 func scanTask(sc interface{ Scan(dest ...any) error }) (model.Task, error) {
 	var t model.Task
@@ -34,7 +34,7 @@ func scanTask(sc interface{ Scan(dest ...any) error }) (model.Task, error) {
 	err := sc.Scan(&t.ID, &t.ListID, &t.ParentID, &t.Title, &t.Notes, &t.Status, &t.Priority,
 		&t.DueDate, &t.DueTime, &allDay, &t.StartDate, &t.StartTime, &t.RepeatRule, &t.RepeatUntil,
 		&t.CompletedAt, &t.SortOrder, &pinned, &t.QuadrantOverride, &t.CreatedAt, &t.UpdatedAt,
-		&t.DeletedAt, &t.Version)
+		&t.DeletedAt, &t.Version, &t.SectionID)
 	t.AllDay = allDay == 1
 	t.Pinned = pinned == 1
 	if t.Tags == nil {
@@ -213,11 +213,11 @@ func (s *TaskStore) generateNextOccurrence(tx *sql.Tx, t model.Task) error {
 	clone.TagIDs = []string{}
 	clone.SubtaskTotal = 0
 	clone.SubtaskDone = 0
-	if _, err := tx.Exec(`INSERT INTO tasks(`+taskColumns+`) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+	if _, err := tx.Exec(`INSERT INTO tasks(`+taskColumns+`) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		clone.ID, clone.ListID, clone.ParentID, clone.Title, clone.Notes, clone.Status, clone.Priority,
 		clone.DueDate, clone.DueTime, boolInt(clone.AllDay), clone.StartDate, clone.StartTime,
 		clone.RepeatRule, clone.RepeatUntil, clone.CompletedAt, clone.SortOrder, boolInt(clone.Pinned),
-		clone.QuadrantOverride, clone.CreatedAt, clone.UpdatedAt, "", clone.Version); err != nil {
+		clone.QuadrantOverride, clone.CreatedAt, clone.UpdatedAt, "", clone.Version, clone.SectionID); err != nil {
 		return err
 	}
 	for _, tagID := range t.TagIDs {

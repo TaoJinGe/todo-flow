@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import type { List, Tag, Task, TaskQuery } from "../../types";
 import {
   computeCounts,
@@ -15,6 +15,7 @@ function task(partial: Partial<Task> & Pick<Task, "id" | "title">): Task {
   const base: Task = {
     id: partial.id,
     listId: "inbox",
+      sectionId: "",
     parentId: "",
     title: partial.title,
     notes: "",

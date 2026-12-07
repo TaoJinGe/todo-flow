@@ -63,7 +63,7 @@ const query = computed<TaskQuery>(() => {
   }
   return taskQuery({
     view: view.value,
-    listId: listId.value,
+    listId: listId.value || (view.value === "inbox" ? "inbox" : ""),
     includeCompleted: showCompleted.value,
     completedOnly: view.value === "completed",
     sortBy: sortBy.value,
@@ -73,7 +73,7 @@ const query = computed<TaskQuery>(() => {
 });
 
 async function reload() {
-  await tasks.load(query.value, "list");
+  await tasks.load(query.value, groupBy.value === "none" ? "list" : "groups");
 }
 
 function applyListPreferences() {
@@ -81,7 +81,8 @@ function applyListPreferences() {
   const defaultView = list?.viewMode || settings.defaultView;
   boardMode.value = defaultView === "board";
   sortBy.value = list?.sortBy || settings.values["tasks.defaultSort"] || "manual";
-  groupBy.value = list?.groupBy || settings.values["tasks.defaultGroup"] || "none";
+  const storedGroup = list?.groupBy || settings.values["tasks.defaultGroup"] || "";
+  groupBy.value = !storedGroup || storedGroup === "none" ? "section" : storedGroup;
   showCompleted.value = settings.bool("appearance.showCompleted") && !settings.bool("tasks.hideCompleted");
   selected.value = [];
   selectionMode.value = false;
@@ -194,6 +195,13 @@ function editList() {
 }
 
 const groups = computed(() => (groupBy.value === "none" ? [] : tasks.groups));
+
+async function addGroup(name: string) {
+  const target = listId.value || (view.value === "inbox" ? "inbox" : "");
+  if (!target) return;
+  await tasks.createSection(target, name);
+  await reload();
+}
 </script>
 
 <template>
@@ -208,6 +216,7 @@ const groups = computed(() => (groupBy.value === "none" ? [] : tasks.groups));
       :selection-mode="selectionMode"
       :selected-count="selected.length"
       :can-edit="Boolean(currentList)"
+      :can-group="Boolean(listId) || view === 'inbox'"
       @mode="setMode"
       @calendar="router.push('/calendar')"
       @quadrant="router.push('/quadrant')"
@@ -217,6 +226,7 @@ const groups = computed(() => (groupBy.value === "none" ? [] : tasks.groups));
       @toggle-selection="toggleSelection"
       @edit="editList"
       @add="ui.openQuickAdd(listId)"
+      @add-group="addGroup"
       @bulk-complete="bulkComplete"
       @bulk-delete="bulkDelete"
       @clear-selection="selected = []"
@@ -228,7 +238,7 @@ const groups = computed(() => (groupBy.value === "none" ? [] : tasks.groups));
         :view="currentList?.kind === 'smart' ? 'all' : view"
         :list-id="currentList?.kind === 'smart' ? '' : listId"
         :show-completed="showCompleted"
-        :group-by="groupBy === 'none' ? 'list' : groupBy"
+        :group-by="groupBy"
         :sort-by="sortBy"
       />
       <TaskRows

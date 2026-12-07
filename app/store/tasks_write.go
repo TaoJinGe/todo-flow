@@ -112,12 +112,12 @@ func (s *TaskStore) updateTx(tx *sql.Tx, cur model.Task, in model.TaskInput) err
 	cur.Version++
 	if _, err := tx.Exec(`UPDATE tasks SET list_id=?, parent_id=?, title=?, notes=?, status=?, priority=?,
 		due_date=?, due_time=?, all_day=?, start_date=?, start_time=?, repeat_rule=?, repeat_until=?,
-		completed_at=?, sort_order=?, pinned=?, quadrant_override=?, updated_at=?, version=?
+		completed_at=?, sort_order=?, pinned=?, quadrant_override=?, updated_at=?, version=?, section_id=?
 		WHERE id=?`,
 		cur.ListID, cur.ParentID, cur.Title, cur.Notes, cur.Status, cur.Priority, cur.DueDate,
 		cur.DueTime, boolInt(cur.AllDay), cur.StartDate, cur.StartTime, cur.RepeatRule, cur.RepeatUntil,
 		cur.CompletedAt, cur.SortOrder, boolInt(cur.Pinned), cur.QuadrantOverride, cur.UpdatedAt,
-		cur.Version, cur.ID); err != nil {
+		cur.Version, cur.SectionID, cur.ID); err != nil {
 		return err
 	}
 	if in.TagIDs != nil {
@@ -176,10 +176,10 @@ func (s *TaskStore) BulkUpdate(ids []string, in model.TaskInput) (int, error) {
 }
 
 func insertTask(tx *sql.Tx, t model.Task) error {
-	_, err := tx.Exec(`INSERT INTO tasks(`+taskColumns+`) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+	_, err := tx.Exec(`INSERT INTO tasks(`+taskColumns+`) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		t.ID, t.ListID, t.ParentID, t.Title, t.Notes, t.Status, t.Priority, t.DueDate, t.DueTime,
 		boolInt(t.AllDay), t.StartDate, t.StartTime, t.RepeatRule, t.RepeatUntil, t.CompletedAt,
-		t.SortOrder, boolInt(t.Pinned), t.QuadrantOverride, t.CreatedAt, t.UpdatedAt, t.DeletedAt, t.Version)
+		t.SortOrder, boolInt(t.Pinned), t.QuadrantOverride, t.CreatedAt, t.UpdatedAt, t.DeletedAt, t.Version, t.SectionID)
 	return err
 }
 
@@ -248,6 +248,9 @@ func applyInput(t *model.Task, in model.TaskInput) {
 	}
 	if in.QuadrantOverride != nil {
 		t.QuadrantOverride = *in.QuadrantOverride
+	}
+	if in.SectionID != nil {
+		t.SectionID = *in.SectionID
 	}
 	if in.TagIDs != nil {
 		t.TagIDs = *in.TagIDs

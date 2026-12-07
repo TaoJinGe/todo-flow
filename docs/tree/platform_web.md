@@ -35,3 +35,4 @@ frontend/src/platform/web/task_read.ts —— 任务读取、详情聚合与计�
 frontend/src/platform/web/task_reminder.ts —— 任务提醒增删与相对时间计算（影响 Web 客户端行为）
 frontend/src/platform/web/task_write.ts —— 任务创建、更新、完成与重复实例生成（影响 Web 客户端行为）
 frontend/src/platform/web/tasks.ts —— 任务服务聚合，向适配器暴露统一接口（影响 Web 客户端行为）
+frontend/src/platform/web/sections.ts —— Web 端任务分组 IndexedDB 读写与 outbox 入队

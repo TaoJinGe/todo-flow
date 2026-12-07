@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task, TaskGroup } from "../../types";
@@ -69,7 +69,7 @@ watch(
     <template v-else>
       <section v-for="group in groups" :key="group.key" class="group">
         <header class="group-head">
-          <span>{{ group.label || group.key }}</span>
+          <span>{{ group.label === "ungrouped" ? t("board.ungrouped") : group.label || group.key }}</span>
           <span class="count">{{ (group.tasks ?? []).length }}</span>
         </header>
         <div

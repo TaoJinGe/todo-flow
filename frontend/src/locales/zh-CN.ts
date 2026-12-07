@@ -173,6 +173,7 @@ export default {
     groupPriority: "按优先级",
     groupDue: "按日期",
     groupTag: "按标签",
+    groupSection: "分组",
     expandAll: "全部展开",
     collapseAll: "全部收起",
   },

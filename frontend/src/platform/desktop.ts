@@ -89,6 +89,13 @@ export const desktopAdapter: PlatformAdapter = {
     remove: (id: string) => ListService.Delete(id),
     reorder: (ids: string[]) => ListService.Reorder(ids),
   },
+  sections: {
+    list: (listId: string) => listOf(TaskService.Sections(listId)),
+    create: (listId: string, name: string) => TaskService.CreateSection(listId, name),
+    rename: (id: string, name: string) => TaskService.RenameSection(id, name),
+    remove: (id: string) => TaskService.DeleteSection(id),
+    reorder: (ids: string[]) => TaskService.ReorderSections(ids),
+  },
   tags: {
     all: () => listOf(TagService.All()),
     create: (input: model.TagInput) => TagService.Create(input),

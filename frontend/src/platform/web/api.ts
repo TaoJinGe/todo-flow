@@ -1,4 +1,4 @@
-// Web 端同步服务 HTTP 封装：只依赖 fetch，不引入第三方库。
+﻿// Web 端同步服务 HTTP 封装：只依赖 fetch，不引入第三方库。
 // 对应服务端 server/internal/httpapi 的认证、同步与设备接口。
 import { LocalizedError } from "../../utils/errors";
 
@@ -27,7 +27,8 @@ export type SyncEntity =
   | "habit"
   | "habit_log"
   | "focus_session"
-  | "setting";
+  | "setting"
+  | "task_section";
 
 export interface MutationPayload {
   mutationId: string;

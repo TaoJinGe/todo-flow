@@ -1,4 +1,5 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
+import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import AppIcon from "../common/AppIcon.vue";
 
@@ -12,6 +13,7 @@ defineProps<{
   selectionMode: boolean;
   selectedCount: number;
   canEdit: boolean;
+  canGroup: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -27,15 +29,39 @@ const emit = defineEmits<{
   bulkComplete: [];
   bulkDelete: [];
   clearSelection: [];
+  addGroup: [name: string];
 }>();
 
 const { t } = useI18n();
+const groupAdding = ref(false);
+const groupDraft = ref("");
+
+function submitGroup() {
+  const name = groupDraft.value.trim();
+  groupAdding.value = false;
+  groupDraft.value = "";
+  if (name) emit("addGroup", name);
+}
 </script>
 
 <template>
   <header class="view-head">
     <div class="title-row">
       <h2>{{ title }}</h2>
+      <template v-if="groupBy === 'section' && canGroup">
+        <input
+          v-if="groupAdding"
+          v-model="groupDraft"
+          class="group-input"
+          :placeholder="t('view.groupSection')"
+          @keydown.enter.prevent="submitGroup"
+          @keydown.esc="groupAdding = false"
+          @blur="submitGroup"
+        />
+        <button v-else type="button" class="add-group" @click="groupAdding = true">
+          + {{ t("view.groupSection") }}
+        </button>
+      </template>
       <div class="spacer" />
       <div class="switcher">
         <button type="button" :class="{ active: !boardMode }" :title="t('view.list')" @click="emit('mode', 'list')">
@@ -59,6 +85,7 @@ const { t } = useI18n();
         <option value="title">{{ t("view.sortTitle") }}</option>
       </select>
       <select class="mini" :value="groupBy" :title="t('view.group')" @change="emit('group', ($event.target as HTMLSelectElement).value)">
+        <option value="section">{{ t("view.groupSection") }}</option>
         <option value="none">{{ t("view.groupNone") }}</option>
         <option value="list">{{ t("view.groupList") }}</option>
         <option value="priority">{{ t("view.groupPriority") }}</option>
@@ -191,5 +218,17 @@ const { t } = useI18n();
   .title-row .mini {
     display: none;
   }
+}
+</style>
+<style scoped>
+.add-group {
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 4px 8px;
+}
+.group-input {
+  width: 150px;
+  height: 28px;
+  font-size: 12px;
 }
 </style>

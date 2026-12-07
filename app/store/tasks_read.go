@@ -23,6 +23,8 @@ func (s *TaskStore) Groups(q model.TaskQuery) ([]model.TaskGroup, error) {
 		return groupByDue(tasks), nil
 	case "tag":
 		return s.groupByTag(tasks)
+	case "section":
+		return s.groupBySection(q, tasks)
 	default:
 		return []model.TaskGroup{{Key: "all", Label: "all", Tasks: tasks, Count: len(tasks)}}, nil
 	}
@@ -201,4 +203,36 @@ func (s *TaskStore) Counts() (map[string]int, error) {
 		counts[key] = n
 	}
 	return counts, nil
+}
+
+func (s *TaskStore) groupBySection(q model.TaskQuery, tasks []model.Task) ([]model.TaskGroup, error) {
+	rows, err := s.db.SQL.Query(`SELECT id, name FROM task_sections WHERE list_id = ? AND deleted_at = '' ORDER BY sort_order, created_at`, q.ListID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	ordered := []model.TaskGroup{{Key: "ungrouped", Label: "ungrouped", Tasks: []model.Task{}}}
+	index := map[string]int{"": 0}
+	for rows.Next() {
+		var id, name string
+		if err := rows.Scan(&id, &name); err != nil {
+			return nil, err
+		}
+		index[id] = len(ordered)
+		ordered = append(ordered, model.TaskGroup{Key: id, Label: name, Tasks: []model.Task{}})
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	for _, task := range tasks {
+		position, ok := index[task.SectionID]
+		if !ok {
+			position = 0
+		}
+		ordered[position].Tasks = append(ordered[position].Tasks, task)
+	}
+	for i := range ordered {
+		ordered[i].Count = len(ordered[i].Tasks)
+	}
+	return ordered, nil
 }

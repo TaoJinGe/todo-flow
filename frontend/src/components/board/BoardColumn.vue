@@ -47,6 +47,7 @@ const label = computed(() => {
     "0": t("task.priorityNone"),
     all: t("common.all"),
   };
+  if (key === "ungrouped") return t("board.ungrouped");
   return known[key] ?? props.column.label ?? key;
 });
 

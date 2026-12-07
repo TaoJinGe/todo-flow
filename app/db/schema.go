@@ -12,7 +12,7 @@ CREATE TABLE lists (
 	sort_order  REAL NOT NULL DEFAULT 0,
 	view_mode   TEXT NOT NULL DEFAULT 'board',
 	sort_by     TEXT NOT NULL DEFAULT 'manual',
-	group_by    TEXT NOT NULL DEFAULT 'none',
+	group_by    TEXT NOT NULL DEFAULT 'section',
 	archived    INTEGER NOT NULL DEFAULT 0,
 	rule_json   TEXT NOT NULL DEFAULT '',
 	created_at  TEXT NOT NULL,

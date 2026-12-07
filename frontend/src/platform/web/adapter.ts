@@ -16,6 +16,7 @@ import {
 import { createStatsMethods } from "./stats";
 import { WebSyncEngine } from "./sync";
 import { createTaskMethods } from "./tasks";
+import { createSection, listSections, removeSection, renameSection, reorderSections } from "./sections";
 
 function unsupported<T>(): Promise<T> {
   return Promise.reject(new LocalizedError("webUnsupported"));
@@ -128,6 +129,13 @@ export function createWebAdapter(): PlatformAdapter {
       update: catalog.lists.update,
       remove: catalog.lists.remove,
       reorder: catalog.lists.reorder,
+    },
+    sections: {
+      list: (listId) => listSections(listId),
+      create: (listId, name) => createSection(listId, name),
+      rename: (id, name) => renameSection(id, name),
+      remove: (id) => removeSection(id),
+      reorder: (ids) => reorderSections(ids),
     },
     tags: {
       all: () => allTags(),

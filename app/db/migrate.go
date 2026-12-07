@@ -15,6 +15,8 @@ type migration struct {
 var migrations = []migration{
 	{Version: 1, SQL: schemaV1},
 	{Version: 2, SQL: schemaV2ICSImports},
+	{Version: 3, SQL: schemaV3TaskSections},
+	{Version: 4, SQL: schemaV4SectionDefault},
 }
 
 func (d *DB) migrate() error {

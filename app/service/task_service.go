@@ -10,13 +10,57 @@ import (
 // TaskService 是任务相关的绑定服务。
 type TaskService struct {
 	tasks    *store.TaskStore
+	sections *store.SectionStore
 	settings *store.SettingsStore
 	hub      *core.Hub
 }
 
 // NewTaskService 创建任务服务。
-func NewTaskService(tasks *store.TaskStore, settings *store.SettingsStore, hub *core.Hub) *TaskService {
-	return &TaskService{tasks: tasks, settings: settings, hub: hub}
+func NewTaskService(tasks *store.TaskStore, sections *store.SectionStore, settings *store.SettingsStore, hub *core.Hub) *TaskService {
+	return &TaskService{tasks: tasks, sections: sections, settings: settings, hub: hub}
+}
+
+// Sections 返回清单内的自定义分组。
+func (s *TaskService) Sections(listID string) ([]model.TaskSection, error) {
+	return s.sections.List(listID)
+}
+
+// CreateSection 新建自定义分组。
+func (s *TaskService) CreateSection(listID, name string) (model.TaskSection, error) {
+	item, err := s.sections.Create(listID, name)
+	if err != nil {
+		return model.TaskSection{}, err
+	}
+	s.hub.TasksChanged()
+	return item, nil
+}
+
+// RenameSection 重命名自定义分组。
+func (s *TaskService) RenameSection(id, name string) (model.TaskSection, error) {
+	item, err := s.sections.Rename(id, name)
+	if err != nil {
+		return model.TaskSection{}, err
+	}
+	s.hub.TasksChanged()
+	return item, nil
+}
+
+// DeleteSection 删除自定义分组并把任务移回未分组。
+func (s *TaskService) DeleteSection(id string) error {
+	if err := s.sections.Delete(id); err != nil {
+		return err
+	}
+	s.hub.TasksChanged()
+	return nil
+}
+
+// ReorderSections 调整自定义分组顺序。
+func (s *TaskService) ReorderSections(ids []string) error {
+	if err := s.sections.Reorder(ids); err != nil {
+		return err
+	}
+	s.hub.TasksChanged()
+	return nil
 }
 
 // List 查询任务列表。
