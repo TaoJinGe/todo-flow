@@ -3,7 +3,7 @@
 > 生成时间：2026-12-07（Asia/Shanghai）
 > 仓库：`C:\Users\Administrator\Desktop\project\todo-flow`
 > GitHub：`https://github.com/TaoJinGe/todo-flow`（私有）
-> 最新提交：`20994fc feat: Web 同步/认证错误五语言本地化与冲突提示`
+> 最新提交：`716e7cc feat: 同步 payload 上限与 Caddy TLS 部署模板`
 > 当前状态：功能与验证基本完成；Docker 容器实跑、GitHub Actions 云端实跑、正式 Release 三项受外部条件阻塞。
 > 安全/完整性未完成项与回归清单见 `docs/known-issues.md`。
 
