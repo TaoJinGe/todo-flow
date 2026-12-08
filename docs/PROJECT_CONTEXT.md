@@ -2,9 +2,10 @@
 
 > 生成时间：2026-12-07（Asia/Shanghai）
 > 仓库：`C:\Users\Administrator\Desktop\project\todo-flow`
-> GitHub：`https://github.com/TaoJinGe/todo-flow`（私有）
-> 最新提交：`a454a1f docs: 收口总任务进度与外部阻塞说明`
-> 当前状态：功能与验证基本完成；Docker 容器实跑、GitHub Actions 云端实跑、正式 Release 三项受外部条件阻塞。
+> GitHub：`https://github.com/TaoJinGe/todo-flow`（公开）
+> 首个正式版本：`v0.1.0`（2026-12-08 发布，见 `docs/releases/v0.1.0/`）
+> 最新提交：以仓库 HEAD 为准（发布对应提交 `bf24a81`）
+> 当前状态：功能与验证完成，GitHub Actions 云端 CI 全绿（5/5），v0.1.0 已发布；仅 Docker 容器实跑与 macOS/Linux/ARM64 实机运行仍受外部条件限制。
 > 安全/完整性未完成项与回归清单见 `docs/known-issues.md`。
 
 ## 1. 项目目标
@@ -38,13 +39,12 @@
 - 五语言界面、五语言 README、Web 客户端文档
 - Windows 安装包（NSIS）、绿色版 zip、服务端二进制、SHA256SUMS
 - 四类索引：4 ROOT_MAP / 66 TREE_MAP / 3 FLOW_ROOT / 17 FLOW_TREE（约 99 个 FLOW_ID）
-- CI 与 Release 工作流（actionlint 通过）
+- CI 与 Release 工作流（actionlint 通过；云端 CI 已全绿运行）
+- 正式发布 `v0.1.0`：Windows 安装版/绿色版、服务端 Windows/Linux 二进制、`SHA256SUMS.txt` 共 5 个附件，五语言发布说明
 
 ### 未完成 / 受外部条件阻塞
 
-- Docker 容器实际启动、镜像实际构建
-- GitHub Actions 云端运行
-- 正式 Release 与五语言发布说明（需要用户授权）
+- Docker 容器实际启动、镜像实际构建（本机无 Docker CLI）
 - macOS/Linux/ARM64 实机运行（仅交叉编译通过）
 - 更新签名密钥未配置（代码与工具已完成，仓库无 Secret）
 - 少量人工验收：托盘语言/同步状态图标、通知权限拒绝、同列手动拖拽边界
@@ -204,23 +204,33 @@ docs/                        架构、同步协议、Web、发布、索引、TOD
 
 ### GitHub Actions
 
-- 工作流已通过 actionlint 与本地等价命令
-- `gh run view` 显示任务未启动，注解：账户付款失败或消费限额
-- 需要修复 GitHub 计费/限额，或将仓库设为公开（需用户决定）
+- 仓库已设为公开，Actions 使用免费额度，云端运行已打通。
+- 提交 `bf24a81` 上 CI 五个 job 全部通过：Go 测试与静态检查、服务端测试、前端类型检查/测试与构建、跨平台交叉编译、Windows 桌面端构建。
+- 修复过的两处 CI 环境问题：
+  1. `go` job 原跑 ubuntu，`go vet` 需要 GTK4/WebKitGTK → 迁到 `windows-latest`，并在 job 内先构建前端（`go:embed all:frontend/dist`）。
+  2. Windows 检出 `core.autocrlf=true` 把源码转成 CRLF，`gofmt -l` 因此把**每个** Go 文件判为未格式化 → 在 `.gitattributes` 按类型显式声明 `eol=lf`（可覆盖 autocrlf），并已用真实克隆复现验证。
+- `frontend`/`cross` job 使用仓库内随源码一起提交的 `frontend/bindings/`，不再安装 Wails CLI，避免 Ubuntu 缺 GTK 依赖。
 
 ### Release
 
-- 未发布任何正式版本；五语言发布说明未创建
-- 规则要求发布必须获得用户明确授权
-- Release 工作流会校验 `docs/releases/vX.Y.Z/` 五语言文件、构建 Windows 安装包/zip、服务端、Docker 镜像、SHA256SUMS
+- `v0.1.0` 已正式发布：https://github.com/TaoJinGe/todo-flow/releases/tag/v0.1.0
+- 发布方式：按补充指南 14.2.1，先尝试 GitHub Actions；此前 Actions 因账户计费被阻塞，故先按“本地等价构建”完成全部校验与产物，等 Actions 恢复并全绿后打标签发布。标签 `v0.1.0` 指向 CI 全绿提交 `bf24a81`。
+- 附件 5 个，字节数与本地一致，下载后 SHA-256 与 `SHA256SUMS.txt` 逐条比对一致：
+  - `todoflow-0.1.0-windows-amd64-setup.exe`（NSIS，VersionInfo 0.1.0）
+  - `todoflow-0.1.0-windows-amd64.zip`
+  - `todoflow-server-linux-amd64`
+  - `todoflow-server-windows-amd64.exe`
+  - `SHA256SUMS.txt`
+- 发布说明：`docs/releases/v0.1.0/` 五份（中/英/西/繁/日），正文含新增功能、问题修复、优化改进、下载地址、安装说明、更新说明、安全提示，下载地址为指向真实附件的直链。
+- 发布时临时禁用 Release 工作流避免与本地发布竞争，发布完成后已重新启用；`.github/workflows/release.yml` 仍负责后续 tag 的自动发布。
+- 更新包签名密钥仍未配置，发布说明中已如实声明“未签名”。
 
 ## 9. 继续任务时的建议顺序
 
 1. 用户提供 Docker 环境 → 运行 `docker compose up -d --build`，验证健康检查/Web 登录
-2. 修复 Actions 计费 → 推送触发 CI，确认全部 job 通过
-3. 用户授权发布 → 补五语言发布说明、打 tag、执行 Release
-4. 人工收尾：托盘语言/同步状态图标、通知权限拒绝、macOS/Linux 实机
-5. 可选增强：PWA/Service Worker、Go 错误码本地化、智能清单更多规则
+2. 人工收尾：托盘语言/同步状态图标、通知权限拒绝、macOS/Linux 实机
+3. 配置更新签名密钥 → 后续版本改为已签名发布
+4. 可选增强：PWA/Service Worker、Go 错误码本地化、智能清单更多规则
 
 ## 10. 常用命令
 
@@ -277,7 +287,7 @@ $env:ALLOW_REGISTRATION="true"
 
 ## 13. 结论
 
-Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows 安装包与服务端二进制已生成。唯一未闭环的是外部环境相关的 Docker 云端实跑、GitHub Actions 实跑和正式 Release。拿到 Docker 环境、修复 Actions 计费并明确授权发布后，即可完成最后三项并收尾。
+Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows 安装包与服务端二进制已生成，`v0.1.0` 已正式发布且附件哈希可在下载后复核。GitHub Actions 云端 CI 已全绿。当前仅剩 Docker 容器实跑、macOS/Linux/ARM64 实机运行与更新签名密钥配置三项受外部条件限制。
 ## 14. 2026-12-07 审查修复追加
 
 - 完成三轮只读审计（安全、前端体验、数据完整性），问题与状态见 `docs/known-issues.md`。
@@ -303,3 +313,22 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 界面侧：`frontend/src/components/common/AppLogo.vue` 内联同一组路径，用于 50px 图标栏、展开侧栏、Web 登录页；`frontend/public/logo.svg` 作为 favicon。
 - 验证：exe 内嵌全部 7 档 ICO 与 appicon.png；安装包图标已提取确认为新 logo；主窗口左上角/标题栏/侧栏截图确认为新 logo；UI 冒烟 28 项通过。
 - 注意：Windows 11 默认把新托盘图标放进“显示隐藏的图标”溢出区，需用户在任务栏设置里固定才常驻可见。
+
+## 17. 正式发布 v0.1.0（2026-12-08）
+
+- 发布地址：https://github.com/TaoJinGe/todo-flow/releases/tag/v0.1.0
+- 标签：`v0.1.0`（annotated）→ 提交 `bf24a81`（该提交 CI 五项全绿）。
+- 触发前置：CI 在 `bf24a81` 上完整通过；发布时临时停用 Release 工作流以避免与本地上传竞争，完成后恢复。
+- 附件与本地构建逐字节一致（大小 + SHA-256 下载后复核）：
+
+| 附件 | 大小（字节） | SHA-256 |
+| --- | --- | --- |
+| `todoflow-0.1.0-windows-amd64-setup.exe` | 9315257 | `9cd8ae1931cceb7110d559583d395084e5241efc9d35e5e8fcf19110da94d20e` |
+| `todoflow-0.1.0-windows-amd64.zip` | 7483535 | `45b50acc99b8c4aa9c2670f2043608c38bd9bfab7ebd8d63e0d862bab601319d` |
+| `todoflow-server-linux-amd64` | 19607714 | `3c201c15b7f30d85a299efcf2d5152c1ae1ec856bafb813b8501490b16a84569` |
+| `todoflow-server-windows-amd64.exe` | 20148736 | `16b1697fd3dd9bb5dc7bfbf52777f9c1a8679f48e5c78f7e3afcf2c2a3734c94` |
+| `SHA256SUMS.txt` | 402 | `6dbcc6956a85c27e53eea0a6708410560b8be7bfd6a862afea0fd219e47499b8` |
+
+- 验证记录：5 条 `releases/download/v0.1.0/...` 直链均可下载；下载后 4 个二进制哈希与清单条目一致；`SHA256SUMS.txt` 本地/远端逐行相同；安装包 VersionInfo 为 `Todo Flow` / `0.1.0`。
+- 未随版本发布：macOS/Linux 桌面端、Windows ARM64（仅交叉编译验证），发布说明已写明。
+- 发布说明未宣称已签名更新；签名密钥仍未配置。

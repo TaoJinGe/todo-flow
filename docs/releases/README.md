@@ -14,12 +14,13 @@
 
 ## 已发布版本
 
-| 版本 | 日期 | 说明 |
+| 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
-| v0.1.0 | 2026-12-07 | 首个正式版本：Windows x64 安装版/绿色版、服务端 Windows/Linux 二进制、SHA-256 校验清单；说明见 `docs/releases/v0.1.0/` |
+| [v0.1.0](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.1.0) | 2026-12-08 | 首个正式版本：Windows x64 安装版/绿色版、服务端 Windows/Linux 二进制、SHA-256 校验清单；说明见 `docs/releases/v0.1.0/` |
 
 ## 约定
 
 - 发布说明只写真实功能、真实修复与真实下载附件。
 - 不虚构平台支持、安装包、校验和或测试结果。
-- 版本目录在打标签前提交，标签推送后由 `.github/workflows/release.yml` 校验文件完整性。
+- 版本目录在打标签前提交；标签推送后由 `.github/workflows/release.yml` 校验文件完整性并自动发布。
+- 若 Actions 不可用，按补充指南 14.2.1 改用本地等价构建完成同等校验，再手工上传附件并把说明与校验值记录到 `docs/PROJECT_CONTEXT.md`。

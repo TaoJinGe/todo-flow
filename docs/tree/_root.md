@@ -16,6 +16,7 @@ README.zh-TW.md —— 繁体中文版仓库说明，须与简体中文内容保
 README.ja.md —— 日语版仓库说明，须与简体中文内容保持一致（影响日语读者）
 LICENSE —— MIT 许可证文本（影响授权与分发）
 .gitignore —— 忽略构建产物、用户数据、密钥与 IDE 文件（影响提交范围）
+.gitattributes —— 换行与二进制归一化策略，强制源码 LF 以让 gofmt、绑定一致性校验在 Windows 检出后仍成立（影响 CI 与跨平台一致性）
 Taskfile.yml —— 根任务编排：构建、测试、打包、校验和与清理（影响本地与 CI 命令）
 
 scripts/ui-smoke.mjs —— WebView2 CDP 界面冒烟测试，覆盖路由/语言/主题/任务闭环（影响发布前 UI 验收）
