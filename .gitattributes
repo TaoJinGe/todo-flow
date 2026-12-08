@@ -1,3 +1,45 @@
+# 仓库统一的换行策略。
+#
+# Windows 上 git 默认 core.autocrlf=true，会把检出内容转成 CRLF。
+# 本项目的多项校验基于文本逐字节比较，CRLF 会让它们全部误报：
+#   - gofmt -l          把每个 Go 源码都判为“未格式化”
+#   - 绑定一致性校验    Wails 生成器输出 LF，检出 CRLF 即判定漂移
+# 因此在 .gitattributes 中显式声明 eol=lf，强制覆盖 autocrlf 的检出转换。
+
+# Go 源码（gofmt 依赖 LF）
+*.go text eol=lf
+
+# 前端源码
+*.ts  text eol=lf
+*.tsx text eol=lf
+*.js  text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.vue text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.svg text eol=lf
+
+# 配置与脚本
+*.json text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.sql  text eol=lf
+*.sh   text eol=lf
+
 # Wails 生成的 TS 绑定必须保持 LF：Windows 生成器输出 LF，
 # 若 checkout 成 CRLF 会让“绑定与 Go 源码一致”校验误报。
 frontend/bindings/** text eol=lf
+
+# 二进制资源不做任何换行转换
+*.ico  binary
+*.icns binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.woff binary
+*.woff2 binary
+*.exe  binary
+*.dll  binary
