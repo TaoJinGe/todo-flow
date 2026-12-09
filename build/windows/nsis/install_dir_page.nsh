@@ -30,7 +30,11 @@ Function tfDirPageCreate
     ${NSD_CreateText} 0 36u -100u 13u "$INSTDIR"
     Pop $tfDirEdit
 
-    ${NSD_CreateComboBox} -98u 36u 56u 90u ""
+    # 盘符选择用“只能从列表选”的下拉框（CBS_DROPDOWNLIST）：
+    # 文本不可编辑、不会被划选变蓝，点击后从列表里点一下就切换
+    nsDialogs::CreateControl "COMBOBOX" \
+        "${DEFAULT_STYLES}|${WS_TABSTOP}|${WS_VSCROLL}|${CBS_DROPDOWNLIST}|${CBS_HASSTRINGS}" \
+        "${WS_EX_CLIENTEDGE}" -98u 36u 56u 90u ""
     Pop $tfDirCombo
 
     ${NSD_CreateButton} -38u 36u 38u 13u "$(TF_DIR_BROWSE)"
@@ -81,16 +85,48 @@ Function tfDirFillDrives
     ${NSD_CB_SelectString} $tfDirCombo "$0"
 FunctionEnd
 
-# 切换盘符：只替换盘符，保留后面的相对路径
+# 切换盘符：只替换盘符，保留后面的相对路径。
+# 注意：CBN_SELCHANGE 触发时编辑区文本可能尚未更新，不能用 WM_GETTEXT 取盘符，
+# 改为读取选中索引后按同样的枚举规则还原盘符。
 Function tfDirDriveChange
-    ${NSD_GetText} $tfDirCombo $0
+    StrCpy $0 $tfDirCombo
+    System::Call 'user32::SendMessage(p r0, i 0x0147, p 0, p 0) i .r0'  # CB_GETCURSEL
+
+    StrCpy $1 "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    StrCpy $2 0
+    StrCpy $3 -1
+    StrCpy $7 ""
+
+    tf.dc_loop:
+        StrCpy $4 $1 1 $2
+        ${If} $4 == ""
+            Goto tf.dc_apply
+        ${EndIf}
+        StrCpy $5 "$4:\"
+        System::Call 'kernel32::GetDriveType(t "$5") i .r6'
+        ${If} $6 == 3
+        ${OrIf} $6 == 2
+            IntOp $3 $3 + 1
+            ${If} $3 == $0
+                StrCpy $7 "$4:"
+                Goto tf.dc_apply
+            ${EndIf}
+        ${EndIf}
+        IntOp $2 $2 + 1
+        Goto tf.dc_loop
+
+    tf.dc_apply:
+    ${If} $7 == ""
+        Return
+    ${EndIf}
+
     ${NSD_GetText} $tfDirEdit $1
     StrCpy $2 $1 1 1
     ${If} $2 == ":"
         StrCpy $3 $1 "" 2
-        StrCpy $1 "$0$3"
+        StrCpy $1 "$7$3"
     ${Else}
-        StrCpy $1 "$0\${INSTALL_RELPATH}"
+        StrCpy $1 "$7\${INSTALL_RELPATH}"
     ${EndIf}
     ${NSD_SetText} $tfDirEdit "$1"
     StrCpy $INSTDIR "$1"
