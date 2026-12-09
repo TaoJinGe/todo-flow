@@ -67,4 +67,5 @@
 - 仓库已设为公开，Actions 使用免费额度：云端 CI 在 `bf24a81` 上五项全绿（Go 测试与静态检查、服务端测试、前端类型检查/测试与构建、跨平台交叉编译、Windows 桌面端构建）。期间修复两处环境问题：`go` job 迁至 Windows 避开 GTK4 依赖；`.gitattributes` 声明 `eol=lf` 避免 CRLF 触发 gofmt 误报（已用真实克隆复现验证）。
 - NSIS 已在本机安装并完成构建/静默安装/启动/卸载验证；macOS/Linux/ARM64 仅交叉编译通过，未实机运行。
 - `v0.1.0` 已正式发布（2026-12-08），5 个附件下载后 SHA-256 与 `SHA256SUMS.txt` 逐条一致，详见 `docs/PROJECT_CONTEXT.md` 第 17 节。
+- `v0.1.1` 已发布（2026-12-09）：安装程序改造版，5 个附件下载哈希与清单一致。
 - 安装程序已改造（2026-12-09）：支持五语言选择与安装盘符切换，默认 `C:\Program Files (x86)\Todo Flow`；详见 `docs/PROJECT_CONTEXT.md` 第 18 节与 `docs/todo/completed/003-安装程序多语言与安装盘符.md`。
