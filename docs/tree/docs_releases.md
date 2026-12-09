@@ -28,3 +28,8 @@ docs/releases/v0.1.4/README.en.md —— v0.1.4 English release notes (published
 docs/releases/v0.1.4/README.es.md —— v0.1.4 notas de versión en español (publicadas)
 docs/releases/v0.1.4/README.zh-TW.md —— v0.1.4 繁體中文發佈說明（已發佈）
 docs/releases/v0.1.4/README.ja.md —— v0.1.4 日本語リリースノート（公開済み）
+docs/releases/v0.2.0/README.md —— v0.2.0 简体中文发布说明：单页看板与体验修复（已发布）
+docs/releases/v0.2.0/README.en.md —— v0.2.0 English release notes (published)
+docs/releases/v0.2.0/README.es.md —— v0.2.0 notas de versión en español (publicadas)
+docs/releases/v0.2.0/README.zh-TW.md —— v0.2.0 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.0/README.ja.md —— v0.2.0 日本語リリースノート（公開済み）

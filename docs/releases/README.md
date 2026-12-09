@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.0](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.0) | 2026-12-09 | 单页待办看板（列 = 清单）、托盘重复图标与勾选框比例修复、安装完成页可勾选启动 |
 | [v0.1.4](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.1.4) | 2026-12-09 | 勾选框改为圆角方形（蓝底白色对勾），修复对勾图标被压缩不显示 |
 | [v0.1.3](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.1.3) | 2026-12-09 | 界面精简：侧栏单入口、分组已完成折叠、任务详情浮窗；修复已完成任务不显示 |
 | [v0.1.2](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.1.2) | 2026-12-09 | 修复 v0.1.1 安装程序：选盘符后路径不更新、下拉文字可被划选；桌面端功能不变 |
