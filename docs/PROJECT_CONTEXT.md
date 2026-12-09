@@ -372,3 +372,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 后端修复：`inbox`/`today`/`tomorrow`/`next7` 视图此前把 `status='todo'` 写死、忽略 `IncludeCompleted`，导致看板永远拿不到已完成任务；已改为按 `IncludeCompleted` 决定。既有调用方只用到 `View:"all"`，行为不受影响。
 - 发布：以上改动随 `v0.1.3` 正式发布（2026-12-09），5 个附件下载后 SHA-256 与清单一致。
 - 验证：CDP 驱动真实桌面界面截图（侧栏仅 1 项、列底部“已完成 4”、浮窗与遮罩、Esc 关闭），`typecheck`/`vitest 61`/`go vet`/`go test ./app/...` 全部通过；测试期间勾选的两条任务已还原，数据库回到 `done=2 / todo=51`。
+## 20. 勾选框改为圆角方形（2026-12-09，v0.1.4）
+
+- 全局 `.checkbox` 由圆形（`border-radius: 50%`）改为 5px 圆角方形；未勾选为 1.5px 描边空框，悬停描边变主题蓝；勾选后为蓝底 + 白色对勾，与应用 logo 的方形圆角一致。
+- 修复真实缺陷：`.checkbox` 内的 SVG 作为 flex 子项被压缩成 0 宽（`svgW=0`），导致勾选后只看到纯色方块；已加 `padding: 0` 与 `.checkbox svg { flex: none }`。
+- 日历任务胶囊的小勾选框同步改为 4px 圆角方形。
+- 验证：CDP 放大截图确认两种状态；`vue-tsc` 0 错误、生产构建通过、`go vet`/`go test ./app/...` 通过；随 `v0.1.4` 发布，下载后 SHA-256 与 `SHA256SUMS.txt` 一致。
