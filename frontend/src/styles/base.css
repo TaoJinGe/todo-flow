@@ -163,13 +163,25 @@ ul {
 .checkbox {
   width: 18px;
   height: 18px;
-  border-radius: 50%;
+  /* 圆角方形，与 logo 的方形圆角一致 */
+  border-radius: 5px;
   border: 1.5px solid var(--border-strong);
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
   background: transparent;
+  transition: border-color var(--motion, 0.12s) ease, background var(--motion, 0.12s) ease;
+}
+
+/* 勾选图标不能被 flex 压缩成 0 宽 */
+.checkbox svg {
+  flex: none;
+}
+
+.checkbox:hover:not(.completed) {
+  border-color: var(--accent);
 }
 
 .checkbox.completed {

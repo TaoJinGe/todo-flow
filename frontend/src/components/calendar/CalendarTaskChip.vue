@@ -98,7 +98,7 @@ function onDragStart(event: DragEvent) {
   width: 13px;
   height: 13px;
   padding: 0;
-  border-radius: 50%;
+  border-radius: 4px;
   border: 1.5px solid var(--border-strong);
   display: inline-flex;
   align-items: center;
@@ -106,6 +106,9 @@ function onDragStart(event: DragEvent) {
   flex: none;
   background: transparent;
   color: var(--accent-contrast);
+}
+.checkbox svg {
+  flex: none;
 }
 .checkbox:hover:not(:disabled) {
   background: var(--bg-hover);
