@@ -77,17 +77,17 @@ export function useAppBootstrap() {
       if (route.path === "/today" || route.path === "/") router.replace(last);
       return;
     }
-    const page = settings.values["general.defaultPage"] || "today";
+    const page = settings.values["general.defaultPage"] || "board";
     const defaultList = settings.values["general.defaultListId"] || "";
     const defaultView = settings.values["general.defaultView"] || "board";
     const target: Record<string, string> = {
       today: "/today",
       inbox: "/inbox",
       all: "/all",
-      board: "/today",
+      board: "/",
       calendar: "/calendar",
       focus: "/focus",
-      last: last || "/today",
+      last: last || "/",
     };
     if (page === "today" && settings.bool("general.restoreLastList") && defaultList && defaultList !== "inbox") {
       target.today = `/list/${defaultList}`;
@@ -96,7 +96,7 @@ export function useAppBootstrap() {
     } else if (page === "today" && defaultView === "quadrant") {
       target.today = "/quadrant";
     }
-    if (route.path === "/today" || route.path === "/") router.replace(target[page] ?? "/today");
+    if (route.path === "/today" || route.path === "/") router.replace(target[page] ?? "/");
   }
 
   function subscribeEvents() {

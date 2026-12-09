@@ -61,10 +61,10 @@ var Items = []Item{
 	s("general.startAtLogin", "boolean", "false", ScopeLocal, CategoryGeneral),
 	restart(s("general.singleInstance", "boolean", "true", ScopeLocal, CategoryGeneral)),
 	s("general.backgroundPersist", "boolean", "true", ScopeLocal, CategoryGeneral),
-	s("general.defaultPage", "string", "today", ScopeSynced, CategoryGeneral),
+	s("general.defaultPage", "string", "board", ScopeSynced, CategoryGeneral),
 	s("general.defaultListId", "string", "inbox", ScopeSynced, CategoryGeneral),
 	s("general.defaultView", "string", "board", ScopeSynced, CategoryGeneral),
-	s("general.restoreLastLocation", "boolean", "true", ScopeLocal, CategoryGeneral),
+	s("general.restoreLastLocation", "boolean", "false", ScopeLocal, CategoryGeneral),
 	s("general.restoreLastList", "boolean", "true", ScopeLocal, CategoryGeneral),
 	s("general.checkUpdateOnStart", "boolean", "true", ScopeSynced, CategoryGeneral),
 

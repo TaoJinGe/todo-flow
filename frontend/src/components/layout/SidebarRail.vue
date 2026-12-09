@@ -10,7 +10,17 @@ const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
 
-const items = computed(() => [{ path: "/", icon: "board", label: t("nav.todo") }]);
+// 最左侧图标栏：待办看板 + 各视图入口；底部为 已完成 / 回收站 / 设置。
+const items = computed(() => [
+  { path: "/", icon: "board", label: t("nav.todo") },
+  { path: "/today", icon: "today", label: t("nav.today") },
+  { path: "/inbox", icon: "inbox", label: t("nav.inbox") },
+  { path: "/calendar", icon: "calendar", label: t("nav.calendar") },
+  { path: "/quadrant", icon: "grid", label: t("nav.quadrant") },
+  { path: "/focus", icon: "focus", label: t("nav.focus") },
+  { path: "/habits", icon: "habit", label: t("nav.habits") },
+  { path: "/stats", icon: "chart", label: t("nav.stats") },
+]);
 const bottom = computed(() => [
   { path: "/completed", icon: "check", label: t("nav.completed") },
   { path: "/trash", icon: "trash", label: t("nav.trash") },
