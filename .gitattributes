@@ -28,6 +28,10 @@
 *.sql  text eol=lf
 *.sh   text eol=lf
 
+# NSIS 安装器源码（需带 BOM 的 UTF-8，换行统一 LF）
+*.nsi text eol=lf
+*.nsh text eol=lf
+
 # Wails 生成的 TS 绑定必须保持 LF：Windows 生成器输出 LF，
 # 若 checkout 成 CRLF 会让“绑定与 Go 源码一致”校验误报。
 frontend/bindings/** text eol=lf

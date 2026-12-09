@@ -332,3 +332,24 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 验证记录：5 条 `releases/download/v0.1.0/...` 直链均可下载；下载后 4 个二进制哈希与清单条目一致；`SHA256SUMS.txt` 本地/远端逐行相同；安装包 VersionInfo 为 `Todo Flow` / `0.1.0`。
 - 未随版本发布：macOS/Linux 桌面端、Windows ARM64（仅交叉编译验证），发布说明已写明。
 - 发布说明未宣称已签名更新；签名密钥仍未配置。
+
+## 18. 安装程序改造：多语言与安装盘符（2026-12-09）
+
+目标：安装界面不再全英文，支持选择安装语言与安装盘符，默认装到 `C:\Program Files (x86)\Todo Flow`。
+
+改动文件（均在 `build/windows/nsis/`）：
+
+- `project.nsi`：五语言 MUI；首个页面为语言选择；目录页替换 MUI 默认页；默认目录 `$PROGRAMFILES32\Todo Flow`；写入 `InstallLocation` 供升级沿用；卸载前 `SetOutPath $TEMP`，修复卸载后残留空目录。
+- `lang_strings.nsh`：新增，五语言文案（语言页、目录页、WebView2 明细、平台/架构提示）。
+- `install_lang_page.nsh`：新增，语言选择页。NSIS 语言表在向导创建时固定，页面内改 `$LANGUAGE` 不会重绘，因此选择与当前语言不同时以 `/TF_LANG=<id>` 重启一次安装器，新进程在 `.onInit` 里设语言；同语言（中文系统默认）不重启。
+- `install_dir_page.nsh`：新增，目录页。枚举 A–Z 的真实盘符并调用 `GetDriveType`，只收固定盘(3)与可移动盘(2)（`subst` 盘与光驱不会出现）；切换盘符只替换盘符、保留 `\Program Files (x86)\Todo Flow`；显示目标盘真实可用空间；浏览按钮同步盘符下拉。
+
+真实验证（本机 Windows，安装器为提权进程，自动化脚本同以提权方式驱动）：
+
+- 编译：`makensis 3.13` 通过，5 个语言表，4 个页面。
+- 语言页：中文标题“选择安装语言”、说明“选择安装时使用的语言。”、下拉含 简体中文/English/繁體中文/日本語/Español，按钮为“确定/取消”。
+- 目录页：默认 `C:\Program Files (x86)\Todo Flow`；下拉列出 C:、E:（E: 为临时挂载的 VHD 固定盘，验证后已卸载删除）；切到 E: 后路径为 `E:\Program Files (x86)\Todo Flow`（仅盘符变化），可用空间随之从 4346 MB 变为 242 MB。
+- 英文：语言页选 English 后以 `/TF_LANG=1033` 重启，标题变为 `Todo Flow Setup`、按钮 `Back/Next/Cancel`、目录页为 `Choose Install Location`。
+- 安装：静默 `/S` 落到 `C:\Program Files (x86)\Todo Flow\todoflow.exe`（18,250,240 B），注册表 `DisplayName=Todo Flow`、`DisplayVersion=0.1.0`、`InstallLocation` 正确，开始菜单与公共桌面快捷方式生成。
+- 卸载：静默卸载后目录、注册表、快捷方式全部清除（此前会残留空目录，已修）。
+- 未做的事：安装包未做代码签名（仍如实标注未签名）；`v0.1.0` 已发布的附件未替换，本改动进入下一个版本。
