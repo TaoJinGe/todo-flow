@@ -3,7 +3,7 @@
 > 生成时间：2026-12-07（Asia/Shanghai）
 > 仓库：`C:\Users\Administrator\Desktop\project\todo-flow`
 > GitHub：`https://github.com/TaoJinGe/todo-flow`（公开）
-> 首个正式版本：`v0.1.0`（2026-12-08 发布），安装程序改造版 `v0.1.1`（2026-12-09 发布），说明见 `docs/releases/`
+> 正式版本：`v0.1.0`（2026-12-08）、`v0.1.1`（2026-12-09，安装程序改造）、`v0.1.2`（2026-12-09，安装程序修复），说明见 `docs/releases/`
 > 最新提交：以仓库 HEAD 为准（发布对应提交 `bf24a81`）
 > 当前状态：功能与验证完成，GitHub Actions 云端 CI 全绿（5/5），v0.1.0 已发布；仅 Docker 容器实跑与 macOS/Linux/ARM64 实机运行仍受外部条件限制。
 > 安全/完整性未完成项与回归清单见 `docs/known-issues.md`。
@@ -363,3 +363,4 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
   根因：`nsDialogs.nsh` 的 `${NSD_CreateComboBox}` 使用 `CBS_DROPDOWN`（可编辑）。
   修复：改用 `nsDialogs::CreateControl` 以 `CBS_DROPDOWNLIST` 创建，文本不可编辑、不会被划选；点击展开列表、点选即切换。
 - 验证：`bin/todoflow-amd64-installer.exe` 重新构建后，真实鼠标点击下拉项（不带任何合成消息）切换成功；静默安装/卸载仍正常（`todoflow.exe` 版本 0.1.1，卸载后目录与注册表清空）。
+- 发布：上述修复已随 `v0.1.2` 正式发布（2026-12-09）；`v0.1.1` 的安装包保留但存在这两个缺陷，发布索引中已标注「请使用 v0.1.2」。
