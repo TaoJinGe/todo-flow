@@ -18,3 +18,8 @@ docs/releases/v0.1.2/README.en.md —— v0.1.2 English release notes (published
 docs/releases/v0.1.2/README.es.md —— v0.1.2 notas de versión en español (publicadas)
 docs/releases/v0.1.2/README.zh-TW.md —— v0.1.2 繁體中文發佈說明（已發佈）
 docs/releases/v0.1.2/README.ja.md —— v0.1.2 日本語リリースノート（公開済み）
+docs/releases/v0.1.3/README.md —— v0.1.3 简体中文发布说明：界面精简与已完成折叠（已发布）
+docs/releases/v0.1.3/README.en.md —— v0.1.3 English release notes (published)
+docs/releases/v0.1.3/README.es.md —— v0.1.3 notas de versión en español (publicadas)
+docs/releases/v0.1.3/README.zh-TW.md —— v0.1.3 繁體中文發佈說明（已發佈）
+docs/releases/v0.1.3/README.ja.md —— v0.1.3 日本語リリースノート（公開済み）

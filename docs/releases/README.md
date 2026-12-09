@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.1.3](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.1.3) | 2026-12-09 | 界面精简：侧栏单入口、分组已完成折叠、任务详情浮窗；修复已完成任务不显示 |
 | [v0.1.2](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.1.2) | 2026-12-09 | 修复 v0.1.1 安装程序：选盘符后路径不更新、下拉文字可被划选；桌面端功能不变 |
 | [v0.1.1](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.1.1) | 2026-12-09 | 安装程序改造：五语言可选、安装盘符下拉、默认 `C:\Program Files (x86)\Todo Flow`、修复卸载残留空目录；**该版安装程序存在上述两个缺陷，请使用 v0.1.2** |
 | [v0.1.0](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.1.0) | 2026-12-08 | 首个正式版本：Windows x64 安装版/绿色版、服务端 Windows/Linux 二进制、SHA-256 校验清单；说明见 `docs/releases/v0.1.0/` |
