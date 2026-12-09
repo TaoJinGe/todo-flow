@@ -97,6 +97,7 @@ function onDragStart(event: DragEvent) {
 .checkbox {
   width: 13px;
   height: 13px;
+  box-sizing: border-box;
   padding: 0;
   border-radius: 4px;
   border: 1.5px solid var(--border-strong);

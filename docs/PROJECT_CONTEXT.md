@@ -378,3 +378,11 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 修复真实缺陷：`.checkbox` 内的 SVG 作为 flex 子项被压缩成 0 宽（`svgW=0`），导致勾选后只看到纯色方块；已加 `padding: 0` 与 `.checkbox svg { flex: none }`。
 - 日历任务胶囊的小勾选框同步改为 4px 圆角方形。
 - 验证：CDP 放大截图确认两种状态；`vue-tsc` 0 错误、生产构建通过、`go vet`/`go test ./app/...` 通过；随 `v0.1.4` 发布，下载后 SHA-256 与 `SHA256SUMS.txt` 一致。
+## 21. 单页看板与体验修复（2026-12-09）
+
+- 应用精简为单页：/ 即「待办」看板，列 = 清单（默认 groupBy=list），列内仍是任务卡片；旧路径（今天/明天/最近七天/日历/四象限/专注/习惯/统计/清单）全部兜底回 /。
+- 删除展开侧栏及其组件（AppSidebar/SidebarNav/SidebarLists/SmartListModal/ListEditorModal）；左侧仅保留 50px 图标栏：logo、待办、底部 已完成/回收站/设置。
+- 托盘重复图标根因：CreateWindow 建过一次托盘，紧接着 settingsService.ApplyNow() 遍历全部设置键，general.language 又调 CreateTray()；Wails 的托盘注册延迟到 pp.Run，先 Destroy() 再 New() 会留下一个移除不掉的图标。修复：语言未变直接返回（实测启动只创建 1 次）。
+- 勾选框恢复 1:1：ox-sizing: border-box，实测 18×18（此前 21.6×18，视觉偏扁）。
+- 安装完成页新增「立即运行 Todo Flow」勾选（默认不勾选，五语言本地化）；实测未勾选不启动、勾选后安装结束自动启动。
+- 日历/四象限/专注/习惯/统计等视图实现保留但已无路由入口，TREE_MAP 已标注。

@@ -6,12 +6,19 @@ import (
 
 // CreateTray 创建或重建系统托盘菜单（语言变化时重建）。
 func (d *Desktop) CreateTray() {
+	lang := d.Language()
+	// 语言未变时不重建：启动阶段 ApplyNow 会把所有设置键过一遍（含 general.language），
+	// 而窗口创建时已经建过托盘。Wails 的托盘注册延迟到 app.Run，
+	// 先 Destroy 再 New 会遗留一个移除不掉的图标，表现为托盘同时出现两个 logo。
+	if d.tray != nil && d.trayLang == lang {
+		return
+	}
 	if d.tray != nil {
 		d.tray.Destroy()
 		d.tray = nil
 	}
-	lang := d.Language()
 	d.trayLang = lang
+
 	tray := d.App.SystemTray.New()
 	if icon := d.trayVisualIcon(); len(icon) > 0 {
 		tray.SetIcon(icon)
@@ -29,10 +36,6 @@ func (d *Desktop) CreateTray() {
 	menu.Add(tr(lang, "quickAdd")).OnClick(func(*application.Context) {
 		d.ShowWindow()
 		d.hub.QuickAdd()
-	})
-	menu.Add(tr(lang, "today")).OnClick(func(*application.Context) {
-		d.ShowWindow()
-		d.hub.Navigate("/today")
 	})
 	menu.Add(tr(lang, "settings")).OnClick(func(*application.Context) {
 		d.ShowWindow()

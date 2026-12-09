@@ -12,7 +12,6 @@ import { applySmartRule, parseSmartRule } from "../utils/smartList";
 import ListHeader from "../components/list/ListHeader.vue";
 import TaskRows from "../components/list/TaskRows.vue";
 import BoardView from "../components/board/BoardView.vue";
-import ListEditorModal from "../components/layout/ListEditorModal.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -23,6 +22,8 @@ const ui = useUiStore();
 const { t } = useI18n();
 
 const view = computed(() => String(route.meta.view ?? "all"));
+// 唯一主页（/）：看板 + 列 = 清单
+const isBoardHome = computed(() => route.name === "board");
 const listId = computed(() => (view.value === "list" ? String(route.params.id ?? "") : ""));
 const currentList = computed(() => (listId.value ? lists.byId(listId.value) : undefined));
 const boardMode = ref(false);
@@ -31,10 +32,10 @@ const groupBy = ref("none");
 const showCompleted = ref(false);
 const selectionMode = ref(false);
 const selected = ref<string[]>([]);
-const editorOpen = ref(false);
 const dragId = ref("");
 
 const title = computed(() => {
+  if (isBoardHome.value) return t("nav.todo");
   if (view.value === "list") {
     if (listId.value === "inbox") return t("nav.inbox");
     return currentList.value?.name ?? t("nav.lists");
@@ -77,6 +78,16 @@ async function reload() {
 }
 
 function applyListPreferences() {
+  // 唯一主页：始终以看板展示，列 = 清单（一组一列）。
+  if (isBoardHome.value) {
+    boardMode.value = true;
+    groupBy.value = "list";
+    sortBy.value = settings.values["tasks.defaultSort"] || "manual";
+    showCompleted.value = true;
+    selected.value = [];
+    selectionMode.value = false;
+    return;
+  }
   const list = currentList.value;
   const defaultView = list?.viewMode || settings.defaultView;
   boardMode.value = defaultView === "board";
@@ -190,9 +201,6 @@ async function onDrop(target: Task) {
   await tasks.reorder(ids);
 }
 
-function editList() {
-  if (currentList.value) editorOpen.value = true;
-}
 
 const groups = computed(() => (groupBy.value === "none" ? [] : tasks.groups));
 
@@ -222,13 +230,10 @@ function quickAdd() {
       :can-edit="Boolean(currentList)"
       :can-group="Boolean(listId) || view === 'inbox'"
       @mode="setMode"
-      @calendar="router.push('/calendar')"
-      @quadrant="router.push('/quadrant')"
       @sort="changeSort"
       @group="changeGroup"
       @toggle-completed="toggleCompleted"
       @toggle-selection="toggleSelection"
-      @edit="editList"
       @add="ui.openQuickAdd(listId)"
       @add-group="addGroup"
       @bulk-complete="bulkComplete"
@@ -261,7 +266,6 @@ function quickAdd() {
         @drop="onDrop"
       />
     </div>
-    <ListEditorModal :open="editorOpen" :editing="currentList" kind="list" @close="editorOpen = false" />
   </div>
 </template>
 

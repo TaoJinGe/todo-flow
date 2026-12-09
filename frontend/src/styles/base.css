@@ -163,6 +163,7 @@ ul {
 .checkbox {
   width: 18px;
   height: 18px;
+  box-sizing: border-box;
   /* 圆角方形，与 logo 的方形圆角一致 */
   border-radius: 5px;
   border: 1.5px solid var(--border-strong);

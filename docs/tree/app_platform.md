@@ -21,7 +21,7 @@ app/platform/secret_other.go —— 非 Windows 明文受限权限回退实现�
 app/platform/shortcuts.go —— 全局快捷键定义、注册、校验与失败回滚（影响快捷键可用性）（关联 FLOW_ID：SHORTCUT_REGISTER_001）
 app/platform/state.go —— 窗口位置/尺寸状态持久化与多屏可见性校正（影响窗口恢复）
 app/platform/status.go —— 运行时状态文件 runtime-status.json 写入（影响运维与自检）
-app/platform/tray.go —— 系统托盘创建、菜单重建与可用性判断（影响托盘入口）（关联 FLOW_ID：TRAY_MENU_001）
+app/platform/tray.go —— 系统托盘：图标/提示/菜单与语言重建；语言未变时不重建（避免启动时重复创建导致出现两个托盘图标）（影响托盘行为）
 app/platform/dnd_test.go —— 免打扰时段判断单元测试，覆盖跨午夜与非法输入（影响通知静默逻辑回归）
 app/platform/open_windows.go —— Windows ShellExecuteW 打开实现（影响命令注入防护）
 app/platform/open_other.go —— macOS/Linux 直接 exec 打开实现（影响命令注入防护）

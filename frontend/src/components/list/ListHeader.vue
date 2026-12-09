@@ -18,8 +18,6 @@ defineProps<{
 
 const emit = defineEmits<{
   mode: [mode: "list" | "board"];
-  calendar: [];
-  quadrant: [];
   sort: [value: string];
   group: [value: string];
   toggleCompleted: [];
@@ -69,12 +67,6 @@ function submitGroup() {
         </button>
         <button type="button" :class="{ active: boardMode }" :title="t('view.board')" @click="emit('mode', 'board')">
           <AppIcon name="board" :size="15" />
-        </button>
-        <button type="button" :title="t('view.calendar')" @click="emit('calendar')">
-          <AppIcon name="calendar" :size="15" />
-        </button>
-        <button type="button" :title="t('view.quadrant')" @click="emit('quadrant')">
-          <AppIcon name="grid" :size="15" />
         </button>
       </div>
       <select v-if="!boardMode" class="mini" :value="sortBy" :title="t('view.sort')" @change="emit('sort', ($event.target as HTMLSelectElement).value)">

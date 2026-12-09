@@ -1,4 +1,4 @@
-﻿# 安装程序自定义文案（五语言）
+# 安装程序自定义文案（五语言）
 #
 # 职责：集中维护本安装器自有界面的多语言字符串，不包含 MUI 自带页面文案。
 # 使用方：project.nsi（MUI 语言声明之后）、install_dir_page.nsh（页面函数）。
@@ -99,6 +99,14 @@
     " MB" \
     " MB" \
     " MB"
+
+# 完成页“运行程序”勾选框文案
+!insertmacro TF_LANG_STRING TF_FINISH_RUN \
+    "立即运行 Todo Flow" \
+    "立即執行 Todo Flow" \
+    "Run Todo Flow now" \
+    "Todo Flow を今すぐ実行する" \
+    "Ejecutar Todo Flow ahora"
 
 # 运行时安装 WebView2 的明细文案
 !insertmacro TF_LANG_STRING TF_WEBVIEW2 \

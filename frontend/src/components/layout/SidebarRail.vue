@@ -1,27 +1,24 @@
 <script setup lang="ts">
+// 最左侧图标栏：唯一主页（待办）+ 底部已完成/回收站/设置。
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { useUiStore } from "../../stores/ui";
 import AppIcon from "../common/AppIcon.vue";
 import AppLogo from "../common/AppLogo.vue";
 
 const route = useRoute();
 const router = useRouter();
-const ui = useUiStore();
 const { t } = useI18n();
 
-const items = computed(() => [
-  { path: "/today", icon: "today", label: t("nav.today") },
-  { path: "/inbox", icon: "inbox", label: t("nav.inbox") },
-  { path: "/calendar", icon: "calendar", label: t("nav.calendar") },
-  { path: "/quadrant", icon: "grid", label: t("nav.quadrant") },
-  { path: "/focus", icon: "focus", label: t("nav.focus") },
-  { path: "/habits", icon: "habit", label: t("nav.habits") },
-  { path: "/stats", icon: "chart", label: t("nav.stats") },
+const items = computed(() => [{ path: "/", icon: "board", label: t("nav.todo") }]);
+const bottom = computed(() => [
+  { path: "/completed", icon: "check", label: t("nav.completed") },
+  { path: "/trash", icon: "trash", label: t("nav.trash") },
+  { path: "/settings/general", icon: "settings", label: t("nav.settings") },
 ]);
 
 function isActive(path: string) {
+  if (path === "/") return route.path === "/";
   return route.path === path || route.path.startsWith(`${path}/`);
 }
 
@@ -32,9 +29,9 @@ function go(path: string) {
 
 <template>
   <nav class="rail">
-    <button type="button" class="brand" :title="t('nav.expandSidebar')" @click="ui.toggleSidebar()">
+    <div class="brand" :title="t('nav.todo')" @click="go('/')">
       <AppLogo :size="30" />
-    </button>
+    </div>
     <button
       v-for="item in items"
       :key="item.path"
@@ -48,8 +45,17 @@ function go(path: string) {
       <AppIcon :name="item.icon" :size="19" />
     </button>
     <div class="spacer" />
-    <button type="button" class="rail-item" :title="t('nav.settings')" @click="router.push('/settings/general')">
-      <AppIcon name="settings" :size="19" />
+    <button
+      v-for="item in bottom"
+      :key="item.path"
+      type="button"
+      class="rail-item"
+      :class="{ active: isActive(item.path) }"
+      :title="item.label"
+      :aria-label="item.label"
+      @click="go(item.path)"
+    >
+      <AppIcon :name="item.icon" :size="19" />
     </button>
   </nav>
 </template>
@@ -76,6 +82,7 @@ function go(path: string) {
   justify-content: center;
   margin-bottom: 8px;
   padding: 0;
+  cursor: pointer;
 }
 .rail-item {
   position: relative;

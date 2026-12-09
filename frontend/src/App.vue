@@ -8,7 +8,6 @@ import { useSettingsStore, errorText } from "./stores/settings";
 import { useSyncStore } from "./stores/sync";
 import { isWeb } from "./platform";
 import { useAppBootstrap } from "./composables/useAppBootstrap";
-import AppSidebar from "./components/layout/AppSidebar.vue";
 import SidebarRail from "./components/layout/SidebarRail.vue";
 import TopBar from "./components/layout/TopBar.vue";
 import TaskDetailPanel from "./components/task/TaskDetailPanel.vue";
@@ -51,28 +50,10 @@ const showDetail = computed(
   () => settings.values["appearance.detailVisible"] !== "false" && Boolean(tasks.selectedId),
 );
 const layoutStyle = computed(() => ({
-  gridTemplateColumns: `50px ${ui.sidebarVisible ? 245 : 0}px 1fr 0px`,
+  gridTemplateColumns: `50px 1fr`,
 }));
 
-function startResize(kind: "sidebar" | "detail", event: PointerEvent) {
-  event.preventDefault();
-  const startX = event.clientX;
-  const startValue = kind === "sidebar" ? ui.sidebarWidth : ui.detailWidth;
-  const onMove = (moveEvent: PointerEvent) => {
-    const delta = kind === "sidebar" ? moveEvent.clientX - startX : startX - moveEvent.clientX;
-    if (kind === "sidebar") ui.setSidebarWidth(startValue + delta);
-    else ui.setDetailWidth(startValue + delta);
-  };
-  const onUp = () => {
-    window.removeEventListener("pointermove", onMove);
-    window.removeEventListener("pointerup", onUp);
-  };
-  window.addEventListener("pointermove", onMove);
-  window.addEventListener("pointerup", onUp);
-}
-
 const pageTitle = computed(() => {
-  if (route.name === "list") return t("nav.lists");
   const key = String(route.meta.title ?? "");
   return key ? t(key) : "";
 });
@@ -83,12 +64,6 @@ const pageTitle = computed(() => {
   <WebLoginView v-else-if="showLogin" />
   <div v-else class="app" :style="layoutStyle">
     <SidebarRail />
-    <AppSidebar v-show="ui.sidebarVisible" />
-    <div
-      v-if="ui.sidebarVisible"
-      class="mobile-backdrop"
-      @click="ui.toggleSidebar()"
-    />
     <main class="main">
       <TopBar :title="pageTitle" />
       <div class="content">
@@ -107,88 +82,17 @@ const pageTitle = computed(() => {
 .app {
   display: grid;
   height: 100%;
+  grid-template-columns: 50px 1fr;
   grid-template-rows: 100%;
   overflow: hidden;
-  transition: grid-template-columns var(--motion, 0.15s) ease;
 }
 .main {
   display: flex;
   flex-direction: column;
   min-width: 0;
   background: var(--bg);
-  grid-column: 3;
-  grid-row: 1;
-}
-.app :deep(.sidebar) {
   grid-column: 2;
   grid-row: 1;
-}
-.app :deep(.panel) {
-  grid-column: 4;
-  grid-row: 1;
-}
-.content {
-  flex: 1;
-  min-height: 0;
   overflow: hidden;
-}
-.resizer {
-  width: 4px;
-  cursor: col-resize;
-  background: transparent;
-  margin: 0 -2px;
-  z-index: 5;
-  grid-row: 1;
-}
-.resizer.left {
-  grid-column: 1;
-  justify-self: end;
-}
-.resizer.right {
-  grid-column: 3;
-  justify-self: start;
-}
-.resizer:hover {
-  background: color-mix(in srgb, var(--accent) 40%, transparent);
-}
-.boot {
-  height: 100%;
-  background: var(--bg);
-}
-.mobile-backdrop {
-  display: none;
-}
-
-/* 窄屏（浏览器/小窗口）：侧栏变抽屉、详情栏全屏覆盖，看板自身横向滚动。 */
-@media (max-width: 900px) {
-  .app {
-    grid-template-columns: 50px 0 minmax(0, 1fr) 0 !important;
-  }
-  .resizer {
-    display: none;
-  }
-  .mobile-backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 35;
-    background: rgba(0, 0, 0, 0.36);
-  }
-  .app :deep(.sidebar) {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 50px;
-    width: min(280px, calc(100vw - 50px));
-    z-index: 40;
-    box-shadow: var(--shadow-md);
-  }
-  .app :deep(.panel) {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    z-index: 45;
-    border-left: none;
-  }
 }
 </style>
