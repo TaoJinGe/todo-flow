@@ -3,7 +3,7 @@
 > 生成时间：2026-12-07（Asia/Shanghai）
 > 仓库：`C:\Users\Administrator\Desktop\project\todo-flow`
 > GitHub：`https://github.com/TaoJinGe/todo-flow`（公开）
-> 首个正式版本：`v0.1.0`（2026-12-08 发布，见 `docs/releases/v0.1.0/`）
+> 首个正式版本：`v0.1.0`（2026-12-08 发布），安装程序改造版 `v0.1.1`（2026-12-09 发布），说明见 `docs/releases/`
 > 最新提交：以仓库 HEAD 为准（发布对应提交 `bf24a81`）
 > 当前状态：功能与验证完成，GitHub Actions 云端 CI 全绿（5/5），v0.1.0 已发布；仅 Docker 容器实跑与 macOS/Linux/ARM64 实机运行仍受外部条件限制。
 > 安全/完整性未完成项与回归清单见 `docs/known-issues.md`。
@@ -352,4 +352,4 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 英文：语言页选 English 后以 `/TF_LANG=1033` 重启，标题变为 `Todo Flow Setup`、按钮 `Back/Next/Cancel`、目录页为 `Choose Install Location`。
 - 安装：静默 `/S` 落到 `C:\Program Files (x86)\Todo Flow\todoflow.exe`（18,250,240 B），注册表 `DisplayName=Todo Flow`、`DisplayVersion=0.1.0`、`InstallLocation` 正确，开始菜单与公共桌面快捷方式生成。
 - 卸载：静默卸载后目录、注册表、快捷方式全部清除（此前会残留空目录，已修）。
-- 未做的事：安装包未做代码签名（仍如实标注未签名）；`v0.1.0` 已发布的附件未替换，本改动进入下一个版本。
+- 未做的事：安装包未做代码签名（仍如实标注未签名）；本次改造随 `v0.1.1` 正式发布（2026-12-09），`v0.1.0` 的附件保持原样未替换。

@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.1.1](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.1.1) | 2026-12-09 | 安装程序改造：五语言可选、安装盘符下拉、默认 `C:\Program Files (x86)\Todo Flow`、修复卸载残留空目录；桌面端功能与 v0.1.0 一致 |
 | [v0.1.0](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.1.0) | 2026-12-08 | 首个正式版本：Windows x64 安装版/绿色版、服务端 Windows/Linux 二进制、SHA-256 校验清单；说明见 `docs/releases/v0.1.0/` |
 
 ## 约定
