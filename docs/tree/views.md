@@ -2,7 +2,7 @@
 
 > 覆盖页面级视图。修改影响路由页面整体行为（`views/settings/` 另有独立 TREE_MAP）。
 
-frontend/src/views/ListView.vue —— 列表视图：今天/收件箱/清单/已完成等视图的任务列表与批量操作（影响主工作区）（关联 FLOW_ID：TASK_CREATE_001、TASK_BULK_001）
+frontend/src/views/ListView.vue —— 列表视图：今天/收件箱/清单/已完成等视图的任务列表与批量操作；看板模式下查询始终包含已完成任务（交由每列底部折叠展示）（影响主工作区）（关联 FLOW_ID：TASK_CREATE_001、TASK_BULK_001）
 frontend/src/views/CalendarView.vue —— 日历页：视图切换、日期导航与任务排期（影响日历页）（关联 FLOW_ID：CALENDAR_LOAD_001）
 frontend/src/views/QuadrantView.vue —— 四象限页：任务按优先级归类与拖拽（影响四象限页）（关联 FLOW_ID：QUADRANT_LOAD_001）
 frontend/src/views/FocusView.vue —— 专注页：计时、任务选择、历史与统计（影响专注页）（关联 FLOW_ID：FOCUS_TIMER_001）

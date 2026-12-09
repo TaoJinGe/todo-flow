@@ -114,7 +114,8 @@ const query = computed<TaskQuery>(() =>
   taskQuery({
     view: props.view,
     listId: props.listId || (props.view === "inbox" ? "inbox" : ""),
-    includeCompleted: props.showCompleted,
+    // 看板始终取回已完成任务，由每列收进底部折叠区（不在待办里混排）
+    includeCompleted: true,
     completedOnly: props.view === "completed",
     sortBy: props.sortBy,
     groupBy: props.groupBy,

@@ -28,17 +28,29 @@ func buildTaskWhere(q model.TaskQuery) (string, []any) {
 			clauses = append(clauses, "status = 'todo'")
 		}
 	case "inbox":
-		clauses = append(clauses, "list_id = ?", "status = 'todo'")
+		clauses = append(clauses, "list_id = ?")
 		args = append(args, model.ListInbox)
+		if !q.IncludeCompleted {
+			clauses = append(clauses, "status = 'todo'")
+		}
 	case "today":
-		clauses = append(clauses, "due_date <> ''", "due_date <= ?", "status = 'todo'")
+		clauses = append(clauses, "due_date <> ''", "due_date <= ?")
 		args = append(args, util.Today())
+		if !q.IncludeCompleted {
+			clauses = append(clauses, "status = 'todo'")
+		}
 	case "tomorrow":
-		clauses = append(clauses, "due_date = ?", "status = 'todo'")
+		clauses = append(clauses, "due_date = ?")
 		args = append(args, util.Tomorrow())
+		if !q.IncludeCompleted {
+			clauses = append(clauses, "status = 'todo'")
+		}
 	case "next7":
-		clauses = append(clauses, "due_date <> ''", "due_date >= ?", "due_date <= ?", "status = 'todo'")
+		clauses = append(clauses, "due_date <> ''", "due_date >= ?", "due_date <= ?")
 		args = append(args, util.Today(), util.AddDays(util.Today(), 6))
+		if !q.IncludeCompleted {
+			clauses = append(clauses, "status = 'todo'")
+		}
 	case "list":
 		clauses = append(clauses, "list_id = ?")
 		args = append(args, q.ListID)

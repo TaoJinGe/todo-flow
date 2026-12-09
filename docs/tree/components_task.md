@@ -3,7 +3,7 @@
 > 覆盖任务组件：详情、卡片、行、子任务、提醒、附件与快速添加。修改影响任务全链路 UI。
 
 frontend/src/components/task/TaskDetail.vue —— 任务详情主体：标题、日期、标签、子任务、备注与提醒组合（影响任务编辑全流程）（关联 FLOW_ID：TASK_UPDATE_001）
-frontend/src/components/task/TaskDetailPanel.vue —— 详情面板外壳，按选中任务挂载详情（影响右侧详情栏）（关联 FLOW_ID：TASK_UPDATE_001）
+frontend/src/components/task/TaskDetailPanel.vue —— 任务详情浮窗外壳：居中弹窗 + 半透明遮罩，Esc/点遮罩/关闭按钮关闭（影响任务详情交互）（关联 FLOW_ID：TASK_UPDATE_001）
 frontend/src/components/task/DetailTitle.vue —— 详情标题编辑与完成勾选（影响任务标题保存）（关联 FLOW_ID：TASK_UPDATE_001）
 frontend/src/components/task/DetailSchedule.vue —— 详情日期/时间/重复规则设置（影响任务排期）（关联 FLOW_ID：TASK_UPDATE_001、TASK_REPEAT_001）
 frontend/src/components/task/NotesEditor.vue —— Markdown 备注编辑器与预览（影响任务备注）（关联 FLOW_ID：TASK_UPDATE_001）

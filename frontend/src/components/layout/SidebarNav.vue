@@ -20,11 +20,8 @@ interface NavItem {
 }
 
 const primary = computed<NavItem[]>(() => [
-  { path: "/today", label: t("nav.today"), icon: "today", countKey: "today" },
-  { path: "/next7", label: t("nav.next7"), icon: "calendar", countKey: "next7" },
-  { path: "/inbox", label: t("nav.inbox"), icon: "inbox", countKey: "inbox" },
-  { path: "/tomorrow", label: t("nav.tomorrow"), icon: "calendar", countKey: "tomorrow" },
-  { path: "/all", label: t("nav.all"), icon: "list", countKey: "all" },
+  // 侧栏只保留一个总入口：全部待办
+  { path: "/all", label: t("nav.todo"), icon: "check", countKey: "all" },
 ]);
 
 const active = (path: string) => route.path === path;

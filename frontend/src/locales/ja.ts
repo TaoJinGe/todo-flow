@@ -66,6 +66,7 @@ export default {
     tomorrow: "明日",
     next7: "今後7日間",
     all: "すべてのタスク",
+    todo: "タスク",
     completed: "完了済み",
     trash: "ゴミ箱",
     calendar: "カレンダー",

@@ -66,6 +66,7 @@ export default {
     tomorrow: "Mañana",
     next7: "Próximos 7 días",
     all: "Todas las tareas",
+    todo: "Tareas",
     completed: "Completadas",
     trash: "Papelera",
     calendar: "Calendario",

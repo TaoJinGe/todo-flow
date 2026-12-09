@@ -66,6 +66,7 @@ export default {
     tomorrow: "明天",
     next7: "最近七天",
     all: "全部任務",
+    todo: "待辦",
     completed: "已完成",
     trash: "回收筒",
     calendar: "行事曆",

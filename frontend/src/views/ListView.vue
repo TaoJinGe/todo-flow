@@ -54,7 +54,7 @@ const query = computed<TaskQuery>(() => {
   if (currentList.value?.kind === "smart") {
     const base = taskQuery({
       view: "all",
-      includeCompleted: showCompleted.value,
+      includeCompleted: boardMode.value ? true : showCompleted.value,
       sortBy: sortBy.value,
       groupBy: groupBy.value,
       limit: 3000,
@@ -64,7 +64,7 @@ const query = computed<TaskQuery>(() => {
   return taskQuery({
     view: view.value,
     listId: listId.value || (view.value === "inbox" ? "inbox" : ""),
-    includeCompleted: showCompleted.value,
+    includeCompleted: boardMode.value ? true : showCompleted.value,
     completedOnly: view.value === "completed",
     sortBy: sortBy.value,
     groupBy: groupBy.value,

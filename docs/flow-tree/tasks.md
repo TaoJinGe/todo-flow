@@ -23,7 +23,7 @@
 ## TASK_UPDATE_001
 - FLOW_ID：TASK_UPDATE_001
 - 功能名称：在详情面板编辑任务标题、日期、优先级、清单、象限、标签与备注
-- 入口页面：任意页面点击任务后右侧详情面板。
+- 入口页面：任意页面点击任务后弹出的任务详情浮窗（居中 + 遮罩）。
 - 触发点：DetailTitle 失焦/回车；DetailSchedule 的日期、时间、优先级、清单、象限控件变更；NotesEditor 输入 500ms 防抖/失焦；TagPicker 勾选。
 - 前端文件：`frontend/src/components/task/TaskDetail.vue`、`DetailTitle.vue`、`DetailSchedule.vue`、`NotesEditor.vue`、`TagPicker.vue`、`frontend/src/stores/tasks.ts`。
 - 前端函数或事件：`saveTitle()`、`setDate()`、`setTime()`、`clearDate()`、`toggleAllDay()`、`setPriority()`、`setQuadrant()`、`updateTags()`、`scheduleSave()`/`save()`、`tasksStore.update()`/`patch()`。

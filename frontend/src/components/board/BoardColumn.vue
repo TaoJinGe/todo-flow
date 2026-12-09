@@ -10,11 +10,12 @@ const props = withDefaults(
     column: TaskGroup;
     width: number;
     showCount: boolean;
+    showCompleted?: boolean;
     draggableColumn?: boolean;
     collapsed?: boolean;
     sectionMode?: boolean;
   }>(),
-  { showCount: true, draggableColumn: false, collapsed: false, sectionMode: false },
+  { showCount: true, showCompleted: false, draggableColumn: false, collapsed: false, sectionMode: false },
 );
 const emit = defineEmits<{
   dragStart: [taskId: string];
@@ -77,6 +78,15 @@ const label = computed(() => {
 });
 
 const visibleTasks = computed(() => props.column.tasks ?? []);
+// 已完成任务不混在待办里，收进分组底部的折叠区；按完成时间倒序，最多展示 20 条
+const activeTasks = computed(() => visibleTasks.value.filter((task) => task.status !== "done"));
+const allDoneTasks = computed(() =>
+  visibleTasks.value
+    .filter((task) => task.status === "done")
+    .sort((a, b) => String(b.completedAt ?? "").localeCompare(String(a.completedAt ?? ""))),
+);
+const doneTasks = computed(() => allDoneTasks.value.slice(0, 20));
+const doneOpen = ref(false);
 
 async function beginAdd() {
   adding.value = true;
@@ -163,7 +173,7 @@ function onColumnDrop(event: DragEvent) {
         />
       </span>
       <span v-else-if="!props.collapsed" class="name text-truncate">{{ label }}</span>
-      <span v-if="!props.collapsed && showCount" class="count">{{ visibleTasks.length }}</span>
+      <span v-if="!props.collapsed && showCount" class="count">{{ activeTasks.length }}</span>
       <div v-if="!props.collapsed && sectionMode && column.key !== 'ungrouped'" class="col-menu-wrap" @click.stop>
         <button type="button" class="more" :title="t('common.more')" @click="menuOpen = !menuOpen">
           <AppIcon name="more" :size="15" />
@@ -190,7 +200,7 @@ function onColumnDrop(event: DragEvent) {
         />
       </div>
       <div
-        v-for="task in visibleTasks"
+        v-for="task in activeTasks"
         :key="task.id"
         class="drag-item"
       >
@@ -200,10 +210,26 @@ function onColumnDrop(event: DragEvent) {
           @select="emit('select', task.id)"
         />
       </div>
-      <p v-if="visibleTasks.length === 0 && !adding" class="empty-col">{{ t("board.emptyColumn") }}</p>
+      <p v-if="activeTasks.length === 0 && !adding && allDoneTasks.length === 0" class="empty-col">{{ t("board.emptyColumn") }}</p>
       <button v-if="!adding" type="button" class="add-row" @click="beginAdd">
         <AppIcon name="plus" :size="14" /> {{ t("board.addTask") }}
       </button>
+      <div v-if="allDoneTasks.length > 0" class="done-block">
+        <button type="button" class="done-toggle" @click="doneOpen = !doneOpen">
+          <AppIcon :name="doneOpen ? 'chevronDown' : 'chevronRight'" :size="12" />
+          <span>{{ t("nav.completed") }}</span>
+          <span class="done-count">{{ allDoneTasks.length }}</span>
+        </button>
+        <template v-if="doneOpen">
+          <div v-for="task in doneTasks" :key="task.id" class="drag-item done-item">
+            <TaskCard
+              :task="task"
+              @toggle="emit('toggle', task.id)"
+              @select="emit('select', task.id)"
+            />
+          </div>
+        </template>
+      </div>
     </div>
   </section>
 </template>
@@ -295,6 +321,33 @@ function onColumnDrop(event: DragEvent) {
 .add-row:hover {
   background: var(--bg-hover);
   color: var(--text-secondary);
+}
+.done-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+.done-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 4px 2px;
+  text-align: left;
+}
+.done-toggle:hover {
+  color: var(--text-secondary);
+}
+.done-count {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.done-item {
+  cursor: pointer;
 }
 </style>
 <style scoped>
