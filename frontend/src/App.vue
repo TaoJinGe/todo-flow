@@ -14,6 +14,7 @@ import TaskDetailPanel from "./components/task/TaskDetailPanel.vue";
 import QuickAddModal from "./components/task/QuickAddModal.vue";
 import ToastHost from "./components/common/ToastHost.vue";
 import ConfirmDialog from "./components/common/ConfirmDialog.vue";
+import TaskContextMenu from "./components/task/TaskContextMenu.vue";
 import WebSyncStatus from "./components/web/WebSyncStatus.vue";
 import WebLoginView from "./views/web/WebLoginView.vue";
 
@@ -74,6 +75,7 @@ const pageTitle = computed(() => {
     <QuickAddModal />
     <ToastHost />
     <ConfirmDialog />
+    <TaskContextMenu />
     <WebSyncStatus v-if="isWeb" />
   </div>
 </template>

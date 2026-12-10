@@ -98,3 +98,8 @@ docs/releases/v0.2.13/README.en.md —— v0.2.13 English release notes (publish
 docs/releases/v0.2.13/README.es.md —— v0.2.13 notas de versión en español (publicadas)
 docs/releases/v0.2.13/README.zh-TW.md —— v0.2.13 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.13/README.ja.md —— v0.2.13 日本語リリースノート（公開済み）
+docs/releases/v0.2.14/README.md —— v0.2.14 简体中文发布说明：右键菜单与列标题改名（已发布）
+docs/releases/v0.2.14/README.en.md —— v0.2.14 English release notes (published)
+docs/releases/v0.2.14/README.es.md —— v0.2.14 notas de versión en español (publicadas)
+docs/releases/v0.2.14/README.zh-TW.md —— v0.2.14 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.14/README.ja.md —— v0.2.14 日本語リリースノート（公開済み）

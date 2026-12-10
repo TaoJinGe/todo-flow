@@ -7,12 +7,14 @@ import { isOverdue } from "../../utils/date";
 import TaskCheckbox from "./TaskCheckbox.vue";
 import DueDateChip from "./DueDateChip.vue";
 import AppIcon from "../common/AppIcon.vue";
+import { useTaskMenu } from "../../composables/useTaskMenu";
 
 const props = defineProps<{ task: Task; selected?: boolean }>();
 const emit = defineEmits<{ toggle: []; select: [] }>();
 
 const { t } = useI18n();
 const settings = useSettingsStore();
+const menu = useTaskMenu();
 
 const done = computed(() => props.task.status === "done");
 const overdue = computed(() => isOverdue(props.task));
@@ -30,6 +32,7 @@ const fields = computed(() => settings.cardFields);
     :aria-label="task.title"
     @click="emit('select')"
     @keydown.enter.prevent="emit('select')"
+    @contextmenu.prevent="menu.open(task, $event)"
     @keydown.space.prevent="emit('select')"
   >
     <TaskCheckbox :done="done" :title="t('task.complete')" @toggle="emit('toggle')" />

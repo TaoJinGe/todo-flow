@@ -8,7 +8,8 @@
   /* 与看板列同宽，视觉上就是“再加一列” */
   flex: none;
   width: 282px;
-  padding: 32px 8px 0;
+  /* 与各列标题同一行：不加顶部偏移 */
+  padding: 0 8px;
 }
 .scroller {
   display: flex;
@@ -25,7 +26,8 @@
   align-items: center;
   gap: 6px;
   width: 100%;
-  height: 32px;
+  /* 与列头同高，落在标题那一行 */
+  height: 30px;
   padding: 0 9px;
   border-radius: 8px;
   font-size: 12px;
@@ -39,7 +41,7 @@
 }
 .group-input {
   width: 100%;
-  height: 32px;
+  height: 30px;
   padding: 0 9px;
   border-radius: 8px;
   font-size: 12px;

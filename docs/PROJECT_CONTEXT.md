@@ -469,3 +469,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 「添加分组」整条化：较宽 266×32、浅底细描边、与各列「添加任务」同一水平线（`.add-column` 上下 padding 32px/8px）。
 - 修复 `BoardView` 未导入 `AppIcon` 导致 `<appicon>` 未知标签、加号图标从未显示的问题。
 - 撤销整列 `:hover` 背景（理解错了滴答清单）：列背景恒透明，悬停只作用于 `.card:hover` 与两条 add 条。
+## 34. 任务右键菜单与列标题改名（2026-12-11，v0.2.14）
+
+- 新增 `composables/useTaskMenu.ts`（模块级单例 state）与 `components/task/TaskContextMenu.vue`（Teleport 到 body、贴边内收、Esc/外点关闭）；`TaskCard`、`TaskRow` 加 `@contextmenu.prevent="menu.open(task, $event)"`，`App.vue` 挂载菜单。
+- 菜单项只用真实支持的能力：优先级旗标（5/3/1/0）、今天/明天、清除日期、移动到清单（内联子菜单）、完成/取消完成、复制任务、任务详情、删除（二次确认）。文案全部复用既有 i18n 键，无新增翻译。
+- 列标题改名：`BoardColumn` 新增 `listMode` 属性，`canRename = (sectionMode || listMode) && key !== 'ungrouped'`；`BoardView.renameSection` 按 `groupBy === 'list'` 路由到 `lists.update`，否则 `tasks.renameSection`。
+- 「添加分组」移到列标题那一行：`.add-column` 去顶部偏移，按钮与输入框高度 32 → 30，与 `.col-head` 对齐（实测 y=92 h=30）。

@@ -14,8 +14,9 @@ const props = withDefaults(
     draggableColumn?: boolean;
     collapsed?: boolean;
     sectionMode?: boolean;
+    listMode?: boolean;
   }>(),
-  { showCount: true, showCompleted: false, draggableColumn: false, collapsed: false, sectionMode: false },
+  { showCount: true, showCompleted: false, draggableColumn: false, collapsed: false, sectionMode: false, listMode: false },
 );
 const emit = defineEmits<{
   dragStart: [taskId: string];
@@ -40,7 +41,7 @@ const renaming = ref(false);
 const nameDraft = ref("");
 
 // 只有真实分组（非系统分组）才允许改名
-const canRename = computed(() => props.sectionMode && props.column.key !== "ungrouped");
+const canRename = computed(() => (props.sectionMode || props.listMode) && props.column.key !== "ungrouped");
 
 async function beginRename() {
   if (!canRename.value) return;

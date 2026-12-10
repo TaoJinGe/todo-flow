@@ -104,7 +104,12 @@ async function submitGroup() {
 const canAddGroup = computed(() => props.groupBy === "list" || (props.groupBy === "section" && hasSectionList.value));
 
 async function renameSection(id: string, name: string) {
-  await tasks.renameSection(id, name);
+  // 按清单分组时列标题就是清单名，改的是清单；按分组时改的是分组（section）。
+  if (props.groupBy === "list") {
+    await lists.update(listInput({ id, name }));
+  } else {
+    await tasks.renameSection(id, name);
+  }
   await reload();
 }
 
@@ -253,6 +258,7 @@ async function onColumnDrop(targetKey: string) {
         :show-count="settings.showTaskCounts"
         :draggable-column="groupBy === 'list'"
         :section-mode="groupBy === 'section'"
+        :list-mode="groupBy === 'list'"
         :collapsed="Boolean(collapsed[column.key])"
         @drag-start="startDrag"
         @drop-task="dropTo(column.key)"
