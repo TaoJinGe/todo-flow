@@ -73,3 +73,8 @@ docs/releases/v0.2.8/README.en.md —— v0.2.8 English release notes (published
 docs/releases/v0.2.8/README.es.md —— v0.2.8 notas de versión en español (publicadas)
 docs/releases/v0.2.8/README.zh-TW.md —— v0.2.8 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.8/README.ja.md —— v0.2.8 日本語リリースノート（公開済み）
+docs/releases/v0.2.9/README.md —— v0.2.9 简体中文发布说明：日期文案改为具体日期（已发布）
+docs/releases/v0.2.9/README.en.md —— v0.2.9 English release notes (published)
+docs/releases/v0.2.9/README.es.md —— v0.2.9 notas de versión en español (publicadas)
+docs/releases/v0.2.9/README.zh-TW.md —— v0.2.9 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.9/README.ja.md —— v0.2.9 日本語リリースノート（公開済み）

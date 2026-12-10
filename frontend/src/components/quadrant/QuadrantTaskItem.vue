@@ -35,6 +35,7 @@ const dueText = computed(() =>
           overdue: t("common.overdue"),
         },
         timeFormat: timeFormat.value,
+        dateForPast: true,
       })
     : "",
 );

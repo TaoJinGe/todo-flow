@@ -59,16 +59,23 @@ export interface DateLabelOptions {
     overdue: string;
   };
   timeFormat: "12" | "24";
+  /**
+   * 过去日期直接显示具体日期（如「12月7日」），不再显示「昨天 / 已逾期」。
+   * 逾期通过文字变红表达，看板上不需要「已逾期」这种字样。
+   */
+  dateForPast?: boolean;
 }
 
-/** 任务卡片上的日期展示：今天/明天/逾期/N月N日。 */
+/** 任务卡片上的日期展示：今天 / 明天 / 过去日期（可选显示具体日期）/ N月N日。 */
 export function dateLabel(value: string, options: DateLabelOptions): string {
   if (!value) return "";
   const today = todayString();
   if (value === today) return options.labels.today;
   if (value === addDays(today, 1)) return options.labels.tomorrow;
-  if (value === addDays(today, -1)) return options.labels.yesterday;
-  if (value < today) return options.labels.overdue;
+  if (!options.dateForPast) {
+    if (value === addDays(today, -1)) return options.labels.yesterday;
+    if (value < today) return options.labels.overdue;
+  }
   const date = parseDate(value);
   const sameYear = date.getFullYear() === new Date().getFullYear();
   try {

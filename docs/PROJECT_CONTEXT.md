@@ -437,3 +437,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 去掉逾期卡片的左侧红条：`TaskCard` 的 `border-left: 3px var(--danger)` 与 `TaskRow` 的 `inset 3px 0 0` 内阴影全部删除；逾期只靠左下角日期文字变红（实测 `rgb(229,72,77)`）。
 - 「添加任务」改成占满列宽的整条按钮：`styles/board-column.css` 里 `.add-row` 改为 `background: var(--bg-hover)` + 1px 内描边 + 7px 圆角，悬停加深。
 - 验证：CDP 实测卡片左边框 0.8px（普通描边）、无红色投影；添加条背景 `rgb(245,245,245)`。
+## 29. 日期文案改为具体日期（2026-12-10，v0.2.9）
+
+- `dateLabel` 新增 `dateForPast` 选项：为 true 时过去日期（含「昨天」）不再返回「已逾期 / 昨天」，而是格式化成 `M月D日`（跨年带年份）。
+- `DueDateChip` 与 `QuadrantTaskItem` 传入 `dateForPast: true`；逾期仍由 `.due.late` 的红色表达。
+- 「今天 / 明天」保留友好文案；按到期日分组时的列标题（已逾期/今天/明天/最近七天）属于分组名，保持不变。
+- 验证：看板日期胶囊显示 `12月7日` 等具体日期、颜色 `rgb(229,72,77)`，页面文本中不再出现「已逾期」。

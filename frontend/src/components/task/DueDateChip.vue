@@ -28,6 +28,7 @@ const label = computed(() => {
       overdue: t("common.overdue"),
     },
     timeFormat: "24",
+    dateForPast: true,
   });
   if (!props.task.dueTime) return text;
   return `${text} ${formatTime(props.task.dueTime, settings.values["datetime.timeFormat"] === "12" ? "12" : "24")}`;
