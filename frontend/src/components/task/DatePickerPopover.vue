@@ -1,20 +1,18 @@
 <script setup lang="ts">
-// 日期选择器：极简风格浮层，支持「日期 / 时间段」两个页签、快捷选择、日历与重复规则。
+// 日期选择器：极简风格浮层，支持「日期 / 时间段」两个页签、快捷选择、月历与重复规则。
 // 用 Teleport 挂到 body 并按锚点定位，避免被列表/看板的 overflow 裁切。
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
 import { useTasksStore } from "../../stores/tasks";
-import { useSettingsStore } from "../../stores/settings";
-import { addDays, toDateString, todayString } from "../../utils/date";
-import { intlLocale } from "../../i18n";
+import { addDays, todayString } from "../../utils/date";
 import AppIcon from "../common/AppIcon.vue";
+import DateCalendarGrid from "./DateCalendarGrid.vue";
 
 const props = defineProps<{ task: Task; anchor: HTMLElement | null }>();
 const emit = defineEmits<{ close: [] }>();
 
 const tasks = useTasksStore();
-const settings = useSettingsStore();
 const { t } = useI18n();
 
 type Tab = "date" | "range";
@@ -31,39 +29,13 @@ const today = todayString();
 const base = draftDate.value ? new Date(`${draftDate.value}T00:00:00`) : new Date();
 const cursor = ref(new Date(base.getFullYear(), base.getMonth(), 1));
 
-const monthLabel = computed(() =>
-  cursor.value.toLocaleDateString(intlLocale(settings.language), { year: "numeric", month: "long" }),
-);
-const weekdays = computed(() => [
-  t("common.weekdays.sun"),
-  t("common.weekdays.mon"),
-  t("common.weekdays.tue"),
-  t("common.weekdays.wed"),
-  t("common.weekdays.thu"),
-  t("common.weekdays.fri"),
-  t("common.weekdays.sat"),
-]);
-const cells = computed(() => {
-  const year = cursor.value.getFullYear();
-  const month = cursor.value.getMonth();
-  const offset = new Date(year, month, 1).getDay();
-  const total = new Date(year, month + 1, 0).getDate();
-  const out: Array<{ date: string; day: number } | null> = [];
-  for (let i = 0; i < offset; i++) out.push(null);
-  for (let day = 1; day <= total; day++) {
-    out.push({ date: toDateString(new Date(year, month, day)), day });
-  }
-  while (out.length % 7 !== 0) out.push(null);
-  return out;
-});
-
 function place() {
   const el = props.anchor;
   if (!el) return;
   const rect = el.getBoundingClientRect();
   const width = Math.min(304, window.innerWidth - 16);
   const height = panel.value?.offsetHeight || 420;
-  let left = Math.min(Math.max(8, rect.left), window.innerWidth - width - 8);
+  const left = Math.min(Math.max(8, rect.left), window.innerWidth - width - 8);
   let top = rect.bottom + 6;
   if (top + height > window.innerHeight - 8) {
     top = Math.max(8, rect.top - height - 6);
@@ -73,10 +45,6 @@ function place() {
 
 function shift(delta: number) {
   cursor.value = new Date(cursor.value.getFullYear(), cursor.value.getMonth() + delta, 1);
-}
-
-function pick(date: string) {
-  draftDate.value = date;
 }
 
 async function apply() {
@@ -129,15 +97,15 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="quick">
-        <button type="button" :title="t('common.today')" @click="pick(today)">
+        <button type="button" :title="t('common.today')" @click="draftDate = today">
           <AppIcon name="sun" :size="17" />
           <span>{{ t("common.today") }}</span>
         </button>
-        <button type="button" :title="t('common.tomorrow')" @click="pick(addDays(today, 1))">
+        <button type="button" :title="t('common.tomorrow')" @click="draftDate = addDays(today, 1)">
           <AppIcon name="today" :size="17" />
           <span>{{ t("common.tomorrow") }}</span>
         </button>
-        <button type="button" :title="t('task.nextWeek')" @click="pick(addDays(today, 7))">
+        <button type="button" :title="t('task.nextWeek')" @click="draftDate = addDays(today, 7)">
           <AppIcon name="calendar" :size="17" />
           <span>{{ t("task.nextWeek") }}</span>
         </button>
@@ -147,29 +115,7 @@ onBeforeUnmount(() => {
         </button>
       </div>
 
-      <template v-if="tab === 'date'">
-        <header class="month">
-          <button type="button" class="nav" @click="shift(-1)"><AppIcon name="chevronLeft" :size="16" /></button>
-          <strong>{{ monthLabel }}</strong>
-          <button type="button" class="nav" @click="shift(1)"><AppIcon name="chevronRight" :size="16" /></button>
-        </header>
-        <div class="weekdays">
-          <span v-for="label in weekdays" :key="label">{{ label }}</span>
-        </div>
-        <div class="grid">
-          <button
-            v-for="(cell, index) in cells"
-            :key="index"
-            type="button"
-            class="day"
-            :class="{ blank: !cell, today: cell?.date === today, selected: cell?.date === draftDate }"
-            :disabled="!cell"
-            @click="cell && pick(cell.date)"
-          >
-            {{ cell?.day ?? "" }}
-          </button>
-        </div>
-      </template>
+      <DateCalendarGrid v-if="tab === 'date'" :cursor="cursor" :value="draftDate" @pick="draftDate = $event" @shift="shift" />
 
       <div v-else class="range">
         <label class="field">
@@ -269,52 +215,6 @@ onBeforeUnmount(() => {
 .quick button:hover {
   background: var(--bg-hover);
   color: var(--accent);
-}
-.month {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-}
-.nav {
-  width: 26px;
-  height: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-secondary);
-}
-.weekdays,
-.grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-}
-.weekdays span {
-  text-align: center;
-  font-size: 10px;
-  color: var(--text-muted);
-  padding: 2px 0;
-}
-.day {
-  height: 30px;
-  font-size: 12px;
-  border-radius: 6px;
-  color: var(--text);
-}
-.day:hover:not(:disabled) {
-  background: var(--bg-hover);
-}
-.day.today {
-  color: var(--accent);
-  font-weight: 600;
-}
-.day.selected {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-weight: 600;
-}
-.day.blank {
-  visibility: hidden;
 }
 .range {
   display: flex;

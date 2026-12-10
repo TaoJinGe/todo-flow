@@ -423,4 +423,5 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 新增 `DueDateChip`：列表行与看板卡片左下角的日期都可点击，打开同一个选择器；详情里的常驻日期行也复用它。
 - 顺带修复：`AppIcon` 的 SVG 作为 flex 子项会被压扁（日期选择器左右箭头实测宽度只有 4.4px，几乎看不见），统一加 `svg { flex: none }`。
 - 五语言新增 `task.setDate / task.nextWeek / task.pickDate / task.ok / task.clear`。
+- 拆分：月历网格抽到 `DateCalendarGrid.vue`，`DatePickerPopover.vue` 264 行、`DateCalendarGrid.vue` 123 行，均满足 ≤300 行。
 - 验证：看板 47 个日期胶囊；选择「明天」→ 确定后胶囊文案变「明天」且浮层关闭（测试后已把该任务日期还原为 `2026-12-07`，核对无残留）；箭头宽度 4.4px → 16px。

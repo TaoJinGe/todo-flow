@@ -16,5 +16,6 @@ frontend/src/components/task/TaskRow.vue —— 列表任务行：勾选、标�
 frontend/src/components/task/TaskCheckbox.vue —— 任务完成勾选框（影响完成状态切换）（关联 FLOW_ID：TASK_COMPLETE_001）
 frontend/src/components/task/QuickAddModal.vue —— 快速添加弹窗：自然语言解析、清单与日期选择（影响任务创建入口）（关联 FLOW_ID：TASK_CREATE_001）
 frontend/src/components/task/DatePickerPopover.vue —— 统一日期选择器：日期/时间段页签、快捷选择、月历、时间与重复行、确定/清除；Teleport + 固定定位避免被裁切（影响详情与列表行的改期）（关联 FLOW_ID：TASK_UPDATE_001、TASK_REPEAT_001）
+frontend/src/components/task/DateCalendarGrid.vue —— 月历网格：月标题、翻页与日期格（选择状态由父组件持有）（影响日期选择器）（关联 FLOW_ID：TASK_UPDATE_001）
 frontend/src/components/task/DueDateChip.vue —— 可点击到期日期胶囊，列表行与看板卡片共用，点击展开统一选择器（影响改期入口）（关联 FLOW_ID：TASK_UPDATE_001）
 frontend/src/components/task/TimePickerPopover.vue —— 开始/结束时间、全天与快捷时段弹层（影响详情时间设置）
