@@ -3,7 +3,7 @@
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import AppIcon from "../common/AppIcon.vue";
+import RailIcon from "./RailIcon.vue";
 import AppLogo from "../common/AppLogo.vue";
 
 const route = useRoute();
@@ -13,15 +13,15 @@ const { t } = useI18n();
 // 最左侧图标栏：待办看板 + 其余视图入口；底部为 已完成 / 回收站 / 设置。
 // 今日与收集箱页面已移除，看板里已按清单分列展示。
 const items = computed(() => [
-  { path: "/", icon: "board", label: t("nav.todo") },
+  { path: "/", icon: "todo", label: t("nav.todo") },
   { path: "/calendar", icon: "calendar", label: t("nav.calendar") },
-  { path: "/quadrant", icon: "grid", label: t("nav.quadrant") },
+  { path: "/quadrant", icon: "quadrant", label: t("nav.quadrant") },
   { path: "/focus", icon: "focus", label: t("nav.focus") },
-  { path: "/habits", icon: "habit", label: t("nav.habits") },
-  { path: "/stats", icon: "chart", label: t("nav.stats") },
+  { path: "/habits", icon: "habits", label: t("nav.habits") },
+  { path: "/stats", icon: "stats", label: t("nav.stats") },
 ]);
 const bottom = computed(() => [
-  { path: "/completed", icon: "check", label: t("nav.completed") },
+  { path: "/completed", icon: "completed", label: t("nav.completed") },
   { path: "/trash", icon: "trash", label: t("nav.trash") },
   { path: "/settings/general", icon: "settings", label: t("nav.settings") },
 ]);
@@ -68,7 +68,7 @@ function hideTip() {
       @focus="showTip($event, item.label)"
       @blur="hideTip"
     >
-      <AppIcon :name="item.icon" :size="19" />
+      <RailIcon :name="item.icon" :size="21" />
     </button>
     <div class="spacer" />
     <button
@@ -84,7 +84,7 @@ function hideTip() {
       @focus="showTip($event, item.label)"
       @blur="hideTip"
     >
-      <AppIcon :name="item.icon" :size="19" />
+      <RailIcon :name="item.icon" :size="21" />
     </button>
   </nav>
   <Teleport to="body">

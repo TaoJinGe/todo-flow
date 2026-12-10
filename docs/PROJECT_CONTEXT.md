@@ -456,3 +456,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 习惯图标：原来是和「统计」几乎相同的柱状图，改为圆圈打勾（`M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Zm-4.2-9.4 2.7 2.7 5.5-5.6`）。
 - 图标栏悬停提示：原生 `title` 约 1 秒才出现，改为 `Teleport to body` 的自绘气泡（`.rail-tip`，`transition: 0s`），`mouseenter` 即显示，去掉按钮上的 `title` 避免双重提示。
 - 验证：提示 20ms 内出现、`transition-duration=0s`；习惯与统计的 svg path 已不同。
+## 32. 图标栏重绘（2026-12-10，v0.2.12）
+
+- 新增 `frontend/src/components/layout/RailIcon.vue`：图标栏专用图标集（24 栅格、1.6 描边、圆头圆角），每个图标是 `string[]` 多路径，避免与 `AppIcon` 的通用图标互相牵制。
+- 九个图标全部按功能重画：todo（清单+勾）、calendar（装订耳+表头）、quadrant（四格）、focus（同心靶心+中心点）、habits（循环箭头）、stats（基线+三根递增柱）、completed（圆圈勾）、trash（带盖垃圾桶）、settings（齿轮+中心孔）。
+- `SidebarRail` 改用 `RailIcon`，尺寸 19 → 21。
+- 验证：9 个 SVG 宽度属性均为 21，路径数 2–7；放大截图逐个核对形状与含义、无重复。
