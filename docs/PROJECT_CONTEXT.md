@@ -443,3 +443,10 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - `DueDateChip` 与 `QuadrantTaskItem` 传入 `dateForPast: true`；逾期仍由 `.due.late` 的红色表达。
 - 「今天 / 明天」保留友好文案；按到期日分组时的列标题（已逾期/今天/明天/最近七天）属于分组名，保持不变。
 - 验证：看板日期胶囊显示 `12月7日` 等具体日期、颜色 `rgb(229,72,77)`，页面文本中不再出现「已逾期」。
+## 30. 交互与外观优化（2026-12-10，v0.2.10）
+
+- **Shift + 滚轮横滑**：`BoardView` 在 `.scroller` 上以 `{ passive:false }` 注册 wheel，Shift 按下时 `scrollLeft += deltaY` 并阻止默认纵向滚动。
+- **任务栏图标**：根因是 Wails 在 Windows 上把窗口类图标固定为 `IDI_APPLICATION`，且 `windowsApp.setIcon` 是空实现（`Options.Icon` 在 Windows 无效）。新增 `app/platform/window_icon_windows.go`：`EnumWindows` 找到本进程可见的 `WailsWebviewWindow`，用 `ExtractIconExW` 从 exe 取图标，`WM_SETICON` 设大/小图标；同时 `SetCurrentProcessExplicitAppUserModelID("com.todoflow.app")`。非 Windows 用 `window_icon_other.go` 空实现。
+- **Logo 同源**：`AppLogo.vue` 改为直接引用 `frontend/src/assets/logo.svg`（打包内联为 data URI）；`build/appicon.icon/Assets/wails_icon_vector.svg` 从 Wails 模板「W」替换为本项目 logo。
+- **侧栏贴顶 + 去重复标题**：`SidebarRail` 去掉 `border-right` 与顶部内距；`TopBar` 去底色与分隔线；`ListHeader` 删除 `<h2>` 与 `title` 属性，页面标题只保留顶部一处。
+- 验证：Shift+滚轮 `scrollLeft 0→200→80`，不按 Shift 保持 0；图标栏 `x=0,y=0` 且高度等于窗口高度；`.view-head h2` 数量 0；`WM_GETICON(ICON_BIG)` 非零。

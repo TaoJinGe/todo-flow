@@ -77,9 +77,8 @@ function go(path: string) {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 10px 0 12px;
+  padding: 8px 0 12px;
   background: var(--bg-sidebar);
-  border-right: 1px solid #f0f0f0;
   z-index: 75;
 }
 .brand {

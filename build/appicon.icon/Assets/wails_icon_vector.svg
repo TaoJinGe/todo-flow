@@ -1,9 +1,31 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg width="100%" height="100%" viewBox="0 0 583 533" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
-    <g transform="matrix(1,0,0,1,-246,-251)">
-        <g id="Ebene1">
-            <path d="M246,251L265,784L401,784L506,450L507,450L505,784L641,784L829,251L682,251L596,567L595,567L596,251L478,251L378,568L391,251L246,251Z"/>
-        </g>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Todo Flow">
+  <defs>
+    <linearGradient id="tfBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5A97FF" />
+      <stop offset="0.55" stop-color="#2F6BFF" />
+      <stop offset="1" stop-color="#1B45C9" />
+    </linearGradient>
+    <linearGradient id="tfGloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.24" />
+      <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect x="48" y="48" width="928" height="928" rx="228" fill="url(#tfBlue)" />
+  <rect x="48" y="48" width="928" height="928" rx="228" fill="url(#tfGloss)" />
+  <path
+    d="M 262 792 C 430 848 612 812 754 688"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-opacity="0.3"
+    stroke-width="46"
+    stroke-linecap="round"
+  />
+  <path
+    d="M 306 510 L 452 656 C 466 670 488 670 502 656 L 742 386"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="116"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
 </svg>

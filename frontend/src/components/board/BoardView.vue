@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 看板视图：列由后端 Groups 接口返回，拖拽写库。
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useTasksStore } from "../../stores/tasks";
 import { useSettingsStore } from "../../stores/settings";
@@ -134,6 +134,23 @@ const query = computed<TaskQuery>(() =>
 async function reload() {
   await tasks.load(query.value, "groups");
 }
+
+// Shift + 滚轮 = 横向滚动：向下滚内容往左走（看更右边），向上滚往右走。
+// 单独注册以拿到 passive:false，才能阻止页面纵向滚动。
+function onScrollerWheel(event: WheelEvent) {
+  if (!event.shiftKey) return;
+  const el = scroller.value;
+  if (!el) return;
+  event.preventDefault();
+  el.scrollLeft += event.deltaY;
+}
+
+onMounted(() => {
+  scroller.value?.addEventListener("wheel", onScrollerWheel, { passive: false });
+});
+onBeforeUnmount(() => {
+  scroller.value?.removeEventListener("wheel", onScrollerWheel);
+});
 
 onMounted(reload);
 watch(query, reload, { deep: true });

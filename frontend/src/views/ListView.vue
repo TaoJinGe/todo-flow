@@ -34,23 +34,6 @@ const selectionMode = ref(false);
 const selected = ref<string[]>([]);
 const dragId = ref("");
 
-const title = computed(() => {
-  if (isBoardHome.value) return t("nav.todo");
-  if (view.value === "list") {
-    if (listId.value === "inbox") return t("nav.inbox");
-    return currentList.value?.name ?? t("nav.lists");
-  }
-  const map: Record<string, string> = {
-    today: "nav.today",
-    inbox: "nav.inbox",
-    tomorrow: "nav.tomorrow",
-    next7: "nav.next7",
-    all: "nav.all",
-    completed: "nav.completed",
-  };
-  return t(map[view.value] ?? "nav.all");
-});
-
 const query = computed<TaskQuery>(() => {
   if (currentList.value?.kind === "smart") {
     const base = taskQuery({
@@ -183,7 +166,6 @@ function quickAdd() {
 <template>
   <div class="view">
     <ListHeader
-      :title="title"
       :board-mode="boardMode"
       :sort-by="sortBy"
       :group-by="groupBy"

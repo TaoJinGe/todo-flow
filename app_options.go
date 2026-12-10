@@ -13,7 +13,9 @@ func buildOptions(singleInstance bool, services []application.Service, onSecondI
 		Name:        "Todo Flow",
 		Description: "离线优先的待办事项与个人时间管理软件",
 		LogLevel:    slog.LevelInfo,
-		Services:    services,
+		// 与托盘、任务栏、界面内 logo 同源：都是 build/appicon.png（由 assets/logo.svg 渲染而来）。
+		Icon:     appIcon,
+		Services: services,
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},

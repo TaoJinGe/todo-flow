@@ -4,7 +4,6 @@ import { useI18n } from "vue-i18n";
 import AppIcon from "../common/AppIcon.vue";
 
 defineProps<{
-  title: string;
   boardMode: boolean;
   sortBy: string;
   groupBy: string;
@@ -33,7 +32,6 @@ function submitGroup() {
 <template>
   <header class="view-head">
     <div class="title-row">
-      <h2>{{ title }}</h2>
       <template v-if="groupBy === 'section' && canGroup">
         <input
           v-if="groupAdding"
@@ -78,7 +76,7 @@ function submitGroup() {
 
 <style scoped>
 .view-head {
-  background: var(--bg-elevated);
+  background: transparent;
 }
 .title-row {
   display: flex;

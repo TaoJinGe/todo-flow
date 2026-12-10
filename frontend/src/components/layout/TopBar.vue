@@ -44,9 +44,9 @@ function close() {
   align-items: center;
   gap: 8px;
   padding: 4px 6px 4px 14px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-elevated);
-  min-height: 48px;
+  /* 与内容区同色、不画分隔线：避免出现「网页标题栏」那种框感 */
+  background: transparent;
+  min-height: 44px;
   /* 无边框窗口：整条标题栏可拖动 */
   --wails-draggable: drag;
   user-select: none;

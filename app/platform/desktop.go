@@ -122,6 +122,9 @@ func (d *Desktop) CreateWindow() *application.WebviewWindow {
 		}
 	}
 	d.applyAlwaysOnTop()
+	// 任务栏与 Alt+Tab 用的是窗口图标；Wails 默认给系统通用图标，这里换成 exe 内嵌图标。
+	applyAppUserModelID()
+	d.applyWindowIcon()
 	d.registerWindowEvents()
 	d.registerShortcuts()
 	d.applyAutostart()

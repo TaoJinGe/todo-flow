@@ -38,6 +38,8 @@ func (d *Desktop) ShowWindow() {
 		d.moveToCurrentMonitor()
 	}
 	d.Window.Show()
+	// 首次显示后再补一次窗口图标：此时窗口已可被 EnumWindows 找到，任务栏才能拿到。
+	d.applyWindowIcon()
 	if d.settings.Bool("window.activateOnShow") {
 		d.Window.Focus()
 	}

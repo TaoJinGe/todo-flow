@@ -78,3 +78,8 @@ docs/releases/v0.2.9/README.en.md —— v0.2.9 English release notes (published
 docs/releases/v0.2.9/README.es.md —— v0.2.9 notas de versión en español (publicadas)
 docs/releases/v0.2.9/README.zh-TW.md —— v0.2.9 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.9/README.ja.md —— v0.2.9 日本語リリースノート（公開済み）
+docs/releases/v0.2.10/README.md —— v0.2.10 简体中文发布说明：交互与外观优化（已发布）
+docs/releases/v0.2.10/README.en.md —— v0.2.10 English release notes (published)
+docs/releases/v0.2.10/README.es.md —— v0.2.10 notas de versión en español (publicadas)
+docs/releases/v0.2.10/README.zh-TW.md —— v0.2.10 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.10/README.ja.md —— v0.2.10 日本語リリースノート（公開済み）
