@@ -38,10 +38,9 @@ ManifestDPIAware true
 !define MUI_UNICON "..\icon.ico"
 !define MUI_FINISHPAGE_NOAUTOCLOSE
 !define MUI_ABORTWARNING
-# 完成页提供“运行 Todo Flow”勾选框：默认不勾选，勾选则安装结束后直接启动
+# 完成页提供“运行 Todo Flow”勾选框：默认勾选，取消勾选则安装结束后不启动
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${PRODUCT_EXECUTABLE}"
 !define MUI_FINISHPAGE_RUN_TEXT "$(TF_FINISH_RUN)"
-!define MUI_FINISHPAGE_RUN_NOTCHECKED
 
 # 安装目录的相对路径：切换盘符时只替换盘符，其余部分保持不变
 !if "${WAILS_INSTALL_SCOPE}" == "user"
