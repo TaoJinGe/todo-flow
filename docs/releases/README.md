@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.8](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.8) | 2026-12-10 | 去掉卡片左侧红条，逾期只变红日期；添加任务改为灰底整条 |
 | [v0.2.7](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.7) | 2026-12-10 | 无边框窗口与自绘标题栏、添加任务置顶、分组名就地改名 |
 | [v0.2.6](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.6) | 2026-12-10 | 极简任务详情与统一日期选择器 |
 | [v0.2.5](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.5) | 2026-12-10 | 右上角图标精简、托盘唤回窗口修复 |

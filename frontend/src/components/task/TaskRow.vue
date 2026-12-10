@@ -72,9 +72,7 @@ const fields = computed(() => settings.cardFields);
   text-decoration: line-through;
   color: var(--text-muted);
 }
-.row.overdue {
-  box-shadow: inset 3px 0 0 var(--danger);
-}
+/* 逾期只用日期文字变红表示，不再给行加左侧红条 */
 .title {
   flex: 1;
   min-width: 0;

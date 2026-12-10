@@ -432,3 +432,8 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 看板列内「添加任务」移到任务列表上方；分组模式下点击列标题可就地改名（系统分组如「未分组」不可改）。
 - 看板样式抽到 `styles/board-column.css`、`styles/board-view.css`。
 - 发布规则同步补强（`docs/AI项目开发补充指南.md` §0.3）：每次推送到 main 且验收通过后必须立即发版，不再逐次确认版本号。
+## 28. 看板视觉对齐（2026-12-10，v0.2.8）
+
+- 去掉逾期卡片的左侧红条：`TaskCard` 的 `border-left: 3px var(--danger)` 与 `TaskRow` 的 `inset 3px 0 0` 内阴影全部删除；逾期只靠左下角日期文字变红（实测 `rgb(229,72,77)`）。
+- 「添加任务」改成占满列宽的整条按钮：`styles/board-column.css` 里 `.add-row` 改为 `background: var(--bg-hover)` + 1px 内描边 + 7px 圆角，悬停加深。
+- 验证：CDP 实测卡片左边框 0.8px（普通描边）、无红色投影；添加条背景 `rgb(245,245,245)`。

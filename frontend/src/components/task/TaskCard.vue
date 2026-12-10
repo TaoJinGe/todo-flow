@@ -97,9 +97,7 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
   text-decoration: line-through;
   color: var(--text-muted);
 }
-.card.overdue {
-  border-left: 3px solid var(--danger);
-}
+/* 逾期只用日期文字变红表示，不再给卡片加左侧红条 */
 .head {
   display: flex;
   align-items: flex-start;
