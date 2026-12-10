@@ -37,10 +37,6 @@ func (d *Desktop) CreateTray() {
 		d.ShowWindow()
 		d.hub.QuickAdd()
 	})
-	menu.Add(tr(lang, "today")).OnClick(func(*application.Context) {
-		d.ShowWindow()
-		d.hub.Navigate("/today")
-	})
 	menu.Add(tr(lang, "settings")).OnClick(func(*application.Context) {
 		d.ShowWindow()
 		d.hub.Navigate("/settings")

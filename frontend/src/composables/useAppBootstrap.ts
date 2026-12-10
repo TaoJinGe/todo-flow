@@ -72,31 +72,31 @@ export function useAppBootstrap() {
   }
 
   function restoreRoute() {
+    // 今日与收集箱页面已移除：旧记录落到这两个页面时一律回到待办看板。
+    const retired = (path: string) => path === "/today" || path === "/inbox";
     const last = localStorage.getItem("tf.lastRoute");
-    if (settings.bool("general.restoreLastLocation") && last && last !== "/") {
-      if (route.path === "/today" || route.path === "/") router.replace(last);
+    if (settings.bool("general.restoreLastLocation") && last && last !== "/" && !retired(last)) {
+      if (route.path === "/") router.replace(last);
       return;
     }
     const page = settings.values["general.defaultPage"] || "board";
     const defaultList = settings.values["general.defaultListId"] || "";
     const defaultView = settings.values["general.defaultView"] || "board";
     const target: Record<string, string> = {
-      today: "/today",
-      inbox: "/inbox",
       all: "/all",
       board: "/",
       calendar: "/calendar",
       focus: "/focus",
-      last: last || "/",
+      last: last && !retired(last) ? last : "/",
     };
-    if (page === "today" && settings.bool("general.restoreLastList") && defaultList && defaultList !== "inbox") {
-      target.today = `/list/${defaultList}`;
-    } else if (page === "today" && defaultView === "calendar") {
-      target.today = "/calendar";
-    } else if (page === "today" && defaultView === "quadrant") {
-      target.today = "/quadrant";
+    if (page === "board" && settings.bool("general.restoreLastList") && defaultList && defaultList !== "inbox") {
+      target.board = `/list/${defaultList}`;
+    } else if (page === "board" && defaultView === "calendar") {
+      target.board = "/calendar";
+    } else if (page === "board" && defaultView === "quadrant") {
+      target.board = "/quadrant";
     }
-    if (route.path === "/today" || route.path === "/") router.replace(target[page] ?? "/");
+    if (route.path === "/") router.replace(target[page] ?? "/");
   }
 
   function subscribeEvents() {

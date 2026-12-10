@@ -14,7 +14,7 @@ const { t } = useI18n();
 const w = useWebText();
 
 onMounted(() => {
-  if (isDesktop) void router.replace("/today");
+  if (isDesktop) void router.replace("/");
 });
 </script>
 

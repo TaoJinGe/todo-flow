@@ -10,11 +10,10 @@ const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
 
-// 最左侧图标栏：待办看板 + 各视图入口；底部为 已完成 / 回收站 / 设置。
+// 最左侧图标栏：待办看板 + 其余视图入口；底部为 已完成 / 回收站 / 设置。
+// 今日与收集箱页面已移除，看板里已按清单分列展示。
 const items = computed(() => [
   { path: "/", icon: "board", label: t("nav.todo") },
-  { path: "/today", icon: "today", label: t("nav.today") },
-  { path: "/inbox", icon: "inbox", label: t("nav.inbox") },
   { path: "/calendar", icon: "calendar", label: t("nav.calendar") },
   { path: "/quadrant", icon: "grid", label: t("nav.quadrant") },
   { path: "/focus", icon: "focus", label: t("nav.focus") },

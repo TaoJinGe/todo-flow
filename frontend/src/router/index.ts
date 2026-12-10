@@ -19,8 +19,6 @@ export const router = createRouter({
   routes: [
     { path: "/", name: "board", component: ListView, meta: { view: "all", title: "nav.todo" } },
     { path: "/login", name: "login", component: WebLoginView, meta: { title: "sync.login" } },
-    { path: "/today", name: "today", component: ListView, meta: { view: "today", title: "nav.today" } },
-    { path: "/inbox", name: "inbox", component: ListView, meta: { view: "inbox", title: "nav.inbox" } },
     { path: "/tomorrow", name: "tomorrow", component: ListView, meta: { view: "tomorrow", title: "nav.tomorrow" } },
     { path: "/next7", name: "next7", component: ListView, meta: { view: "next7", title: "nav.next7" } },
     { path: "/all", name: "all", component: ListView, meta: { view: "all", title: "nav.all" } },

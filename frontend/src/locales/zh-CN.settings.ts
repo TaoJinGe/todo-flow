@@ -38,8 +38,6 @@ export default {
     "shortcuts.enabled": "启用全局快捷键",
     "shortcuts.global.toggleMain": "呼出 / 隐藏主界面",
     "shortcuts.global.quickAdd": "快速添加任务",
-    "shortcuts.global.inbox": "打开收集箱",
-    "shortcuts.global.today": "打开今日任务",
     "shortcuts.global.search": "打开全局搜索",
     "shortcuts.global.settings": "打开设置",
     "appearance.theme": "主题",
@@ -169,8 +167,6 @@ export default {
       last: "恢复上次窗口状态",
     },
     defaultPage: {
-      today: "今天",
-      inbox: "收集箱",
       all: "全部任务",
       board: "看板",
       calendar: "日历",

@@ -80,8 +80,6 @@ export default {
       "window.rememberSize": "下次启动时沿用上次窗口尺寸",
       "window.rememberPosition": "下次启动时沿用上次窗口位置",
       "shortcuts.global.quickAdd": "任意界面弹出快速添加任务窗口",
-      "shortcuts.global.inbox": "呼出窗口并切换到收集箱",
-      "shortcuts.global.today": "呼出窗口并切换到今天",
       "shortcuts.global.search": "呼出窗口并打开全局搜索",
       "shortcuts.global.settings": "呼出窗口并打开设置中心",
       "appearance.theme": "浅色、深色或跟随系统外观",

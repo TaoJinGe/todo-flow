@@ -12,7 +12,7 @@ import { isDesktop, platform } from "../../platform";
 import { errorText, useSettingsStore } from "../../stores/settings";
 import { useUiStore } from "../../stores/ui";
 
-const ACTIONS = ["toggleMain", "quickAdd", "inbox", "today", "search", "settings"] as const;
+const ACTIONS = ["toggleMain", "quickAdd", "search", "settings"] as const;
 
 const { t, locale } = useI18n();
 const settings = useSettingsStore();

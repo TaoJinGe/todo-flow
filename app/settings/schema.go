@@ -48,8 +48,6 @@ func restart(item Item) Item {
 var ShortcutActions = []string{
 	"shortcuts.global.toggleMain",
 	"shortcuts.global.quickAdd",
-	"shortcuts.global.inbox",
-	"shortcuts.global.today",
 	"shortcuts.global.search",
 	"shortcuts.global.settings",
 }
@@ -85,8 +83,6 @@ var Items = []Item{
 	s("shortcuts.enabled", "boolean", "true", ScopeLocal, CategoryShortcuts),
 	s("shortcuts.global.toggleMain", "string", "Ctrl+Shift+Space", ScopeLocal, CategoryShortcuts),
 	s("shortcuts.global.quickAdd", "string", "Ctrl+Shift+A", ScopeLocal, CategoryShortcuts),
-	s("shortcuts.global.inbox", "string", "Ctrl+Shift+I", ScopeLocal, CategoryShortcuts),
-	s("shortcuts.global.today", "string", "Ctrl+Shift+T", ScopeLocal, CategoryShortcuts),
 	s("shortcuts.global.search", "string", "Ctrl+Shift+F", ScopeLocal, CategoryShortcuts),
 	s("shortcuts.global.settings", "string", "Ctrl+Shift+,", ScopeLocal, CategoryShortcuts),
 

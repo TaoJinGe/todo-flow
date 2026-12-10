@@ -18,10 +18,10 @@ app/platform/screen_other.go —— 非 Windows 光标定位降级实现（影�
 app/platform/secret.go —— 凭据文件读写与加解密入口（影响 token/密码落盘安全）（关联 FLOW_ID：SYNC_LOGIN_001）
 app/platform/secret_windows.go —— Windows DPAPI 加解密实现（影响凭据安全）
 app/platform/secret_other.go —— 非 Windows 明文受限权限回退实现（影响凭据安全边界）
-app/platform/shortcuts.go —— 全局快捷键定义、注册、校验与失败回滚（影响快捷键可用性）（关联 FLOW_ID：SHORTCUT_REGISTER_001）
+app/platform/shortcuts.go —— 全局快捷键定义、注册、校验与失败回滚；已移除「收集箱 / 今日」两个动作（影响快捷键可用性）（关联 FLOW_ID：SHORTCUT_REGISTER_001）
 app/platform/state.go —— 窗口位置/尺寸状态持久化与多屏可见性校正（影响窗口恢复）
 app/platform/status.go —— 运行时状态文件 runtime-status.json 写入（影响运维与自检）
-app/platform/tray.go —— 系统托盘：图标/提示/菜单与语言重建；语言未变时不重建（避免启动时重复创建导致出现两个托盘图标）（影响托盘行为）
+app/platform/tray.go —— 系统托盘：图标/提示/菜单与语言重建；语言未变时不重建（避免启动时重复创建导致出现两个托盘图标）；菜单已移除「今天」入口（影响托盘行为）
 app/platform/dnd_test.go —— 免打扰时段判断单元测试，覆盖跨午夜与非法输入（影响通知静默逻辑回归）
 app/platform/open_windows.go —— Windows ShellExecuteW 打开实现（影响命令注入防护）
 app/platform/open_other.go —— macOS/Linux 直接 exec 打开实现（影响命令注入防护）

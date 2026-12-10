@@ -72,7 +72,7 @@ async function submit() {
     }
     password.value = "";
     ui.toast(t(mode.value === "login" ? "sync.loginSuccess" : "sync.registerSuccess"), "success");
-    await router.replace("/today");
+    await router.replace("/");
   } catch (err) {
     error.value = errorText(err);
   } finally {

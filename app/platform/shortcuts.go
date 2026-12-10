@@ -18,14 +18,6 @@ func (d *Desktop) definitions() []shortcutDef {
 			d.ShowWindow()
 			d.hub.QuickAdd()
 		}},
-		{action: "inbox", setting: "shortcuts.global.inbox", handler: func() {
-			d.ShowWindow()
-			d.hub.Navigate("/inbox")
-		}},
-		{action: "today", setting: "shortcuts.global.today", handler: func() {
-			d.ShowWindow()
-			d.hub.Navigate("/today")
-		}},
 		{action: "search", setting: "shortcuts.global.search", handler: func() {
 			d.ShowWindow()
 			d.hub.Navigate("/search")
