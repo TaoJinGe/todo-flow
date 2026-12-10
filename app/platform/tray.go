@@ -13,13 +13,15 @@ func (d *Desktop) CreateTray() {
 	if d.tray != nil && d.trayLang == lang {
 		return
 	}
-	if d.tray != nil {
-		d.tray.Destroy()
-		d.tray = nil
-	}
 	d.trayLang = lang
 
-	tray := d.App.SystemTray.New()
+	// 复用已有托盘实例：销毁再新建会在 Windows 通知区留下一个没有点击处理函数的
+	// 幽灵图标（销毁是异步的），表现为「托盘图标还在、点它没反应」。语言变化时只
+	// 需要重建菜单与提示文本，不需要动图标本身。
+	tray := d.tray
+	if tray == nil {
+		tray = d.App.SystemTray.New()
+	}
 	if icon := d.trayVisualIcon(); len(icon) > 0 {
 		tray.SetIcon(icon)
 	}

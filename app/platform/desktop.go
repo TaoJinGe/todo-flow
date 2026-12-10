@@ -136,9 +136,15 @@ func (d *Desktop) applyAlwaysOnTop() {
 }
 
 // registerWindowEvents 处理关闭、最小化、移动与缩放。
+//
+// 关闭必须用 RegisterHook 而不是 OnWindowEvent：Wails v3 在创建窗口时已通过
+// OnWindowEvent 注册了「销毁窗口」的监听器，而 HandleWindowEvent 会先同步跑完所有
+// hook，再把 listener 丢进 goroutine 并发执行。因此 OnWindowEvent 里调 e.Cancel()
+// 拦不住销毁，表现为：点关闭后窗口真的被销毁、托盘图标还在，但 Show() 对已销毁的
+// 窗口无效，托盘点左键/右键「打开主界面」都没反应。改用 hook 在分发前取消即可。
 func (d *Desktop) registerWindowEvents() {
 	w := d.Window
-	w.OnWindowEvent(events.Common.WindowClosing, func(e *application.WindowEvent) {
+	w.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
 		if d.quitting.Load() {
 			return
 		}

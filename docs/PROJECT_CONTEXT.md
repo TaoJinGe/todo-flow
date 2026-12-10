@@ -408,3 +408,11 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 配套清理：托盘菜单去掉「今天」；全局快捷键去掉 `shortcuts.global.inbox` / `shortcuts.global.today` 两个动作（设置页不再出现）；`general.defaultPage` 选项去掉「今天 / 收集箱」。
 - 数据不受影响：任务仍按清单分列显示在待办看板里（Inbox 列照常显示）；后端 `buildTaskWhere` 的 today/inbox 查询分支保留，供智能清单等内部复用。
 - 验证：CDP 实测图标栏 9 项、`.sidebar` 不存在；`#/today` 与 `#/inbox` 均自动跳回 `#/`；设置页默认页选项为 全部任务/看板/日历/专注/上次页面。
+## 25. 精简右上角图标与托盘唤回修复（2026-12-10，v0.2.5）
+
+- 右上角图标全部移除：`TopBar` 只剩标题（搜索/新建/同步/设置/隐藏 5 个按钮删除），`ListHeader` 只剩标题 + 列表/看板切换 + 排序/分组选择（已完成/批量选择/更多/新建 4 个按钮与批量操作条删除）。
+- **托盘唤回 bug 根因**：Wails v3 的 `HandleWindowEvent` 先同步跑 hook，再把 listener 丢进 goroutine 并发执行。窗口创建时 Wails 已用 `OnWindowEvent(WindowClosing)` 注册「销毁窗口」，所以业务代码在 `OnWindowEvent` 里 `e.Cancel()` 拦不住 —— 点 X 后窗口被真正销毁，托盘图标还在，`Show()` 对已销毁窗口无效，表现为托盘左键与右键「打开主界面」都没反应。
+- 修复一：关闭拦截改用 `RegisterHook`，在事件分发前取消，窗口只隐藏不销毁。
+- 修复二：托盘语言切换不再 `Destroy()` 重建（销毁是异步的，会在通知区留下没有点击处理函数的幽灵图标），改为复用实例只重建菜单。
+- 验证：`WM_CLOSE` 后 `IsWindow=True / IsWindowVisible=False / 进程存活`；向托盘隐藏窗口投递 `wmUserSystray(0x0401)+WM_LBUTTONUP` 后窗口恢复可见；`runtime-status.json` 显示 `trayReady=true`、`windowAlive=true`、托盘菜单 10 项完整。
+- 保留能力：新建任务（列内「添加任务」/ `N`）、设置（图标栏齿轮 / `Ctrl+Shift+,`）、搜索（`Ctrl+Shift+F`）、隐藏窗口（最小化 / 托盘菜单）。

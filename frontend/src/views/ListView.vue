@@ -7,7 +7,7 @@ import { useListsStore } from "../stores/lists";
 import { useSettingsStore } from "../stores/settings";
 import { useUiStore } from "../stores/ui";
 import type { Task, TaskQuery } from "../types";
-import { taskInput, taskQuery } from "../utils/inputs";
+import { taskQuery } from "../utils/inputs";
 import { applySmartRule, parseSmartRule } from "../utils/smartList";
 import ListHeader from "../components/list/ListHeader.vue";
 import TaskRows from "../components/list/TaskRows.vue";
@@ -130,49 +130,13 @@ async function changeGroup(value: string) {
   if (listId.value) await lists.setViewMode(listId.value, boardMode.value ? "board" : "list", sortBy.value, value);
 }
 
-async function toggleCompleted() {
-  showCompleted.value = !showCompleted.value;
-  await settings.set("appearance.showCompleted", String(showCompleted.value));
-}
-
-function toggleSelection() {
-  selectionMode.value = !selectionMode.value;
-  selected.value = [];
-}
-
+// 行内勾选：批量选择入口已移除，保留该能力供列表行的选择框使用。
 function toggleSelect(id: string) {
   selected.value = selected.value.includes(id)
     ? selected.value.filter((item) => item !== id)
     : [...selected.value, id];
 }
 
-async function bulkComplete() {
-  const ids = [...selected.value];
-  await tasks.bulk(ids, taskInput({ status: "done" }));
-  selected.value = [];
-  ui.toast(t("toast.taskCompleted"), "success", 6000, {
-    label: t("common.undo"),
-    run: async () => {
-      await tasks.bulk(ids, taskInput({ status: "todo" }));
-      ui.toast(t("common.undo"), "success");
-    },
-  });
-}
-
-async function bulkDelete() {
-  const ids = [...selected.value];
-  const ok = await ui.askConfirm({ title: t("task.deleteSelected"), message: `${ids.length}`, danger: true });
-  if (!ok) return;
-  await tasks.removeMany(ids);
-  ui.toast(t("toast.taskDeleted"), "success", 8000, {
-    label: t("common.undo"),
-    run: async () => {
-      await tasks.restoreMany(ids);
-      ui.toast(t("toast.taskRestored"), "success");
-    },
-  });
-  selected.value = [];
-}
 
 async function toggle(task: Task) {
   if (settings.bool("tasks.confirmComplete") && task.status !== "done") {
@@ -220,25 +184,14 @@ function quickAdd() {
   <div class="view">
     <ListHeader
       :title="title"
-      :count="tasks.tasks.length"
       :board-mode="boardMode"
       :sort-by="sortBy"
       :group-by="groupBy"
-      :show-completed="showCompleted"
-      :selection-mode="selectionMode"
-      :selected-count="selected.length"
-      :can-edit="Boolean(currentList)"
       :can-group="Boolean(listId) || view === 'inbox'"
       @mode="setMode"
       @sort="changeSort"
       @group="changeGroup"
-      @toggle-completed="toggleCompleted"
-      @toggle-selection="toggleSelection"
-      @add="ui.openQuickAdd(listId)"
       @add-group="addGroup"
-      @bulk-complete="bulkComplete"
-      @bulk-delete="bulkDelete"
-      @clear-selection="selected = []"
     />
 
     <div class="view-body">

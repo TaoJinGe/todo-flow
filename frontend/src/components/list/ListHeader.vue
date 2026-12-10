@@ -5,14 +5,9 @@ import AppIcon from "../common/AppIcon.vue";
 
 defineProps<{
   title: string;
-  count: number;
   boardMode: boolean;
   sortBy: string;
   groupBy: string;
-  showCompleted: boolean;
-  selectionMode: boolean;
-  selectedCount: number;
-  canEdit: boolean;
   canGroup: boolean;
 }>();
 
@@ -20,13 +15,6 @@ const emit = defineEmits<{
   mode: [mode: "list" | "board"];
   sort: [value: string];
   group: [value: string];
-  toggleCompleted: [];
-  toggleSelection: [];
-  edit: [];
-  add: [];
-  bulkComplete: [];
-  bulkDelete: [];
-  clearSelection: [];
   addGroup: [name: string];
 }>();
 
@@ -84,36 +72,6 @@ function submitGroup() {
         <option value="due">{{ t("view.groupDue") }}</option>
         <option value="tag">{{ t("view.groupTag") }}</option>
       </select>
-      <button
-        type="button"
-        class="icon"
-        :class="{ active: showCompleted }"
-        :title="t('task.showCompleted')"
-        @click="emit('toggleCompleted')"
-      >
-        <AppIcon name="check" :size="15" />
-      </button>
-      <button
-        type="button"
-        class="icon"
-        :class="{ active: selectionMode }"
-        :title="t('task.bulkSelected', { n: selectedCount })"
-        @click="emit('toggleSelection')"
-      >
-        <AppIcon name="grid" :size="15" />
-      </button>
-      <button v-if="canEdit" type="button" class="icon" :title="t('common.edit')" @click="emit('edit')">
-        <AppIcon name="more" :size="15" />
-      </button>
-      <button type="button" class="add-btn" :title="t('task.new')" @click="emit('add')">
-        <AppIcon name="plus" :size="15" />
-      </button>
-    </div>
-    <div v-if="selectionMode && selectedCount" class="bulk">
-      <span>{{ t("task.bulkSelected", { n: selectedCount }) }}</span>
-      <button type="button" @click="emit('bulkComplete')">{{ t("task.completeSelected") }}</button>
-      <button type="button" class="danger" @click="emit('bulkDelete')">{{ t("task.deleteSelected") }}</button>
-      <button type="button" @click="emit('clearSelection')">{{ t("task.clearSelection") }}</button>
     </div>
   </header>
 </template>
@@ -162,57 +120,6 @@ function submitGroup() {
   background: transparent;
   color: var(--text-muted);
 }
-.add-btn {
-  width: 30px;
-  height: 30px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-secondary);
-}
-.icon {
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-muted);
-}
-.icon.active {
-  color: var(--accent);
-  background: var(--bg-active);
-}
-.small {
-  font-size: 12px;
-  padding: 5px 10px;
-}
-.bulk {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border-top: 1px solid var(--border);
-  background: var(--bg-active);
-  font-size: 12px;
-}
-.bulk button {
-  font-size: 12px;
-  padding: 3px 8px;
-  border: 1px solid var(--border);
-}
-.bulk button.danger {
-  color: var(--danger);
-}
-@media (max-width: 900px) {
-  .title-row {
-    gap: 6px;
-  }
-  .title-row .mini {
-    display: none;
-  }
-}
-</style>
-<style scoped>
 .add-group {
   font-size: 12px;
   color: var(--text-secondary);
@@ -222,5 +129,13 @@ function submitGroup() {
   width: 150px;
   height: 28px;
   font-size: 12px;
+}
+@media (max-width: 900px) {
+  .title-row {
+    gap: 6px;
+  }
+  .title-row .mini {
+    display: none;
+  }
 }
 </style>

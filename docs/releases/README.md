@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.5](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.5) | 2026-12-10 | 右上角图标精简、托盘唤回窗口修复 |
 | [v0.2.4](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.4) | 2026-12-10 | 移除「今日」「收集箱」入口与页面 |
 | [v0.2.3](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.3) | 2026-12-10 | 看板末尾「添加分组」按钮、空分组浅灰底色 |
 | [v0.2.2](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.2) | 2026-12-10 | 安装完成页「立即运行」默认勾选 |
