@@ -21,7 +21,7 @@ function close() {
 </script>
 
 <template>
-  <header class="topbar">
+  <header class="topbar" @dblclick="toggleMaximise">
     <h1 class="title">{{ title }}</h1>
     <div class="spacer" />
     <div v-if="showControls" class="win-controls">
