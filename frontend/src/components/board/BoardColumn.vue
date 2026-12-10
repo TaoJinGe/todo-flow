@@ -20,12 +20,14 @@ const props = withDefaults(
 );
 const emit = defineEmits<{
   dragStart: [taskId: string];
+  dragEnd: [];
   dropTask: [];
   addTask: [title: string];
   toggle: [taskId: string];
   select: [taskId: string];
   columnDragStart: [key: string];
   columnDrop: [key: string];
+  dropOnCard: [taskId: string];
   toggleCollapse: [key: string];
   renameSection: [id: string, name: string];
   removeSection: [id: string];
@@ -217,11 +219,15 @@ function onColumnDrop(event: DragEvent) {
         v-for="task in activeTasks"
         :key="task.id"
         class="drag-item"
+        draggable="true"
+        @dragstart="onDragStart($event, task.id)"
+        @dragend="emit('dragEnd')"
       >
         <TaskCard
           :task="task"
           @toggle="emit('toggle', task.id)"
           @select="emit('select', task.id)"
+          @drop-on="emit('dropOnCard', task.id)"
         />
       </div>
       <p v-if="activeTasks.length === 0 && !adding && allDoneTasks.length === 0" class="empty-col">{{ t("board.emptyColumn") }}</p>

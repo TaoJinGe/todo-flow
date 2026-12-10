@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// 极简任务详情：标题 + 日期 + 正文 + 子任务；提醒/附件/清单等收进「更多选项」。
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useTasksStore } from "../../stores/tasks";
@@ -20,6 +21,7 @@ const ui = useUiStore();
 const { t } = useI18n();
 
 const menuOpen = ref(false);
+const moreOpen = ref(false);
 const detail = computed(() => tasks.detail);
 
 async function remove() {
@@ -52,21 +54,11 @@ async function togglePin() {
   await tasks.update(taskInput({ id: task.id, pinned: !task.pinned }));
   menuOpen.value = false;
 }
-
-function formatStamp(value: string): string {
-  if (!value) return "";
-  try {
-    return new Date(value).toLocaleString();
-  } catch {
-    return value;
-  }
-}
 </script>
 
 <template>
   <div v-if="detail" class="detail">
     <div class="toolbar">
-      
       <button
         type="button"
         class="icon"
@@ -90,15 +82,21 @@ function formatStamp(value: string): string {
 
     <div class="body scroll">
       <DetailTitle :task="detail.task" />
-      <!-- 极简风格：日期常驻在标题下方，点击展开统一的日期选择器 -->
       <div class="due-row">
         <DueDateChip :task="detail.task" prominent with-icon />
       </div>
       <NotesEditor :task="detail.task" />
       <SubtaskList :parent="detail.task" :subtasks="detail.subtasks ?? []" />
-      <ReminderList :task="detail.task" :reminders="detail.reminders ?? []" />
-      <AttachmentList :task="detail.task" :attachments="detail.attachments ?? []" />
-      <DetailSchedule :task="detail.task" />
+
+      <button type="button" class="more-toggle" @click="moreOpen = !moreOpen">
+        <AppIcon :name="moreOpen ? 'chevronDown' : 'chevronRight'" :size="12" />
+        <span>{{ t("common.more") }}</span>
+      </button>
+      <div v-if="moreOpen" class="more-body">
+        <ReminderList :task="detail.task" :reminders="detail.reminders ?? []" />
+        <AttachmentList :task="detail.task" :attachments="detail.attachments ?? []" />
+        <DetailSchedule :task="detail.task" />
+      </div>
     </div>
   </div>
   <div v-else class="placeholder">
@@ -119,11 +117,6 @@ function formatStamp(value: string): string {
   align-items: center;
   gap: 4px;
   padding: 8px 12px;
-  border-bottom: 1px solid var(--border);
-}
-.id {
-  flex: 1;
-  font-size: 11px;
 }
 .icon {
   width: 26px;
@@ -141,7 +134,7 @@ function formatStamp(value: string): string {
 }
 .menu {
   position: absolute;
-  right: 0;
+  left: 0;
   top: 28px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
@@ -164,24 +157,35 @@ function formatStamp(value: string): string {
 .body {
   flex: 1;
   min-height: 0;
-  padding: 14px 16px 24px;
+  padding: 2px 18px 28px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   overflow-y: auto;
 }
 .due-row {
   display: flex;
   align-items: center;
-  margin-top: -4px;
 }
-.stamps {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 11px;
+.more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  font-size: 12px;
   color: var(--text-muted);
-  margin-top: -6px;
+  padding: 4px 0;
+  margin-top: 6px;
+}
+.more-toggle:hover {
+  color: var(--text-secondary);
+}
+.more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
 }
 .placeholder {
   height: 100%;

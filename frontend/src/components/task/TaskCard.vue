@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
 import { useSettingsStore } from "../../stores/settings";
@@ -10,11 +10,18 @@ import AppIcon from "../common/AppIcon.vue";
 import { useTaskMenu } from "../../composables/useTaskMenu";
 
 const props = defineProps<{ task: Task; selected?: boolean }>();
-const emit = defineEmits<{ toggle: []; select: [] }>();
+const emit = defineEmits<{ toggle: []; select: []; dropOn: [] }>();
 
 const { t } = useI18n();
 const settings = useSettingsStore();
 const menu = useTaskMenu();
+const dropHover = ref(false);
+
+// 把别的任务拖到这张卡片上 = 变成它的子任务
+function onDropOnCard() {
+  dropHover.value = false;
+  emit("dropOn");
+}
 
 const done = computed(() => props.task.status === "done");
 const overdue = computed(() => isOverdue(props.task));
@@ -27,13 +34,16 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
 <template>
   <article
     class="card"
-    :class="{ done, selected, overdue }"
+    :class="{ done, selected, overdue, 'drop-hover': dropHover }"
     :data-task-id="task.id"
     tabindex="0"
     role="button"
     :aria-label="task.title"
     @click="emit('select')"
     @contextmenu.prevent="menu.open(task, $event)"
+    @dragover.prevent.stop="dropHover = true"
+    @dragleave="dropHover = false"
+    @drop.stop.prevent="onDropOnCard"
     @keydown.enter.prevent="emit('select')"
     @keydown.space.prevent="emit('select')"
   >
@@ -151,6 +161,10 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
 }
 </style>
 <style scoped>
+.card.drop-hover {
+  border-color: var(--accent);
+  background: var(--bg-active);
+}
 .card:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;

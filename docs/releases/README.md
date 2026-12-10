@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.15](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.15) | 2026-12-11 | 详情极简化、子任务可拖进拖出 |
 | [v0.2.14](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.14) | 2026-12-11 | 任务右键菜单、添加分组入列头、列标题可就地改名 |
 | [v0.2.13](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.13) | 2026-12-11 | 添加任务/添加分组交互对齐滴答清单 |
 | [v0.2.12](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.12) | 2026-12-10 | 左侧图标栏 9 个图标全部重绘并放大 |

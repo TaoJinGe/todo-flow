@@ -9,6 +9,7 @@ import { useUiStore } from "../../stores/ui";
 import type { TaskQuery } from "../../types";
 import { listInput, taskInput, taskQuery } from "../../utils/inputs";
 import { addDays, todayString } from "../../utils/date";
+import { useTaskDrag } from "../../composables/useTaskDrag";
 import BoardColumn from "./BoardColumn.vue";
 import EmptyState from "../common/EmptyState.vue";
 import AppIcon from "../common/AppIcon.vue";
@@ -25,6 +26,7 @@ const tasks = useTasksStore();
 const settings = useSettingsStore();
 const lists = useListsStore();
 const ui = useUiStore();
+const drag = useTaskDrag();
 const { t } = useI18n();
 
 const dragTaskId = ref("");
@@ -163,12 +165,44 @@ watch(query, reload, { deep: true });
 
 function startDrag(taskId: string) {
   dragTaskId.value = taskId;
+  const task = tasks.visibleTasks.find((item) => item.id === taskId);
+  drag.start({ id: taskId, parentId: task?.parentId ?? "", title: task?.title ?? "" });
+}
+
+// 拖到另一张卡片上：变成那张卡片的子任务（同时对齐到它的清单）
+function endDrag() {
+  dragTaskId.value = "";
+  drag.end();
+}
+
+async function dropOnCard(targetId: string) {
+  const item = drag.dragging.value;
+  drag.end();
+  const id = dragTaskId.value || item?.id || "";
+  dragTaskId.value = "";
+  if (!id || id === targetId) return;
+  const target = tasks.visibleTasks.find((entry) => entry.id === targetId);
+  await tasks.patch(id, {
+    parentId: targetId,
+    listId: target?.listId ?? undefined,
+  });
+  await reload();
 }
 
 async function dropTo(columnKey: string) {
-  const id = dragTaskId.value;
+  // 卡片拖拽走 dragTaskId，子任务行拖拽只写了共享 state，这里统一取值
+  const dragged = drag.dragging.value;
+  const id = dragTaskId.value || dragged?.id || "";
   dragTaskId.value = "";
+  // 从子任务拖到列上 = 从父任务里拿出来，重新成为独立待办
+  const detach = Boolean(dragged && dragged.id === id && dragged.parentId);
+  drag.end();
   if (!id) return;
+  await applyColumnDrop(columnKey, id);
+  if (detach) await tasks.patch(id, { parentId: "" });
+}
+
+async function applyColumnDrop(columnKey: string, id: string) {
   if (props.groupBy === "list") {
     await tasks.move(id, columnKey);
     return;
@@ -261,9 +295,11 @@ async function onColumnDrop(targetKey: string) {
         :list-mode="groupBy === 'list'"
         :collapsed="Boolean(collapsed[column.key])"
         @drag-start="startDrag"
+        @drag-end="endDrag"
         @drop-task="dropTo(column.key)"
         @column-drag-start="columnDragKey = $event"
         @column-drop="onColumnDrop"
+        @drop-on-card="dropOnCard"
         @toggle-collapse="toggleCollapse"
         @rename-section="renameSection"
         @remove-section="removeSection"

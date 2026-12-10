@@ -475,3 +475,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 菜单项只用真实支持的能力：优先级旗标（5/3/1/0）、今天/明天、清除日期、移动到清单（内联子菜单）、完成/取消完成、复制任务、任务详情、删除（二次确认）。文案全部复用既有 i18n 键，无新增翻译。
 - 列标题改名：`BoardColumn` 新增 `listMode` 属性，`canRename = (sectionMode || listMode) && key !== 'ungrouped'`；`BoardView.renameSection` 按 `groupBy === 'list'` 路由到 `lists.update`，否则 `tasks.renameSection`。
 - 「添加分组」移到列标题那一行：`.add-column` 去顶部偏移，按钮与输入框高度 32 → 30，与 `.col-head` 对齐（实测 y=92 h=30）。
+## 35. 详情极简化与子任务拖拽（2026-12-11，v0.2.15）
+
+- `TaskDetail` 只保留 标题 / 日期 / 正文 / 子任务 + 「更多」折叠区（提醒、附件、清单/优先级/四象限/标签），实测 body 子节点为 `title-block, due-row, notes-input, subtasks, more-toggle`。
+- `NotesEditor` 去掉编辑/预览双标签，改为无边框 `textarea.notes-input`，随内容长高（max 420px），500ms 防抖 + 失焦落盘。
+- 新增 `composables/useTaskDrag.ts` 单例拖拽状态；`SubtaskList` 行可拖，`TaskCard` 可作落点；`BoardView.dropOnCard` 设 `parentId` + `listId`，`dropTo` 在 `parentId` 非空时额外清空（拖出即独立）。
+- 修复 `BoardColumn` 丢失的 `@dragstart`/`draggable`（卡片此前根本拖不动），新增 `dragEnd` 收尾。
