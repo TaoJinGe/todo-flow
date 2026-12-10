@@ -33,6 +33,7 @@ export function createWebDesktop(): PlatformAdapter["desktop"] {
     showWindow: () => unsupported(),
     hideWindow: () => unsupported(),
     quit: () => unsupported(),
+    closeWindow: () => unsupported(),
     minimise: () => unsupported(),
     toggleMaximise: () => unsupported(),
     toggleFullscreen: () => unsupported(),

@@ -8,17 +8,32 @@
 ## WINDOW_CLOSE_001
 - FLOW_ID：WINDOW_CLOSE_001
 - 功能名称：关闭主窗口时按设置隐藏、退出或询问
-- 入口页面：系统窗口标题栏关闭按钮。
-- 触发点：Wails `WindowClosing` 原生事件。
-- 前端文件：`frontend/src/composables/useAppBootstrap.ts`（监听 `app:close-request`）、`frontend/src/stores/ui.ts`（`askConfirm`）。
-- 前端函数或事件：`events.on('app:close-request')` → `ui.askConfirm` → `platform.desktop.quit()` 或 `platform.desktop.hideWindow()`。
-- API/后端入口：原生窗口事件 → `Desktop.handleCloseRequest()`；前端确认后调用 `DesktopService.Quit`/`HideWindow`。
-- 后端核心文件：`app/platform/desktop.go`（`registerWindowEvents`/`handleCloseRequest`/`RequestQuit`）、`app/service/desktop_service.go`。
+- 入口页面：无边框窗口的前端顶栏关闭按钮（`TopBar`），以及系统窗口事件。
+- 触发点：`TopBar` 关闭按钮 → `platform.desktop.closeWindow()`；或 Wails `WindowClosing` 原生事件。
+- 前端文件：`frontend/src/components/layout/TopBar.vue`、`frontend/src/composables/useAppBootstrap.ts`（监听 `app:close-request`）、`frontend/src/stores/ui.ts`（`askConfirm`）。
+- 前端函数或事件：`close()` → `platform.desktop.closeWindow()` → `Desktop.CloseRequest()`；`events.on('app:close-request')` → `ui.askConfirm` → `platform.desktop.quit()` 或 `platform.desktop.hideWindow()`。
+- API/后端入口：`DesktopService.CloseWindow` 复用 `Desktop.handleCloseRequest()`；前端确认后调用 `DesktopService.Quit`/`HideWindow`。
+- 后端核心文件：`app/platform/desktop.go`（`CloseRequest`/`registerWindowEvents`/`handleCloseRequest`/`RequestQuit`）、`app/service/desktop_service.go`。
 - 数据影响：读取 `settings` 的 `window.closeAction`/`general.backgroundPersist`；不写业务表；退出时保存 `window-state.json`（x/y/width/height/maximised）。
 - 状态变化：`Desktop.quitting` 置位；窗口隐藏或进程退出；`app:visibility(false)`；`general.backgroundPersist=false` 时直接退出，`window.closeAction=quit` 退出、`ask` 发 `app:close-request`、默认隐藏。
-- 关联功能：WINDOW_HIDE_001、WINDOW_TOGGLE_001、SETTINGS_SAVE_001。
+- 关联功能：WINDOW_CONTROL_001、WINDOW_HIDE_001、WINDOW_TOGGLE_001、SETTINGS_SAVE_001。
 - 风险等级：中
-- 验证方式：在 `/settings/window` 设 `window.closeAction=tray`，点窗口关闭按钮断言窗口隐藏、进程仍存活、托盘可再次打开；改为 `quit` 后断言进程退出；改为 `ask` 后断言弹出确认框且“取消”隐藏窗口。
+- 验证方式：在 `/settings/window` 设 `window.closeAction=tray`，点顶栏关闭按钮断言窗口隐藏、进程仍存活、托盘可再次打开；改为 `quit` 后断言进程退出；改为 `ask` 后断言弹出确认框且“取消”隐藏窗口。
+
+## WINDOW_CONTROL_001
+- FLOW_ID：WINDOW_CONTROL_001
+- 功能名称：无边框窗口的自绘标题栏（拖拽、最小化、最大化、关闭）
+- 入口页面：应用顶栏（`TopBar`，覆盖除 50px 图标栏外的主区域顶部）。
+- 触发点：顶栏空白区按住拖动 → 移动窗口；最小化/最大化/关闭按钮点击。
+- 前端文件：`frontend/src/components/layout/TopBar.vue`、`frontend/src/platform/desktop.ts`、`frontend/src/platform/types.ts`、`frontend/src/platform/web/desktop.ts`、`frontend/src/components/common/AppIcon.vue`。
+- 前端函数或事件：`minimise()` → `platform.desktop.minimise()`；`toggleMaximise()` → `platform.desktop.toggleMaximise()`；`close()` → `platform.desktop.closeWindow()`；拖拽依赖 CSS `--wails-draggable: drag`（按钮容器为 `no-drag`）。
+- API/后端入口：Wails `DesktopService.Minimise/ToggleMaximise/CloseWindow`。
+- 后端核心文件：`app/platform/desktop.go`（`Frameless`、`CloseRequest`）、`app/service/desktop_service.go`。
+- 数据影响：不写业务表；移动/缩放沿用 `window-state.json` 保存逻辑。
+- 状态变化：窗口最小化/最大化/关闭；关闭走 `window.closeAction`；Web 端按钮不渲染（`isDesktop` 判定）。
+- 关联功能：WINDOW_CLOSE_001、WINDOW_HIDE_001、WINDOW_TOGGLE_001。
+- 风险等级：中
+- 验证方式：Windows 下拖动顶栏空白区移动窗口；连点最大化/还原断言尺寸切换；点击关闭按 `window.closeAction` 表现；确认按钮区域不触发拖拽。
 
 ## WINDOW_HIDE_001
 - FLOW_ID：WINDOW_HIDE_001

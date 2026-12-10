@@ -1,0 +1,43 @@
+.board {
+  height: 100%;
+  display: flex;
+  min-height: 0;
+  position: relative;
+}
+.add-column {
+  flex: none;
+  width: 150px;
+  padding-top: 2px;
+}
+.scroller {
+  display: flex;
+  gap: 10px;
+  padding: 4px 10px 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  height: 100%;
+  align-items: flex-start;
+}
+.add-column-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: transparent;
+}
+.add-column-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+}
+.group-input {
+  width: 150px;
+  height: 28px;
+  font-size: 13px;
+}
+.empty {
+  flex: 1;
+}

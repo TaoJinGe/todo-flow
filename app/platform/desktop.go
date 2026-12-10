@@ -87,6 +87,9 @@ func (d *Desktop) CreateWindow() *application.WebviewWindow {
 		BackgroundColour: application.NewRGB(249, 250, 251),
 		URL:              "/",
 		Hidden:           d.LaunchMode() == "tray",
+		// Windows/Linux 去掉系统外框，改用前端自绘标题栏（与滴答清单一致）；
+		// macOS 继续使用隐藏内嵌标题栏，保留系统红绿灯与圆角。
+		Frameless: runtime.GOOS != "darwin",
 		Mac: application.MacWindow{
 			TitleBar:                application.MacTitleBarHiddenInset,
 			InvisibleTitleBarHeight: 48,
@@ -194,6 +197,11 @@ func (d *Desktop) applyStartupState() {
 		d.ShowWindow()
 	}
 	d.hub.Emit(core.EventVisibility, d.Window.IsVisible())
+}
+
+// CloseRequest 触发与标题栏关闭按钮一致的行为（按 window.closeAction 设置）。
+func (d *Desktop) CloseRequest() {
+	d.handleCloseRequest()
 }
 
 // handleCloseRequest 执行关闭按钮行为设置。

@@ -19,6 +19,8 @@ const paths: Record<string, string> = {
   chevronRight: "m9 6 6 6-6 6",
   chevronLeft: "m15 6-6 6 6 6",
   x: "M6 6l12 12M18 6 6 18",
+  square: "M5 5h14v14H5V5Z",
+  restore: "M8 8h11v11H8V8Zm-3 8V5h11",
   more: "M5 12h.01M12 12h.01M19 12h.01",
   flag: "M5 21V4h9l-1 4h6l-2 5 2 5h-6l-1-3H5",
   tag: "M20 12 12 20 3 11V4h7l10 8Z",

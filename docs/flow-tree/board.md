@@ -38,7 +38,7 @@
 ## BOARD_QUICK_ADD_001
 - FLOW_ID：BOARD_QUICK_ADD_001
 - 功能名称：在看板列内直接新建任务
-- 入口页面：看板列头部“+”或列底部“添加任务”。
+- 入口页面：看板列头部“+”或列体第一行“添加任务”。
 - 触发点：点击“+”出现输入框 → 输入标题 → 回车或失焦。
 - 前端文件：`frontend/src/components/board/BoardColumn.vue`、`frontend/src/components/board/BoardView.vue`、`frontend/src/stores/tasks.ts`。
 - 前端函数或事件：`beginAdd()`、`submit()` → `emit('addTask', title)` → `BoardView.addTo(columnKey, title)` → `tasksStore.create()`；标签分组时创建后再 `tasksStore.update({ tagIds })`。
@@ -53,7 +53,7 @@
 - FLOW_ID：BOARD_SECTION_001
 - 功能名称：自定义分组创建、列展示与任务跨组拖拽
 - 入口页面：`/inbox`、`/list/:id` 的列表/看板模式；头部或右上“+ 分组”。
-- 触发点：分组输入回车/失焦 → `TaskService.CreateSection`；卡片拖到目标列 → `tasks.patch({sectionId})`。
+- 触发点：分组输入回车/失焦 → `TaskService.CreateSection`；点击列头标题原地改名 → `TaskService.RenameSection`；卡片拖到目标列 → `tasks.patch({sectionId})`。
 - 前端文件：`frontend/src/components/board/BoardView.vue`、`BoardColumn.vue`、`components/list/ListHeader.vue`、`TaskRows.vue`、`stores/tasks.ts`。
 - API/后端入口：Wails `TaskService.Sections/CreateSection/RenameSection/DeleteSection/ReorderSections`、`TaskService.Update`。
 - 后端核心文件：`app/store/sections.go`、`app/store/tasks_read.go`（`groupBySection`）、`app/store/tasks_write.go`（section_id 更新）。

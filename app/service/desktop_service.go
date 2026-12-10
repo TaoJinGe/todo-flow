@@ -114,6 +114,9 @@ func (s *DesktopService) ToggleFullscreen() {
 // Quit 保存状态后退出。
 func (s *DesktopService) Quit() { s.desktop.RequestQuit() }
 
+// CloseWindow 复用标题栏关闭按钮逻辑（托盘/退出/询问由设置决定）。
+func (s *DesktopService) CloseWindow() { s.desktop.CloseRequest() }
+
 // IsWindowVisible 返回窗口可见状态。
 func (s *DesktopService) IsWindowVisible() bool { return s.desktop.IsWindowVisible() }
 

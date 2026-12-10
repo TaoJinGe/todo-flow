@@ -168,6 +168,7 @@ export const desktopAdapter: PlatformAdapter = {
     showWindow: () => DesktopService.ShowWindow(),
     hideWindow: () => DesktopService.HideWindow(),
     quit: () => DesktopService.Quit(),
+    closeWindow: () => DesktopService.CloseWindow(),
     minimise: () => DesktopService.Minimise(),
     toggleMaximise: () => DesktopService.ToggleMaximise(),
     toggleFullscreen: () => DesktopService.ToggleFullscreen(),

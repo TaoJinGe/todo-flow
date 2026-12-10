@@ -36,6 +36,13 @@ export function CloseFocusFloating(): $CancellablePromise<void> {
 }
 
 /**
+ * CloseWindow 复用标题栏关闭按钮逻辑（托盘/退出/询问由设置决定）。
+ */
+export function CloseWindow(): $CancellablePromise<void> {
+    return $Call.ByID(1239276894);
+}
+
+/**
  * DeleteAttachment 删除附件记录并移除本地文件。
  */
 export function DeleteAttachment(id: string): $CancellablePromise<void> {

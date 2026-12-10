@@ -49,8 +49,10 @@ frontend/src/views/settings/ —— 设置中心分区页面（影响设置页�
 
 frontend/src/styles/theme.css —— 全局主题 CSS 变量（颜色/间距/字号/动效），修改影响全站样式
 frontend/src/styles/base.css —— 全局基础样式与通用布局，修改影响多个页面
+frontend/src/styles/board-column.css —— 看板单列样式（列头 / 添加任务首行 / 已办折叠），由 BoardColumn.vue 引入，修改影响看板列
+frontend/src/styles/board-view.css —— 看板容器样式（横向滚动 / 添加分组），由 BoardView.vue 引入，修改影响看板视图
 frontend/src/components/layout/AppSidebar.vue —— 全局侧边栏容器，修改影响所有页面左侧结构
-frontend/src/components/layout/TopBar.vue —— 全局顶栏，修改影响所有页面顶部（关联 FLOW_ID：TASK_SEARCH_001）
+frontend/src/components/layout/TopBar.vue —— 全局顶栏：标题 + 无边框窗口按钮 + 拖拽区，修改影响所有页面顶部与窗口控制（关联 FLOW_ID：WINDOW_CONTROL_001）
 frontend/src/components/common/ModalShell.vue —— 全局弹层外壳，修改影响所有弹窗
 frontend/src/components/task/TaskDetail.vue —— 任务详情主体，修改影响任务编辑全流程（关联 FLOW_ID：TASK_UPDATE_001）
 frontend/src/components/task/QuickAddModal.vue —— 快速添加弹窗与自然语言输入（影响任务创建入口）（关联 FLOW_ID：TASK_CREATE_001）

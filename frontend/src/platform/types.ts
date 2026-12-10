@@ -115,6 +115,7 @@ export interface PlatformAdapter {
     showWindow(): Promise<void>;
     hideWindow(): Promise<void>;
     quit(): Promise<void>;
+    closeWindow(): Promise<void>;
     minimise(): Promise<void>;
     toggleMaximise(): Promise<void>;
     toggleFullscreen(): Promise<void>;
