@@ -87,6 +87,7 @@ const allDoneTasks = computed(() =>
 );
 const doneTasks = computed(() => allDoneTasks.value.slice(0, 20));
 const doneOpen = ref(false);
+const isEmpty = computed(() => visibleTasks.value.length === 0);
 
 async function beginAdd() {
   adding.value = true;
@@ -140,7 +141,7 @@ function onColumnDrop(event: DragEvent) {
   <section
     class="column"
     :data-column-key="column.key"
-    :class="{ 'drop-active': dropActive, collapsed: props.collapsed }"
+    :class="{ 'drop-active': dropActive, collapsed: props.collapsed, empty: isEmpty }"
     :style="{ width: props.collapsed ? '56px' : `${width}px` }"
     @dragover="onDragOver"
     @dragleave="dropActive = false"
@@ -244,6 +245,15 @@ function onColumnDrop(event: DragEvent) {
   border: none;
   border-radius: 0;
   min-height: 0;
+}
+.column.empty {
+  /* 空分组用与页面背景不同的浅底，便于看出"这列还没有任务" */
+  background: var(--bg-sidebar);
+  border-radius: 10px;
+  padding-bottom: 8px;
+}
+.column.empty .col-head {
+  padding-left: 10px;
 }
 .column.drop-active {
   border-color: var(--accent);

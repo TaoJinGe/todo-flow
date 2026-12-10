@@ -7,7 +7,7 @@ import { useSettingsStore } from "../../stores/settings";
 import { useListsStore } from "../../stores/lists";
 import { useUiStore } from "../../stores/ui";
 import type { TaskQuery } from "../../types";
-import { taskInput, taskQuery } from "../../utils/inputs";
+import { listInput, taskInput, taskQuery } from "../../utils/inputs";
 import { addDays, todayString } from "../../utils/date";
 import BoardColumn from "./BoardColumn.vue";
 import EmptyState from "../common/EmptyState.vue";
@@ -90,9 +90,17 @@ async function submitGroup() {
   groupAdding.value = false;
   groupDraft.value = "";
   if (!name) return;
-  await tasks.createSection(baseListID.value, name);
+  if (props.groupBy === "list") {
+    // 首页按清单分列时，新增一列 = 新建一个清单
+    await lists.create(listInput({ name, kind: "list", viewMode: "board" }));
+  } else {
+    await tasks.createSection(baseListID.value, name);
+  }
   await reload();
 }
+
+// 只有按清单/按分组排列时才能新增列
+const canAddGroup = computed(() => props.groupBy === "list" || (props.groupBy === "section" && hasSectionList.value));
 
 async function renameSection(id: string, name: string) {
   await tasks.renameSection(id, name);
@@ -217,21 +225,6 @@ async function onColumnDrop(targetKey: string) {
 
 <template>
   <div class="board">
-    <div class="board-tools">
-      <template v-if="hasSectionList">
-        <input
-          v-if="groupAdding"
-          ref="groupInput"
-          v-model="groupDraft"
-          class="group-input"
-          :placeholder="t('view.groupSection')"
-          @keydown.enter.prevent="submitGroup"
-          @keydown.esc="groupAdding = false"
-          @blur="submitGroup"
-        />
-        <button v-else type="button" @click="beginGroup">+ {{ t("view.groupSection") }}</button>
-      </template>
-    </div>
     <div ref="scroller" class="scroller" @pointerdown="onPointerDown" @click.capture="onClickCapture">
       <BoardColumn
         v-for="column in visibleColumns"
@@ -254,6 +247,23 @@ async function onColumnDrop(targetKey: string) {
         @toggle="toggle"
         @select="tasks.select($event)"
       />
+      <!-- 跟在最后一列后面：按清单分组时新建一列清单，按分组时新建一个分组 -->
+      <div v-if="canAddGroup" class="add-column">
+        <input
+          v-if="groupAdding"
+          ref="groupInput"
+          v-model="groupDraft"
+          class="group-input"
+          :placeholder="t('board.addGroup')"
+          @keydown.enter.prevent="submitGroup"
+          @keydown.esc="groupAdding = false"
+          @blur="submitGroup"
+        />
+        <button v-else type="button" class="add-column-btn" @click="beginGroup">
+          <AppIcon name="plus" :size="15" />
+          <span>{{ t("board.addGroup") }}</span>
+        </button>
+      </div>
       <div v-if="visibleColumns.length === 0" class="empty">
         <EmptyState :title="t('task.noTasks')" :hint="t('task.noTasksHint')" />
       </div>
@@ -268,43 +278,41 @@ async function onColumnDrop(targetKey: string) {
   min-height: 0;
   position: relative;
 }
-.board-tools {
-  position: absolute;
-  right: 18px;
-  top: 6px;
-  z-index: 6;
-}
-.board-tools button {
-  font-size: 11px;
-  color: var(--text-secondary);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  padding: 3px 8px;
+.add-column {
+  flex: none;
+  width: 150px;
+  padding-top: 2px;
 }
 .scroller {
   display: flex;
-  gap: 0;
+  gap: 10px;
   padding: 4px 10px 14px;
   overflow-x: auto;
   overflow-y: hidden;
   height: 100%;
   align-items: flex-start;
 }
-.empty {
-  flex: 1;
+.add-column-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: transparent;
 }
-</style>
-<style scoped>
+.add-column-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+}
 .group-input {
   width: 150px;
   height: 28px;
-  font-size: 12px;
+  font-size: 13px;
 }
-.board-tools button {
-  font-size: 12px;
-  color: var(--text-secondary);
-  background: transparent;
-  border: none;
-  padding: 4px 8px;
+.empty {
+  flex: 1;
 }
 </style>

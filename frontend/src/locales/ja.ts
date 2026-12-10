@@ -193,6 +193,7 @@ export default {
     showEmpty: "空の列を表示",
     columnWidth: "列の幅",
     newColumn: "新しい列",
+    addGroup: "グループを追加",
     dragHint: "タスクを他の列にドラッグすると移動できます",
   },
 };

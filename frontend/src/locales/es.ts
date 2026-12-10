@@ -193,6 +193,7 @@ export default {
     showEmpty: "Mostrar columnas vacías",
     columnWidth: "Ancho de columna",
     newColumn: "Nueva columna",
+    addGroup: "Añadir grupo",
     dragHint: "Arrastra tareas a otra columna para moverlas",
   },
 };

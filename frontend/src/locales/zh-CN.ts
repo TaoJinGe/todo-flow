@@ -192,6 +192,7 @@ export default {
     showEmpty: "显示空列",
     columnWidth: "列宽",
     newColumn: "新建列",
+    addGroup: "添加分组",
     dragHint: "拖拽任务到其它列可移动",
   },
 };

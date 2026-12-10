@@ -193,6 +193,7 @@ export default {
     showEmpty: "顯示空欄",
     columnWidth: "欄寬",
     newColumn: "新增欄",
+    addGroup: "新增分組",
     dragHint: "拖曳任務到其他欄即可移動",
   },
 };

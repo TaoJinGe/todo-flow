@@ -193,6 +193,7 @@ export default {
     showEmpty: "Show empty columns",
     columnWidth: "Column width",
     newColumn: "New column",
+    addGroup: "Add group",
     dragHint: "Drag tasks to another column to move them",
   },
 };
