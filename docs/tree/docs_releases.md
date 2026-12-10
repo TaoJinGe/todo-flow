@@ -63,3 +63,8 @@ docs/releases/v0.2.6/README.en.md —— v0.2.6 English release notes (published
 docs/releases/v0.2.6/README.es.md —— v0.2.6 notas de versión en español (publicadas)
 docs/releases/v0.2.6/README.zh-TW.md —— v0.2.6 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.6/README.ja.md —— v0.2.6 日本語リリースノート（公開済み）
+docs/releases/v0.2.7/README.md —— v0.2.7 简体中文发布说明：无边框窗口与看板交互（已发布）
+docs/releases/v0.2.7/README.en.md —— v0.2.7 English release notes (published)
+docs/releases/v0.2.7/README.es.md —— v0.2.7 notas de versión en español (publicadas)
+docs/releases/v0.2.7/README.zh-TW.md —— v0.2.7 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.7/README.ja.md —— v0.2.7 日本語リリースノート（公開済み）

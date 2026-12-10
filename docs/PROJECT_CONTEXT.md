@@ -425,3 +425,10 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 五语言新增 `task.setDate / task.nextWeek / task.pickDate / task.ok / task.clear`。
 - 拆分：月历网格抽到 `DateCalendarGrid.vue`，`DatePickerPopover.vue` 264 行、`DateCalendarGrid.vue` 123 行，均满足 ≤300 行。
 - 验证：看板 47 个日期胶囊；选择「明天」→ 确定后胶囊文案变「明天」且浮层关闭（测试后已把该任务日期还原为 `2026-12-07`，核对无残留）；箭头宽度 4.4px → 16px。
+## 27. 无边框窗口与看板交互（2026-12-10，v0.2.7）
+
+- 无边框窗口：Windows/Linux `Frameless: true`，标题栏改由 `TopBar.vue` 自绘（最小化 / 最大化还原 / 关闭），双击标题栏切换最大化；macOS 保留系统红绿灯。
+- 自绘关闭按钮走新增的 `DesktopService.CloseWindow` → `Desktop.CloseRequest`，与系统叉号共用 `window.closeAction` 设置。
+- 看板列内「添加任务」移到任务列表上方；分组模式下点击列标题可就地改名（系统分组如「未分组」不可改）。
+- 看板样式抽到 `styles/board-column.css`、`styles/board-view.css`。
+- 发布规则同步补强（`docs/AI项目开发补充指南.md` §0.3）：每次推送到 main 且验收通过后必须立即发版，不再逐次确认版本号。
