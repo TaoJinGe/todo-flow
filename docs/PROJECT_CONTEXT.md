@@ -384,7 +384,7 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 删除展开侧栏及其组件（AppSidebar/SidebarNav/SidebarLists/SmartListModal/ListEditorModal）；左侧仅保留 50px 图标栏：logo、待办、底部 已完成/回收站/设置。
 - 托盘重复图标根因：CreateWindow 建过一次托盘，紧接着 settingsService.ApplyNow() 遍历全部设置键，general.language 又调 CreateTray()；Wails 的托盘注册延迟到 pp.Run，先 Destroy() 再 New() 会留下一个移除不掉的图标。修复：语言未变直接返回（实测启动只创建 1 次）。
 - 勾选框恢复 1:1：ox-sizing: border-box，实测 18×18（此前 21.6×18，视觉偏扁）。
-- 安装完成页新增「立即运行 Todo Flow」勾选（默认不勾选，五语言本地化）；实测未勾选不启动、勾选后安装结束自动启动。
+- 安装完成页新增「立即运行 Todo Flow」勾选（五语言本地化）：v0.2.2 起**默认勾选**，取消勾选则不启动；实测默认状态 `BM_GETCHECK=1`，点完成后进程数为 1。
 - 日历/四象限/专注/习惯/统计等视图实现保留但已无路由入口，TREE_MAP 已标注。
 - 已随 `v0.2.0` 正式发布（2026-12-09）：5 个附件下载后 SHA-256 与清单一致，安装包 VersionInfo 为 0.2.0。
 ## 22. v0.2.0 回档：恢复图标栏入口（2026-12-10，v0.2.1）
