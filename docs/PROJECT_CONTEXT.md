@@ -462,3 +462,10 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 九个图标全部按功能重画：todo（清单+勾）、calendar（装订耳+表头）、quadrant（四格）、focus（同心靶心+中心点）、habits（循环箭头）、stats（基线+三根递增柱）、completed（圆圈勾）、trash（带盖垃圾桶）、settings（齿轮+中心孔）。
 - `SidebarRail` 改用 `RailIcon`，尺寸 19 → 21。
 - 验证：9 个 SVG 宽度属性均为 21，路径数 2–7；放大截图逐个核对形状与含义、无重复。
+## 33. 添加任务/添加分组交互对齐（2026-12-11，v0.2.13）
+
+- 输入框聚焦不再发光：`.quick-add input:focus`、`.group-input:focus` 覆盖全局 `input:focus` 的 `box-shadow`，只保留蓝色边框。
+- 宽度统一：去掉 `.add-row`/`.quick-add` 的 `margin: 0 -6px`，添加条与输入框宽度等于卡片（266px，x=68）。
+- 「添加分组」整条化：较宽 266×32、浅底细描边、与各列「添加任务」同一水平线（`.add-column` 上下 padding 32px/8px）。
+- 修复 `BoardView` 未导入 `AppIcon` 导致 `<appicon>` 未知标签、加号图标从未显示的问题。
+- 撤销整列 `:hover` 背景（理解错了滴答清单）：列背景恒透明，悬停只作用于 `.card:hover` 与两条 add 条。

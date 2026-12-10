@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.13](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.13) | 2026-12-11 | 添加任务/添加分组交互对齐滴答清单 |
 | [v0.2.12](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.12) | 2026-12-10 | 左侧图标栏 9 个图标全部重绘并放大 |
 | [v0.2.11](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.11) | 2026-12-10 | 添加任务条变浅加宽、习惯图标去重、悬停提示即时 |
 | [v0.2.10](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.10) | 2026-12-10 | Shift+滚轮横滑、侧栏贴顶、logo 同源、任务栏图标 |

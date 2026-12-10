@@ -89,6 +89,8 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
 }
 .card:hover {
   border-color: var(--border-strong);
+  /* 参考滴答清单：悬停改变的是单张卡片本身，整列背景不参与 */
+  background: var(--bg-subtle);
 }
 .card.selected {
   border-color: var(--accent);

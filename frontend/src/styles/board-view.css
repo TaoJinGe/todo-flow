@@ -5,9 +5,10 @@
   position: relative;
 }
 .add-column {
+  /* 与看板列同宽，视觉上就是“再加一列” */
   flex: none;
-  width: 150px;
-  padding-top: 2px;
+  width: 282px;
+  padding: 32px 8px 0;
 }
 .scroller {
   display: flex;
@@ -18,25 +19,33 @@
   height: 100%;
   align-items: flex-start;
 }
+/* 与「添加任务」同款整条：占满列宽、浅底、细描边，悬停整条变深 */
 .add-column-btn {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 10px;
+  gap: 6px;
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
   border-radius: 8px;
-  font-size: 13px;
-  color: var(--text-muted);
-  background: transparent;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 65%, transparent);
 }
 .add-column-btn:hover {
   background: var(--bg-hover);
-  color: var(--text-secondary);
+  color: var(--text);
 }
 .group-input {
-  width: 150px;
-  height: 28px;
-  font-size: 13px;
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.group-input:focus {
+  box-shadow: none;
 }
 .empty {
   flex: 1;

@@ -11,6 +11,7 @@ import { listInput, taskInput, taskQuery } from "../../utils/inputs";
 import { addDays, todayString } from "../../utils/date";
 import BoardColumn from "./BoardColumn.vue";
 import EmptyState from "../common/EmptyState.vue";
+import AppIcon from "../common/AppIcon.vue";
 
 const props = defineProps<{
   view: string;
@@ -265,7 +266,7 @@ async function onColumnDrop(targetKey: string) {
         @select="tasks.select($event)"
       />
       <!-- 跟在最后一列后面：按清单分组时新建一列清单，按分组时新建一个分组 -->
-      <div v-if="canAddGroup" class="add-column">
+      <div v-if="canAddGroup" class="add-column" :style="{ width: `${settings.boardColumnWidth}px` }">
         <input
           v-if="groupAdding"
           ref="groupInput"

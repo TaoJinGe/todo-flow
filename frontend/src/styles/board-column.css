@@ -5,7 +5,7 @@
   max-height: 100%;
   background: transparent;
   border: none;
-  border-radius: 0;
+  border-radius: 10px;
   min-height: 0;
 }
 .column.empty {
@@ -84,8 +84,19 @@
   cursor: grab;
   touch-action: none;
 }
+/* 展开输入框时尺寸与「添加任务」整条按钮完全一致：同宽同高、圆角一致，
+   聚焦只把边框换成主色，不加外圈光晕，避免看起来像“浮起来/变大”。 */
+.quick-add {
+}
 .quick-add input {
   width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.quick-add input:focus {
+  box-shadow: none;
 }
 .empty-col {
   color: var(--text-muted);
@@ -102,8 +113,6 @@
   font-size: 12px;
   padding: 7px 9px;
   border-radius: 8px;
-  /* 比卡片宽一点：向左右各扩展出列内边距，视觉上与列同宽 */
-  margin: 0 -6px;
   background: var(--bg-subtle);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 65%, transparent);
   order: -1;

@@ -93,3 +93,8 @@ docs/releases/v0.2.12/README.en.md —— v0.2.12 English release notes (publish
 docs/releases/v0.2.12/README.es.md —— v0.2.12 notas de versión en español (publicadas)
 docs/releases/v0.2.12/README.zh-TW.md —— v0.2.12 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.12/README.ja.md —— v0.2.12 日本語リリースノート（公開済み）
+docs/releases/v0.2.13/README.md —— v0.2.13 简体中文发布说明：添加任务/添加分组交互（已发布）
+docs/releases/v0.2.13/README.en.md —— v0.2.13 English release notes (published)
+docs/releases/v0.2.13/README.es.md —— v0.2.13 notas de versión en español (publicadas)
+docs/releases/v0.2.13/README.zh-TW.md —— v0.2.13 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.13/README.ja.md —— v0.2.13 日本語リリースノート（公開済み）
