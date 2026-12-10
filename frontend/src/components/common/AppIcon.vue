@@ -28,7 +28,8 @@ const paths: Record<string, string> = {
   repeat: "M4 10V8a4 4 0 0 1 4-4h9m0 0-3-3m3 3-3 3M20 14v2a4 4 0 0 1-4 4H7m0 0 3 3m-3-3 3-3",
   paperclip: "M9 12 15 6a3 3 0 1 1 4 4l-7 7a5 5 0 1 1-7-7l7-7",
   focus: "M12 3v3m0 12v3M3 12h3m12 0h3M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
-  habit: "M4 18V9m5 9V5m5 13v-7m5 7V3",
+  // 习惯：圆圈打勾（与「统计」的柱状图区分开）
+  habit: "M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Zm-4.2-9.4 2.7 2.7 5.5-5.6",
   chart: "M4 20V10m5 10V4m5 16v-7m5 7V7",
   list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
   board: "M3 5h5v14H3V5Zm6.5 0h5v9h-5V5Zm6.5 0h5v12h-5V5Z",

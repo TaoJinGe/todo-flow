@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 最左侧图标栏：唯一主页（待办）+ 底部已完成/回收站/设置。
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import AppIcon from "../common/AppIcon.vue";
@@ -34,11 +34,25 @@ function isActive(path: string) {
 function go(path: string) {
   router.push(path);
 }
+
+// 原生 title 提示要等约 1 秒才出现；这里自绘一个挂到 body 上的提示，悬停立即显示。
+const tip = ref<{ text: string; top: number } | null>(null);
+
+function showTip(event: MouseEvent | FocusEvent, text: string) {
+  const el = event.currentTarget as HTMLElement | null;
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  tip.value = { text, top: rect.top + rect.height / 2 };
+}
+
+function hideTip() {
+  tip.value = null;
+}
 </script>
 
 <template>
   <nav class="rail">
-    <div class="brand" :title="t('nav.todo')" @click="go('/')">
+    <div class="brand" :aria-label="t('nav.todo')" @click="go('/')" @mouseenter="showTip($event, t('nav.todo'))" @mouseleave="hideTip">
       <AppLogo :size="30" />
     </div>
     <button
@@ -47,9 +61,12 @@ function go(path: string) {
       type="button"
       class="rail-item"
       :class="{ active: isActive(item.path) }"
-      :title="item.label"
       :aria-label="item.label"
       @click="go(item.path)"
+      @mouseenter="showTip($event, item.label)"
+      @mouseleave="hideTip"
+      @focus="showTip($event, item.label)"
+      @blur="hideTip"
     >
       <AppIcon :name="item.icon" :size="19" />
     </button>
@@ -60,13 +77,19 @@ function go(path: string) {
       type="button"
       class="rail-item"
       :class="{ active: isActive(item.path) }"
-      :title="item.label"
       :aria-label="item.label"
       @click="go(item.path)"
+      @mouseenter="showTip($event, item.label)"
+      @mouseleave="hideTip"
+      @focus="showTip($event, item.label)"
+      @blur="hideTip"
     >
       <AppIcon :name="item.icon" :size="19" />
     </button>
   </nav>
+  <Teleport to="body">
+    <div v-if="tip" class="rail-tip" :style="{ top: `${tip.top}px` }">{{ tip.text }}</div>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -122,5 +145,21 @@ function go(path: string) {
 }
 .spacer {
   flex: 1;
+}
+/* 悬停提示：挂到 body 上，避免被窗口布局裁切；不加过渡，立即出现 */
+.rail-tip {
+  position: fixed;
+  left: 56px;
+  transform: translateY(-50%);
+  z-index: 320;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(23, 26, 31, 0.94);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
 }
 </style>

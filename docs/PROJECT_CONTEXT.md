@@ -450,3 +450,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - **Logo 同源**：`AppLogo.vue` 改为直接引用 `frontend/src/assets/logo.svg`（打包内联为 data URI）；`build/appicon.icon/Assets/wails_icon_vector.svg` 从 Wails 模板「W」替换为本项目 logo。
 - **侧栏贴顶 + 去重复标题**：`SidebarRail` 去掉 `border-right` 与顶部内距；`TopBar` 去底色与分隔线；`ListHeader` 删除 `<h2>` 与 `title` 属性，页面标题只保留顶部一处。
 - 验证：Shift+滚轮 `scrollLeft 0→200→80`，不按 Shift 保持 0；图标栏 `x=0,y=0` 且高度等于窗口高度；`.view-head h2` 数量 0；`WM_GETICON(ICON_BIG)` 非零。
+## 31. 界面细节打磨（2026-12-10，v0.2.11）
+
+- 添加任务条：`--bg-subtle`（浅色 `#fafafa` / 深色 `rgba(255,255,255,0.035)`）替代 `--bg-hover`，`margin: 0 -6px` 让它在卡片基础上左右各外扩 6px（实测 266→278 宽），圆角与卡片统一 8px。
+- 习惯图标：原来是和「统计」几乎相同的柱状图，改为圆圈打勾（`M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Zm-4.2-9.4 2.7 2.7 5.5-5.6`）。
+- 图标栏悬停提示：原生 `title` 约 1 秒才出现，改为 `Teleport to body` 的自绘气泡（`.rail-tip`，`transition: 0s`），`mouseenter` 即显示，去掉按钮上的 `title` 避免双重提示。
+- 验证：提示 20ms 内出现、`transition-duration=0s`；习惯与统计的 svg path 已不同。

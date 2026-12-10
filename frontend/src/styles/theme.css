@@ -5,6 +5,7 @@
   --bg-elevated: #ffffff;
   --bg-sidebar: #f7f7f7;
   --bg-hover: #f5f5f5;
+  --bg-subtle: #fafafa;
   --bg-active: #fff1e2;
   --bg-input: #ffffff;
   --border: #ececec;
@@ -33,6 +34,7 @@
   --bg-elevated: #1d2129;
   --bg-sidebar: #191d24;
   --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-subtle: rgba(255, 255, 255, 0.035);
   --bg-active: rgba(255, 142, 10, 0.18);
   --bg-input: #232833;
   --border: #2b313c;

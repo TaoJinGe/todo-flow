@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.11](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.11) | 2026-12-10 | 添加任务条变浅加宽、习惯图标去重、悬停提示即时 |
 | [v0.2.10](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.10) | 2026-12-10 | Shift+滚轮横滑、侧栏贴顶、logo 同源、任务栏图标 |
 | [v0.2.9](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.9) | 2026-12-10 | 不再显示「已逾期」，过去日期直接显示并变红 |
 | [v0.2.8](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.8) | 2026-12-10 | 去掉卡片左侧红条，逾期只变红日期；添加任务改为灰底整条 |
