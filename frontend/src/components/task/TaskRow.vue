@@ -3,9 +3,9 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
 import { useSettingsStore } from "../../stores/settings";
-import { dateLabel, formatTime, isOverdue } from "../../utils/date";
-import { intlLocale } from "../../i18n";
+import { isOverdue } from "../../utils/date";
 import TaskCheckbox from "./TaskCheckbox.vue";
+import DueDateChip from "./DueDateChip.vue";
 import AppIcon from "../common/AppIcon.vue";
 
 const props = defineProps<{ task: Task; selected?: boolean }>();
@@ -17,22 +17,6 @@ const settings = useSettingsStore();
 const done = computed(() => props.task.status === "done");
 const overdue = computed(() => isOverdue(props.task));
 const fields = computed(() => settings.cardFields);
-const dueLabel = computed(() => {
-  if (!props.task.dueDate) return "";
-  const label = dateLabel(props.task.dueDate, {
-    locale: intlLocale(settings.language),
-    labels: {
-      today: t("common.today"),
-      tomorrow: t("common.tomorrow"),
-      yesterday: t("common.yesterday"),
-      overdue: t("common.overdue"),
-    },
-    timeFormat: "24",
-  });
-  if (!props.task.dueTime) return label;
-  const format = settings.values["datetime.timeFormat"] === "12" ? "12" : "24";
-  return `${label} ${formatTime(props.task.dueTime, format)}`;
-});
 </script>
 
 <template>
@@ -63,7 +47,7 @@ const dueLabel = computed(() => {
     <span v-if="fields.includes('priority') && task.priority > 0" class="priority" :class="`p${task.priority}`">
       <AppIcon name="flag" :size="13" />
     </span>
-    <span v-if="fields.includes('date') && dueLabel" class="date" :class="{ late: overdue }">{{ dueLabel }}</span>
+    <DueDateChip v-if="fields.includes('date')" :task="task" />
   </div>
 </template>
 
@@ -118,22 +102,6 @@ const dueLabel = computed(() => {
 }
 .priority.p1 {
   color: var(--priority-low);
-}
-.date {
-  font-size: 11px;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-.date.late {
-  color: var(--danger);
-}
-.open {
-  color: var(--text-muted);
-  padding: 2px;
-  opacity: 0;
-}
-.row:hover .open {
-  opacity: 1;
 }
 </style>
 <style scoped>

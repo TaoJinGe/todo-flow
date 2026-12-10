@@ -416,3 +416,11 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 修复二：托盘语言切换不再 `Destroy()` 重建（销毁是异步的，会在通知区留下没有点击处理函数的幽灵图标），改为复用实例只重建菜单。
 - 验证：`WM_CLOSE` 后 `IsWindow=True / IsWindowVisible=False / 进程存活`；向托盘隐藏窗口投递 `wmUserSystray(0x0401)+WM_LBUTTONUP` 后窗口恢复可见；`runtime-status.json` 显示 `trayReady=true`、`windowAlive=true`、托盘菜单 10 项完整。
 - 保留能力：新建任务（列内「添加任务」/ `N`）、设置（图标栏齿轮 / `Ctrl+Shift+,`）、搜索（`Ctrl+Shift+F`）、隐藏窗口（最小化 / 托盘菜单）。
+## 26. 极简任务详情与统一日期选择器（2026-12-10，v0.2.6）
+
+- 任务详情改为极简结构：标题 → **常驻日期行** → 备注 → 子任务 → 提醒 → 附件 → 属性（移动到清单/优先级/四象限/标签）。
+- 新增统一日期选择器（`DatePickerPopover` 重写）：日期 / 时间段 两个页签、今天/明天/下周/选择日期 四个快捷入口、月历（今天高亮、选中填充）、时间行、重复行、确定/清除。用 Teleport + 固定定位，避免被看板列或列表的 overflow 裁切。
+- 新增 `DueDateChip`：列表行与看板卡片左下角的日期都可点击，打开同一个选择器；详情里的常驻日期行也复用它。
+- 顺带修复：`AppIcon` 的 SVG 作为 flex 子项会被压扁（日期选择器左右箭头实测宽度只有 4.4px，几乎看不见），统一加 `svg { flex: none }`。
+- 五语言新增 `task.setDate / task.nextWeek / task.pickDate / task.ok / task.clear`。
+- 验证：看板 47 个日期胶囊；选择「明天」→ 确定后胶囊文案变「明天」且浮层关闭（测试后已把该任务日期还原为 `2026-12-07`，核对无残留）；箭头宽度 4.4px → 16px。

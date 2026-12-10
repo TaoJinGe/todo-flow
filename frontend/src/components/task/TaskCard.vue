@@ -3,9 +3,9 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
 import { useSettingsStore } from "../../stores/settings";
-import { dateLabel, formatTime, isOverdue } from "../../utils/date";
-import { intlLocale } from "../../i18n";
+import { isOverdue } from "../../utils/date";
 import TaskCheckbox from "./TaskCheckbox.vue";
+import DueDateChip from "./DueDateChip.vue";
 import AppIcon from "../common/AppIcon.vue";
 
 const props = defineProps<{ task: Task; selected?: boolean }>();
@@ -17,21 +17,6 @@ const settings = useSettingsStore();
 const done = computed(() => props.task.status === "done");
 const overdue = computed(() => isOverdue(props.task));
 const fields = computed(() => settings.cardFields);
-const dueLabel = computed(() => {
-  if (!props.task.dueDate) return "";
-  const label = dateLabel(props.task.dueDate, {
-    locale: intlLocale(settings.language),
-    labels: {
-      today: t("common.today"),
-      tomorrow: t("common.tomorrow"),
-      yesterday: t("common.yesterday"),
-      overdue: t("common.overdue"),
-    },
-    timeFormat: settings.values["datetime.timeFormat"] === "12" ? "12" : "24",
-  });
-  if (!props.task.dueTime) return label;
-  return `${label} ${formatTime(props.task.dueTime, settings.values["datetime.timeFormat"] === "12" ? "12" : "24")}`;
-});
 
 const parts = computed(() => props.task.title.split(/(https?:\/\/[^\s]+)/g).filter(Boolean));
 const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(part)));
@@ -66,10 +51,7 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
       </p>
     </div>
     <footer class="meta">
-      <span v-if="fields.includes('date') && dueLabel" class="meta-item date" :class="{ late: overdue }">
-        <AppIcon name="calendar" :size="12" />
-        {{ dueLabel }}
-      </span>
+      <DueDateChip v-if="fields.includes('date')" :task="task" with-icon />
       <span v-if="fields.includes('priority') && task.priority > 0" class="meta-item" :class="`p${task.priority}`">
         <AppIcon name="flag" :size="12" />
         {{ task.priority === 5 ? t("task.priorityHigh") : task.priority === 3 ? t("task.priorityMedium") : t("task.priorityLow") }}

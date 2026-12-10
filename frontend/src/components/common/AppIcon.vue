@@ -78,3 +78,9 @@ const d = paths[props.name] ?? paths.info;
     <path :d="d" />
   </svg>
 </template>
+<style scoped>
+/* 图标作为 flex 子项时禁止被压缩：否则会出现宽度塌陷（曾导致勾选框与箭头几乎不可见）。 */
+svg {
+  flex: none;
+}
+</style>

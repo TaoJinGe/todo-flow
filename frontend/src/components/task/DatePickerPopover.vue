@@ -1,113 +1,284 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+// 日期选择器：极简风格浮层，支持「日期 / 时间段」两个页签、快捷选择、日历与重复规则。
+// 用 Teleport 挂到 body 并按锚点定位，避免被列表/看板的 overflow 裁切。
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import type { Task } from "../../types";
+import { useTasksStore } from "../../stores/tasks";
 import { useSettingsStore } from "../../stores/settings";
-import { addDays, todayString, toDateString } from "../../utils/date";
+import { addDays, toDateString, todayString } from "../../utils/date";
 import { intlLocale } from "../../i18n";
 import AppIcon from "../common/AppIcon.vue";
 
-const props = defineProps<{ value: string }>();
-const emit = defineEmits<{ select: [date: string]; clear: []; close: [] }>();
-const { t } = useI18n();
-const settings = useSettingsStore();
+const props = defineProps<{ task: Task; anchor: HTMLElement | null }>();
+const emit = defineEmits<{ close: [] }>();
 
-const base = props.value ? new Date(`${props.value}T00:00:00`) : new Date();
-const cursor = ref(new Date(base.getFullYear(), base.getMonth(), 1));
+const tasks = useTasksStore();
+const settings = useSettingsStore();
+const { t } = useI18n();
+
+type Tab = "date" | "range";
+const tab = ref<Tab>("date");
+const draftDate = ref(props.task.dueDate || "");
+const draftStart = ref(props.task.startTime || "");
+const draftDue = ref(props.task.dueTime || "");
+const draftAllDay = ref<boolean>(props.task.allDay ?? true);
+const draftRepeat = ref(props.task.repeatRule || "");
+const panel = ref<HTMLElement | null>(null);
+const position = ref({ left: "0px", top: "0px" });
+
 const today = todayString();
+const base = draftDate.value ? new Date(`${draftDate.value}T00:00:00`) : new Date();
+const cursor = ref(new Date(base.getFullYear(), base.getMonth(), 1));
 
 const monthLabel = computed(() =>
   cursor.value.toLocaleDateString(intlLocale(settings.language), { year: "numeric", month: "long" }),
 );
-
 const weekdays = computed(() => [
+  t("common.weekdays.sun"),
   t("common.weekdays.mon"),
   t("common.weekdays.tue"),
   t("common.weekdays.wed"),
   t("common.weekdays.thu"),
   t("common.weekdays.fri"),
   t("common.weekdays.sat"),
-  t("common.weekdays.sun"),
 ]);
-
 const cells = computed(() => {
   const year = cursor.value.getFullYear();
   const month = cursor.value.getMonth();
-  const first = new Date(year, month, 1);
-  const offset = (first.getDay() + 6) % 7;
+  const offset = new Date(year, month, 1).getDay();
   const total = new Date(year, month + 1, 0).getDate();
-  const out: Array<{ date: string; day: number; inMonth: boolean } | null> = [];
+  const out: Array<{ date: string; day: number } | null> = [];
   for (let i = 0; i < offset; i++) out.push(null);
   for (let day = 1; day <= total; day++) {
-    out.push({ date: toDateString(new Date(year, month, day)), day, inMonth: true });
+    out.push({ date: toDateString(new Date(year, month, day)), day });
   }
   while (out.length % 7 !== 0) out.push(null);
   return out;
 });
+
+function place() {
+  const el = props.anchor;
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  const width = Math.min(304, window.innerWidth - 16);
+  const height = panel.value?.offsetHeight || 420;
+  let left = Math.min(Math.max(8, rect.left), window.innerWidth - width - 8);
+  let top = rect.bottom + 6;
+  if (top + height > window.innerHeight - 8) {
+    top = Math.max(8, rect.top - height - 6);
+  }
+  position.value = { left: `${left}px`, top: `${top}px` };
+}
 
 function shift(delta: number) {
   cursor.value = new Date(cursor.value.getFullYear(), cursor.value.getMonth() + delta, 1);
 }
 
 function pick(date: string) {
-  emit("select", date);
+  draftDate.value = date;
 }
+
+async function apply() {
+  await tasks.patch(props.task.id, {
+    dueDate: draftDate.value,
+    dueTime: draftAllDay.value ? "" : draftDue.value,
+    startTime: draftAllDay.value ? "" : draftStart.value,
+    allDay: draftAllDay.value,
+    repeatRule: draftRepeat.value,
+  });
+  emit("close");
+}
+
+async function clear() {
+  await tasks.patch(props.task.id, {
+    dueDate: "",
+    dueTime: "",
+    startTime: "",
+    allDay: false,
+    repeatRule: "",
+  });
+  emit("close");
+}
+
+function onDocumentDown(event: MouseEvent) {
+  const target = event.target as Node | null;
+  if (!target) return;
+  if (panel.value?.contains(target) || props.anchor?.contains(target)) return;
+  emit("close");
+}
+
+onMounted(() => {
+  place();
+  window.addEventListener("resize", place);
+  document.addEventListener("mousedown", onDocumentDown);
+  requestAnimationFrame(place);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", place);
+  document.removeEventListener("mousedown", onDocumentDown);
+});
 </script>
 
 <template>
-  <div class="date-popover" @click.stop>
-    <header class="head">
-      <button type="button" class="nav" @click="shift(-1)"><AppIcon name="chevronLeft" :size="15" /></button>
-      <strong>{{ monthLabel }}</strong>
-      <button type="button" class="nav" @click="shift(1)"><AppIcon name="chevronRight" :size="15" /></button>
-    </header>
-    <div class="weekdays">
-      <span v-for="label in weekdays" :key="label">{{ label }}</span>
-    </div>
-    <div class="grid">
-      <button
-        v-for="(cell, index) in cells"
-        :key="index"
-        type="button"
-        class="day"
-        :class="{ empty: !cell, today: cell?.date === today, selected: cell?.date === value }"
-        :disabled="!cell"
-        @click="cell && pick(cell.date)"
-      >
-        {{ cell?.day ?? "" }}
+  <Teleport to="body">
+    <div ref="panel" class="picker" :style="position" @click.stop>
+      <div class="tabs">
+        <button type="button" :class="{ on: tab === 'date' }" @click="tab = 'date'">{{ t("task.dueDate") }}</button>
+        <button type="button" :class="{ on: tab === 'range' }" @click="tab = 'range'">{{ t("task.timeRange") }}</button>
+      </div>
+
+      <div class="quick">
+        <button type="button" :title="t('common.today')" @click="pick(today)">
+          <AppIcon name="sun" :size="17" />
+          <span>{{ t("common.today") }}</span>
+        </button>
+        <button type="button" :title="t('common.tomorrow')" @click="pick(addDays(today, 1))">
+          <AppIcon name="today" :size="17" />
+          <span>{{ t("common.tomorrow") }}</span>
+        </button>
+        <button type="button" :title="t('task.nextWeek')" @click="pick(addDays(today, 7))">
+          <AppIcon name="calendar" :size="17" />
+          <span>{{ t("task.nextWeek") }}</span>
+        </button>
+        <button type="button" :title="t('task.pickDate')" @click="tab = 'date'">
+          <AppIcon name="moon" :size="17" />
+          <span>{{ t("task.pickDate") }}</span>
+        </button>
+      </div>
+
+      <template v-if="tab === 'date'">
+        <header class="month">
+          <button type="button" class="nav" @click="shift(-1)"><AppIcon name="chevronLeft" :size="16" /></button>
+          <strong>{{ monthLabel }}</strong>
+          <button type="button" class="nav" @click="shift(1)"><AppIcon name="chevronRight" :size="16" /></button>
+        </header>
+        <div class="weekdays">
+          <span v-for="label in weekdays" :key="label">{{ label }}</span>
+        </div>
+        <div class="grid">
+          <button
+            v-for="(cell, index) in cells"
+            :key="index"
+            type="button"
+            class="day"
+            :class="{ blank: !cell, today: cell?.date === today, selected: cell?.date === draftDate }"
+            :disabled="!cell"
+            @click="cell && pick(cell.date)"
+          >
+            {{ cell?.day ?? "" }}
+          </button>
+        </div>
+      </template>
+
+      <div v-else class="range">
+        <label class="field">
+          <span>{{ t("task.startTime") }}</span>
+          <input v-model="draftStart" type="time" />
+        </label>
+        <label class="field">
+          <span>{{ t("task.dueTime") }}</span>
+          <input v-model="draftDue" type="time" />
+        </label>
+        <label class="allday">
+          <input v-model="draftAllDay" type="checkbox" />
+          <span>{{ t("task.allDay") }}</span>
+        </label>
+      </div>
+
+      <button type="button" class="row" @click="tab = 'range'">
+        <AppIcon name="clock" :size="15" />
+        <span class="row-label">{{ t("task.dueTime") }}</span>
+        <span class="row-value">
+          {{ draftAllDay || (!draftStart && !draftDue) ? t("task.allDay") : `${draftStart || ""}${draftStart && draftDue ? "–" : ""}${draftDue}` }}
+        </span>
+        <AppIcon name="chevronRight" :size="14" />
       </button>
+
+      <label class="row">
+        <AppIcon name="repeat" :size="15" />
+        <span class="row-label">{{ t("task.repeat") }}</span>
+        <select v-model="draftRepeat" class="row-control">
+          <option value="">{{ t("task.repeatNone") }}</option>
+          <option value="daily">{{ t("task.repeatDaily") }}</option>
+          <option value="weekday">{{ t("task.repeatWeekday") }}</option>
+          <option value="weekly">{{ t("task.repeatWeekly") }}</option>
+          <option value="monthly">{{ t("task.repeatMonthly") }}</option>
+          <option value="yearly">{{ t("task.repeatYearly") }}</option>
+        </select>
+      </label>
+
+      <footer class="actions">
+        <button type="button" class="ok" @click="apply">{{ t("task.ok") }}</button>
+        <button type="button" class="clear" @click="clear">{{ t("task.clear") }}</button>
+      </footer>
     </div>
-    <footer class="quick">
-      <button type="button" @click="pick(today)">{{ t("common.today") }}</button>
-      <button type="button" @click="pick(addDays(today, 1))">{{ t("common.tomorrow") }}</button>
-      <button type="button" @click="pick(addDays(today, 7))">{{ t("nav.next7") }}</button>
-      <button type="button" class="clear" @click="emit('clear')">{{ t('task.clearDate') }}</button>
-    </footer>
-  </div>
+  </Teleport>
 </template>
 
 <style scoped>
-.date-popover {
-  position: absolute;
-  z-index: 120;
-  top: 30px;
-  left: 0;
-  width: 268px;
-  padding: 10px;
+.picker {
+  position: fixed;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 304px;
+  padding: 10px 12px 12px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 12px;
   box-shadow: var(--shadow-md);
 }
-.head {
+.tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--bg-hover);
+  border-radius: 8px;
+  padding: 2px;
+}
+.tabs button {
+  flex: 1;
+  height: 26px;
+  font-size: 12px;
+  border-radius: 6px;
+  color: var(--text-muted);
+}
+.tabs button.on {
+  background: var(--bg-elevated);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+.quick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.quick button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 0;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+.quick button:hover {
+  background: var(--bg-hover);
+  color: var(--accent);
+}
+.month {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
   font-size: 13px;
 }
 .nav {
   width: 26px;
-  height: 26px;
+  height: 24px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -117,20 +288,18 @@ function pick(date: string) {
 .grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 1px;
 }
 .weekdays span {
   text-align: center;
-  font-size: 11px;
+  font-size: 10px;
   color: var(--text-muted);
-  padding: 3px 0;
+  padding: 2px 0;
 }
 .day {
-  height: 28px;
+  height: 30px;
   font-size: 12px;
+  border-radius: 6px;
   color: var(--text);
-  border-radius: 5px;
-  padding: 0;
 }
 .day:hover:not(:disabled) {
   background: var(--bg-hover);
@@ -141,27 +310,75 @@ function pick(date: string) {
 }
 .day.selected {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-contrast);
+  font-weight: 600;
 }
-.day.empty {
+.day.blank {
   visibility: hidden;
 }
-.quick {
+.range {
   display: flex;
-  gap: 6px;
-  margin-top: 8px;
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0;
 }
-.quick button {
-  font-size: 11px;
-  padding: 3px 8px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
   color: var(--text-secondary);
 }
-.quick .clear {
-  margin-left: auto;
-  color: var(--danger);
+.field input {
+  width: 120px;
+}
+.allday {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 5px 0;
+  text-align: left;
+}
+.row-label {
+  flex: none;
+}
+.row-value {
+  flex: 1;
+  text-align: right;
+  color: var(--text);
+}
+.row-control {
+  flex: 1;
+  font-size: 12px;
+  text-align: right;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 2px;
+}
+.actions button {
+  flex: 1;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.actions .ok {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.actions .clear {
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
 }
 </style>

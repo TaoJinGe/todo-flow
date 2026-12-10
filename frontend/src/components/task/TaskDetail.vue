@@ -7,6 +7,7 @@ import { useUiStore } from "../../stores/ui";
 import { taskInput } from "../../utils/inputs";
 import DetailTitle from "./DetailTitle.vue";
 import DetailSchedule from "./DetailSchedule.vue";
+import DueDateChip from "./DueDateChip.vue";
 import SubtaskList from "./SubtaskList.vue";
 import NotesEditor from "./NotesEditor.vue";
 import ReminderList from "./ReminderList.vue";
@@ -89,11 +90,15 @@ function formatStamp(value: string): string {
 
     <div class="body scroll">
       <DetailTitle :task="detail.task" />
+      <!-- 极简风格：日期常驻在标题下方，点击展开统一的日期选择器 -->
+      <div class="due-row">
+        <DueDateChip :task="detail.task" prominent with-icon />
+      </div>
       <NotesEditor :task="detail.task" />
-      <DetailSchedule :task="detail.task" />
       <SubtaskList :parent="detail.task" :subtasks="detail.subtasks ?? []" />
       <ReminderList :task="detail.task" :reminders="detail.reminders ?? []" />
       <AttachmentList :task="detail.task" :attachments="detail.attachments ?? []" />
+      <DetailSchedule :task="detail.task" />
     </div>
   </div>
   <div v-else class="placeholder">
@@ -164,6 +169,11 @@ function formatStamp(value: string): string {
   flex-direction: column;
   gap: 14px;
   overflow-y: auto;
+}
+.due-row {
+  display: flex;
+  align-items: center;
+  margin-top: -4px;
 }
 .stamps {
   display: flex;
