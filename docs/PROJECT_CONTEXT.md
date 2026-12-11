@@ -557,3 +557,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 保底：`.doc-body { flex: 1 1 auto; min-height: 128px }`，实测超长标题时正文恰好 128px。
 - 兼容：导出 CSV 时 `stripBodyMarks` 剔除标记，子任务仍按 parentId 独立成行；打开旧任务时子任务自动补到正文末尾。
 - 教训：Vue 模板里写了组件标签但忘了改 import，会渲染成未解析的自定义元素（`<bodyeditor>`），build 与 vue-tsc 都不报错 —— 改完组件名要顺手核对 import。
+## 49. 看板列拖拽排序（2026-12-12，v0.2.29）
+
+- 交互：`BoardColumn` 的 `.col-head` 可拖（`draggable`），拖到某列时按 `clientX` 与该列中点比较得出 `before/after`，emit `columnHover` 给 `BoardView` 存 `dropTarget`，再由 prop 回传渲染 `.drop-before/.drop-after` 的主色竖条（`::before/::after` + 光晕）。
+- 排序：`onColumnDrop(key, side)` 先按去源后的顺序定位目标下标，`after` 时 `+1`，再按分组方式写库（list → `lists.reorder`，section → `sections.reorder`，跳过 `ungrouped`）。
+- 反馈：`.column.dragging { opacity: .4; transform: scale(.98) }`，`setDragImage` 用列自身。
+- 注意：`.column` 需要 `position: relative` 才能让吸附条贴边定位。

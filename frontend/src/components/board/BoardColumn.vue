@@ -15,9 +15,12 @@ const props = withDefaults(
     collapsed?: boolean;
     sectionMode?: boolean;
     listMode?: boolean;
+    columnDragging?: boolean;
+    draggingColumn?: boolean;
+    dropSide?: "before" | "after" | "";
     children?: Record<string, import("../../types").Task[]>;
   }>(),
-  { showCount: true, showCompleted: false, draggableColumn: false, collapsed: false, sectionMode: false, listMode: false },
+  { showCount: true, showCompleted: false, draggableColumn: false, collapsed: false, sectionMode: false, listMode: false, columnDragging: false, draggingColumn: false, dropSide: "" },
 );
 const emit = defineEmits<{
   dragStart: [taskId: string];
@@ -27,7 +30,9 @@ const emit = defineEmits<{
   toggle: [taskId: string];
   select: [taskId: string];
   columnDragStart: [key: string];
-  columnDrop: [key: string];
+  columnDrop: [key: string, side: "before" | "after"];
+  columnHover: [key: string, side: "before" | "after"];
+  columnDragEnd: [];
   dropOnCard: [taskId: string];
   toggleCollapse: [key: string];
   renameSection: [id: string, name: string];
@@ -138,12 +143,26 @@ function submit() {
 }
 
 function onDragOver(event: DragEvent) {
+  // 拖列：不进入任务拖拽高亮，改为按左右半边给出吸附位置
+  if (props.columnDragging) {
+    event.preventDefault();
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const side: "before" | "after" = event.clientX < rect.left + rect.width / 2 ? "before" : "after";
+    emit("columnHover", props.column.key, side);
+    return;
+  }
   event.preventDefault();
   dropActive.value = true;
 }
 
 function onDrop(event: DragEvent) {
   event.preventDefault();
+  if (props.columnDragging) {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const side: "before" | "after" = event.clientX < rect.left + rect.width / 2 ? "before" : "after";
+    emit("columnDrop", props.column.key, side);
+    return;
+  }
   dropActive.value = false;
   emit("dropTask");
 }
@@ -158,6 +177,9 @@ function onColumnDragStart(event: DragEvent) {
   if (!props.draggableColumn) return;
   event.dataTransfer?.setData("text/plain", `column:${props.column.key}`);
   event.dataTransfer!.effectAllowed = "move";
+  // 拖动时用列自身做拖影，宽度与真列一致，落点更直观
+  const node = event.currentTarget as HTMLElement;
+  if (node) event.dataTransfer?.setDragImage(node, 24, 16);
   emit("columnDragStart", props.column.key);
 }
 
@@ -165,7 +187,13 @@ function onColumnDrop(event: DragEvent) {
   if (!props.draggableColumn) return;
   event.preventDefault();
   event.stopPropagation();
-  emit("columnDrop", props.column.key);
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  const side = event.clientX < rect.left + rect.width / 2 ? "before" : "after";
+  emit("columnDrop", props.column.key, side);
+}
+
+function onColumnDragEnd() {
+  emit("columnDragEnd");
 }
 </script>
 
@@ -173,7 +201,14 @@ function onColumnDrop(event: DragEvent) {
   <section
     class="column"
     :data-column-key="column.key"
-    :class="{ 'drop-active': dropActive, collapsed: props.collapsed, empty: isEmpty }"
+    :class="{
+      'drop-active': dropActive,
+      collapsed: props.collapsed,
+      empty: isEmpty,
+      dragging: props.draggingColumn,
+      'drop-before': props.dropSide === 'before',
+      'drop-after': props.dropSide === 'after',
+    }"
     :style="{ width: props.collapsed ? '56px' : `${width}px` }"
     @dragover="onDragOver"
     @dragleave="dropActive = false"
@@ -185,6 +220,7 @@ function onColumnDrop(event: DragEvent) {
       :draggable="draggableColumn"
       @contextmenu.prevent.stop="openMenuAt"
       @dragstart="onColumnDragStart"
+      @dragend="onColumnDragEnd"
       @dragover.prevent
       @drop="onColumnDrop"
     >

@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.29](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.29) | 2026-12-11 | 看板列拖拽排序（含吸附落点） |
 | [v0.2.28](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.28) | 2026-12-11 | 浮窗标题自适应、正文混排子任务 |
 | [v0.2.27](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.27) | 2026-12-11 | 列滚动条默认隐藏、悬停显示并现代化 |
 | [v0.2.26](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.26) | 2026-12-11 | 清空本列、删除失败不再静默 |

@@ -32,6 +32,7 @@ const { t } = useI18n();
 
 const dragTaskId = ref("");
 const columnDragKey = ref("");
+const dropTarget = ref<{ key: string; side: "before" | "after" } | null>(null);
 const hideEmpty = ref(false);
 const collapsed = ref<Record<string, boolean>>({});
 const groupDraft = ref("");
@@ -318,14 +319,29 @@ const visibleColumns = computed(() =>
   columns.value.filter((column) => !hideEmpty.value || (column.tasks ?? []).length > 0),
 );
 
-async function onColumnDrop(targetKey: string) {
+function onColumnDragEnd() {
+  columnDragKey.value = "";
+  dropTarget.value = null;
+}
+
+async function onColumnDrop(targetKey: string, side: "before" | "after" = "before") {
   const source = columnDragKey.value;
   columnDragKey.value = "";
-  if (!source || source === targetKey || props.groupBy !== "list") return;
-  const order = columns.value.map((column) => column.key).filter((key) => key !== source);
-  const index = order.indexOf(targetKey);
-  order.splice(index < 0 ? order.length : index, 0, source);
-  await lists.reorder(order);
+  dropTarget.value = null;
+  if (!source || source === targetKey) return;
+  const keys = columns.value.map((column) => column.key);
+  const order = keys.filter((key) => key !== source);
+  const base = order.indexOf(targetKey);
+  if (base < 0) return;
+  // 吸附：落在目标列左半边就插到它前面，右半边插到它后面
+  order.splice(side === "after" ? base + 1 : base, 0, source);
+  if (props.groupBy === "list") {
+    await lists.reorder(order);
+  } else if (props.groupBy === "section") {
+    await tasks.reorderSections(order.filter((key) => key !== "ungrouped"));
+  } else {
+    return;
+  }
   await reload();
 }
 </script>
@@ -340,15 +356,20 @@ async function onColumnDrop(targetKey: string) {
         :width="settings.boardColumnWidth"
         :show-completed="showCompleted"
         :show-count="settings.showTaskCounts"
-        :draggable-column="groupBy === 'list'"
+        :draggable-column="groupBy === 'list' || groupBy === 'section'"
         :section-mode="groupBy === 'section'"
         :list-mode="groupBy === 'list'"
+        :dragging-column="columnDragKey === column.key"
+        :column-dragging="Boolean(columnDragKey)"
+        :drop-side="dropTarget && dropTarget.key === column.key ? dropTarget.side : ''"
         :children="column.children"
         :collapsed="Boolean(collapsed[column.key])"
         @drag-start="startDrag"
         @drag-end="endDrag"
         @drop-task="dropTo(column.key)"
         @column-drag-start="columnDragKey = $event"
+        @column-hover="(key, side) => (dropTarget = { key, side })"
+        @column-drag-end="onColumnDragEnd"
         @column-drop="onColumnDrop"
         @drop-on-card="dropOnCard"
         @toggle-collapse="toggleCollapse"

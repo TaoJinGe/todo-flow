@@ -1,4 +1,6 @@
 .column {
+  /* 吸附指示条要相对本列定位 */
+  position: relative;
   /* 固定宽度、不参与收缩：空列也保持同一列宽，不被内容挤窄 */
   flex: 0 0 auto;
   display: flex;
@@ -13,6 +15,31 @@
 .column.drop-active {
   border-color: var(--accent);
   background: var(--bg-active);
+}
+/* 拖拽中的列：半透明 + 轻微缩小，明确"被抓起来了" */
+.column.dragging {
+  opacity: 0.4;
+  transform: scale(0.98);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+/* 吸附落点：用一条主色竖条贴在目标列的左/右侧，比整列高亮更精确 */
+.column.drop-before::before,
+.column.drop-after::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  pointer-events: none;
+}
+.column.drop-before::before {
+  left: -7px;
+}
+.column.drop-after::after {
+  right: -7px;
 }
 .col-head {
   display: flex;
