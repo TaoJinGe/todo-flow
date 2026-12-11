@@ -61,6 +61,11 @@ function submitRename() {
   if (name && name !== props.column.label) emit("renameSection", props.column.key, name);
 }
 
+function openMenuAt() {
+  if (!canRename.value) return;
+  menuOpen.value = true;
+}
+
 function remove() {
   menuOpen.value = false;
   emit("removeSection", props.column.key);
@@ -159,6 +164,7 @@ function onColumnDrop(event: DragEvent) {
       class="col-head"
       :class="{ draggable: draggableColumn }"
       :draggable="draggableColumn"
+      @contextmenu.prevent.stop="openMenuAt"
       @dragstart="onColumnDragStart"
       @dragover.prevent
       @drop="onColumnDrop"
@@ -181,13 +187,19 @@ function onColumnDrop(event: DragEvent) {
         @click.stop="beginRename"
       >{{ label }}</span>
       <span v-if="!props.collapsed && showCount" class="count">{{ activeTasks.length }}</span>
-      <div v-if="!props.collapsed && sectionMode && column.key !== 'ungrouped'" class="col-menu-wrap" @click.stop>
+      <div
+        v-if="!props.collapsed && (sectionMode || listMode) && column.key !== 'ungrouped'"
+        class="col-menu-wrap"
+        @click.stop
+      >
         <button type="button" class="more" :title="t('common.more')" @click="menuOpen = !menuOpen">
           <AppIcon name="more" :size="15" />
         </button>
         <div v-if="menuOpen" class="col-menu">
           <button type="button" @click="beginRename">{{ t("common.edit") }}</button>
-          <button type="button" class="danger" @click="remove">{{ t("common.delete") }}</button>
+          <button type="button" class="danger" @click="remove">
+            {{ listMode ? t("board.deleteList") : t("common.delete") }}
+          </button>
         </div>
       </div>
       <button v-if="!props.collapsed" type="button" class="add" :title="t('board.addTask')" @click="beginAdd">

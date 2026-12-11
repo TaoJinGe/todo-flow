@@ -18,7 +18,7 @@
   overflow-x: auto;
   overflow-y: hidden;
   height: 100%;
-  align-items: flex-start;
+  align-items: stretch;
 }
 /* 与「添加任务」同款整条：占满列宽、浅底、细描边，悬停整条变深 */
 .add-column-btn {

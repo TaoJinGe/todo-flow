@@ -52,6 +52,17 @@ func (s *ListService) Delete(id string) error {
 	return nil
 }
 
+// DeleteWithTasks 删除清单并把其中的任务一起删除（进回收站），返回删除的任务数。
+func (s *ListService) DeleteWithTasks(id string) (int, error) {
+	count, err := s.lists.DeleteWithTasks(id)
+	if err != nil {
+		return 0, err
+	}
+	s.hub.ListsChanged()
+	s.hub.TasksChanged()
+	return count, nil
+}
+
 // Reorder 保存清单拖拽顺序。
 func (s *ListService) Reorder(ids []string) error {
 	if err := s.lists.Reorder(ids); err != nil {

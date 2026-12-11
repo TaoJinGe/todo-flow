@@ -36,6 +36,13 @@ export function Delete(id: string): $CancellablePromise<void> {
 }
 
 /**
+ * DeleteWithTasks 删除清单并把其中的任务一起删除（进回收站），返回删除的任务数。
+ */
+export function DeleteWithTasks(id: string): $CancellablePromise<number> {
+    return $Call.ByID(410830935, id);
+}
+
+/**
  * Get 读取单个清单。
  */
 export function Get(id: string): $CancellablePromise<model$0.List> {

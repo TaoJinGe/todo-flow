@@ -97,6 +97,14 @@ export async function updateList(input: ListInput): Promise<List> {
   return { ...list, count: taskCountFor(tasks, list.id) };
 }
 
+// 演示用的 Web 平台：统计清单内任务后移除清单，返回删除条数
+export async function removeListWithTasks(id: string): Promise<number> {
+  const tasks = await readTasks();
+  const count = tasks.filter((task) => task.listId === id && task.deletedAt === "").length;
+  await removeList(id);
+  return count;
+}
+
 export async function removeList(id: string): Promise<void> {
   if (id === "inbox") throw new LocalizedError("inboxNotDeletable");
   const [lists, tasks] = await Promise.all([readLists(), readTasks()]);
@@ -212,6 +220,7 @@ export function createCatalogMethods(): Pick<PlatformAdapter, "lists" | "tags"> 
       create: (input) => createList(input),
       update: (input) => updateList(input),
       remove: (id) => removeList(id),
+      removeWithTasks: (id) => removeListWithTasks(id),
       reorder: (ids) => reorderLists(ids),
     },
     tags: {

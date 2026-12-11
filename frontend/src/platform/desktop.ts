@@ -87,6 +87,7 @@ export const desktopAdapter: PlatformAdapter = {
     create: (input: model.ListInput) => ListService.Create(input),
     update: (input: model.ListInput) => ListService.Update(input),
     remove: (id: string) => ListService.Delete(id),
+    removeWithTasks: (id: string) => ListService.DeleteWithTasks(id),
     reorder: (ids: string[]) => ListService.Reorder(ids),
   },
   sections: {

@@ -97,4 +97,12 @@ const pageTitle = computed(() => {
   grid-row: 1;
   overflow: hidden;
 }
+/* 内容区必须是有限高度：否则内部看板/列表会随内容无限长高，列内滚轮失效 */
+.content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 </style>

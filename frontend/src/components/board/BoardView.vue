@@ -116,6 +116,20 @@ async function renameSection(id: string, name: string) {
 }
 
 async function removeSection(id: string) {
+  // 按清单分组时删的是整个清单（含任务，进回收站）；按分组时只删分组。
+  if (props.groupBy === "list") {
+    const list = lists.byId(id);
+    const count = list?.count ?? 0;
+    const ok = await ui.askConfirm({
+      title: t("board.deleteList"),
+      message: t("board.deleteListConfirm", { name: list?.name ?? "", count }),
+      danger: true,
+    });
+    if (!ok) return;
+    await lists.removeWithTasks(id);
+    await reload();
+    return;
+  }
   const ok = await ui.askConfirm({ title: t("common.delete"), message: t("board.deleteSectionConfirm"), danger: true });
   if (!ok) return;
   await tasks.removeSection(id);

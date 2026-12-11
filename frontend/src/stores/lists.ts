@@ -67,6 +67,12 @@ export const useListsStore = defineStore("lists", {
       await platform.lists.remove(id);
       await this.load();
     },
+    // 删除清单连同其中的任务（进回收站），返回删除的任务数
+    async removeWithTasks(id: string) {
+      const count = await platform.lists.removeWithTasks(id);
+      await this.load();
+      return count;
+    },
     async reorder(ids: string[]) {
       await platform.lists.reorder(ids);
       await this.load();

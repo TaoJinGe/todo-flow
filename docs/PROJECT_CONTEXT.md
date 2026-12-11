@@ -532,3 +532,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 修正：`ensureList` 优先用 `column name` 作为清单名（一个清单 = 看板一列），不再创建 section。
 - 判重随列分开（不同列的同名同日任务不再互相判重）。
 - `BoardColumn.vue` 删除 `.collapse` 按钮，列不可折叠。
+## 45. 看板三项修复（2026-12-11，v0.2.25）
+
+- 删列：`ListService.DeleteWithTasks` → `ListStore.DeleteWithTasks`（事务内软删任务+分组+清单，写同步变更，返回条数）；`BoardView.removeSection` 在 `groupBy === "list"` 时走它；`BoardColumn` 标题右键 `openMenuAt` 打开 `⋯` 菜单。
+- 列宽：`.column { flex: 0 0 auto; height: 100% }`，空列不再被挤窄。
+- 滚动：根因是 `.content` 无高度约束（实测整条链 2977px），补 `.content { flex:1 1 auto; min-height:0; overflow:hidden }`，列体 `flex:1 1 auto; min-height:0`，`.scroller` 改 `align-items: stretch`；CDP 真实滚轮验证 0→400→800。
+- 教训：看板/列表类布局问题先量 `.content → .view → .view-body → .board → .scroller → .column → .col-body` 的高度链，再改局部 CSS。
