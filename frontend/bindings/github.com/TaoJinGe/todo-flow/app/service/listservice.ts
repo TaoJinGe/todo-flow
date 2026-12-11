@@ -22,6 +22,13 @@ export function All(includeArchived: boolean): $CancellablePromise<model$0.List[
 }
 
 /**
+ * ClearTasks 清空清单内的任务（进回收站），清单保留，返回清空的任务数。
+ */
+export function ClearTasks(id: string): $CancellablePromise<number> {
+    return $Call.ByID(3135706673, id);
+}
+
+/**
  * Create 创建清单或文件夹。
  */
 export function Create($in: model$0.ListInput): $CancellablePromise<model$0.List> {

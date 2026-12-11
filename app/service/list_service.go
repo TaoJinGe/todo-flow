@@ -52,6 +52,16 @@ func (s *ListService) Delete(id string) error {
 	return nil
 }
 
+// ClearTasks 清空清单内的任务（进回收站），清单保留，返回清空的任务数。
+func (s *ListService) ClearTasks(id string) (int, error) {
+	count, err := s.lists.ClearTasks(id)
+	if err != nil {
+		return 0, err
+	}
+	s.hub.TasksChanged()
+	return count, nil
+}
+
 // DeleteWithTasks 删除清单并把其中的任务一起删除（进回收站），返回删除的任务数。
 func (s *ListService) DeleteWithTasks(id string) (int, error) {
 	count, err := s.lists.DeleteWithTasks(id)

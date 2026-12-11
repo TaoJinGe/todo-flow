@@ -195,6 +195,8 @@ export default {
     hideEmpty: "隱藏空欄",
     deleteList: "刪除本欄",
   deleteListConfirm: "將刪除清單「{name}」及其中的 {count} 條任務（進回收站，可恢復）。繼續？",
+  clearList: "清空本欄",
+  clearListConfirm: "將清空清單「{name}」中的 {count} 條任務（進回收站，可恢復），清單本身保留。繼續？",
   ungrouped: "未分組",
     deleteSectionConfirm: "刪除分組後，組內任務會移到未分組。繼續？",
     showEmpty: "顯示空欄",

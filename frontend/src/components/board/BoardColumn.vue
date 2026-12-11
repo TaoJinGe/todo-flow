@@ -32,6 +32,7 @@ const emit = defineEmits<{
   toggleCollapse: [key: string];
   renameSection: [id: string, name: string];
   removeSection: [id: string];
+  clearSection: [id: string];
 }>();
 
 const { t } = useI18n();
@@ -69,6 +70,11 @@ function openMenuAt() {
 function remove() {
   menuOpen.value = false;
   emit("removeSection", props.column.key);
+}
+
+function clear() {
+  menuOpen.value = false;
+  emit("clearSection", props.column.key);
 }
 
 const label = computed(() => {
@@ -197,6 +203,7 @@ function onColumnDrop(event: DragEvent) {
         </button>
         <div v-if="menuOpen" class="col-menu">
           <button type="button" @click="beginRename">{{ t("common.edit") }}</button>
+          <button v-if="listMode" type="button" @click="clear">{{ t("board.clearList") }}</button>
           <button type="button" class="danger" @click="remove">
             {{ listMode ? t("board.deleteList") : t("common.delete") }}
           </button>

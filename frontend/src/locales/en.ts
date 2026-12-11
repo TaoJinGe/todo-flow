@@ -195,6 +195,8 @@ export default {
     hideEmpty: "Hide empty columns",
     deleteList: "Delete this column",
   deleteListConfirm: "This deletes the list \"{name}\" and its {count} tasks (moved to the recycle bin, recoverable). Continue?",
+  clearList: "Clear this column",
+  clearListConfirm: "This moves all {count} tasks out of \"{name}\" into the recycle bin (recoverable) and keeps the list. Continue?",
   ungrouped: "Ungrouped",
     deleteSectionConfirm: "Tasks in this section will move to Ungrouped. Delete it?",
     showEmpty: "Show empty columns",

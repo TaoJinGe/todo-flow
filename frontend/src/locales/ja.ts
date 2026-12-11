@@ -195,6 +195,8 @@ export default {
     hideEmpty: "空の列を隠す",
     deleteList: "この列を削除",
   deleteListConfirm: "リスト「{name}」とその {count} 件のタスクを削除します（ゴミ箱へ移動、復元可能）。続行しますか？",
+  clearList: "この列を空にする",
+  clearListConfirm: "リスト「{name}」の {count} 件のタスクをゴミ箱へ移動します（復元可能）。リスト自体は残ります。続行しますか？",
   ungrouped: "未分類",
     deleteSectionConfirm: "このセクションのタスクは未分類に移動します。削除しますか？",
     showEmpty: "空の列を表示",

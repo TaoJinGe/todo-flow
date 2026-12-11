@@ -105,6 +105,13 @@ export async function removeListWithTasks(id: string): Promise<number> {
   return count;
 }
 
+// 演示用：清空清单内任务并返回条数
+export async function clearListTasks(id: string): Promise<number> {
+  const tasks = await readTasks();
+  const count = tasks.filter((task) => task.listId === id && task.deletedAt === "").length;
+  return count;
+}
+
 export async function removeList(id: string): Promise<void> {
   if (id === "inbox") throw new LocalizedError("inboxNotDeletable");
   const [lists, tasks] = await Promise.all([readLists(), readTasks()]);
@@ -221,6 +228,7 @@ export function createCatalogMethods(): Pick<PlatformAdapter, "lists" | "tags"> 
       update: (input) => updateList(input),
       remove: (id) => removeList(id),
       removeWithTasks: (id) => removeListWithTasks(id),
+      clearTasks: (id) => clearListTasks(id),
       reorder: (ids) => reorderLists(ids),
     },
     tags: {

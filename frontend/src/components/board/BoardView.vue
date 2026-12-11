@@ -6,6 +6,7 @@ import { useTasksStore } from "../../stores/tasks";
 import { useSettingsStore } from "../../stores/settings";
 import { useListsStore } from "../../stores/lists";
 import { useUiStore } from "../../stores/ui";
+import { errorText } from "../../stores/settings";
 import type { TaskQuery } from "../../types";
 import { listInput, taskInput, taskQuery } from "../../utils/inputs";
 import { addDays, todayString } from "../../utils/date";
@@ -115,6 +116,23 @@ async function renameSection(id: string, name: string) {
   await reload();
 }
 
+async function clearSection(id: string) {
+  const list = lists.byId(id);
+  const count = list?.count ?? 0;
+  const ok = await ui.askConfirm({
+    title: t("board.clearList"),
+    message: t("board.clearListConfirm", { name: list?.name ?? "", count }),
+    danger: true,
+  });
+  if (!ok) return;
+  try {
+    await lists.clearTasks(id);
+    await reload();
+  } catch (error) {
+    ui.toast(errorText(error), "error");
+  }
+}
+
 async function removeSection(id: string) {
   // 按清单分组时删的是整个清单（含任务，进回收站）；按分组时只删分组。
   if (props.groupBy === "list") {
@@ -126,8 +144,12 @@ async function removeSection(id: string) {
       danger: true,
     });
     if (!ok) return;
-    await lists.removeWithTasks(id);
-    await reload();
+    try {
+      await lists.removeWithTasks(id);
+      await reload();
+    } catch (error) {
+      ui.toast(errorText(error), "error");
+    }
     return;
   }
   const ok = await ui.askConfirm({ title: t("common.delete"), message: t("board.deleteSectionConfirm"), danger: true });
@@ -332,6 +354,7 @@ async function onColumnDrop(targetKey: string) {
         @toggle-collapse="toggleCollapse"
         @rename-section="renameSection"
         @remove-section="removeSection"
+        @clear-section="clearSection"
         @add-task="(title) => addTo(column.key, title)"
         @toggle="toggle"
         @select="tasks.select($event)"

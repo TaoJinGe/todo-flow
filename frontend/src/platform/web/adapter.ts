@@ -129,6 +129,7 @@ export function createWebAdapter(): PlatformAdapter {
       update: catalog.lists.update,
       remove: catalog.lists.remove,
       removeWithTasks: catalog.lists.removeWithTasks,
+      clearTasks: catalog.lists.clearTasks,
       reorder: catalog.lists.reorder,
     },
     sections: {

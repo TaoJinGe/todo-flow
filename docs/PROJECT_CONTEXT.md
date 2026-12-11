@@ -538,3 +538,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 列宽：`.column { flex: 0 0 auto; height: 100% }`，空列不再被挤窄。
 - 滚动：根因是 `.content` 无高度约束（实测整条链 2977px），补 `.content { flex:1 1 auto; min-height:0; overflow:hidden }`，列体 `flex:1 1 auto; min-height:0`，`.scroller` 改 `align-items: stretch`；CDP 真实滚轮验证 0→400→800。
 - 教训：看板/列表类布局问题先量 `.content → .view → .view-body → .board → .scroller → .column → .col-body` 的高度链，再改局部 CSS。
+## 46. 清空本列与错误回显（2026-12-12，v0.2.26）
+
+- 现象：右键删除 Inbox → 确认 → 无反应。原因：`ListStore.Delete`/`DeleteWithTasks` 对 `model.ListInbox` 直接返回错误，异常没被 catch，界面无提示。
+- 修复：`BoardView.removeSection`/`clearSection` 全部 try/catch + `ui.toast(errorText(error))`。
+- 新增 `ListStore.ClearTasks` → `ListService.ClearTasks`：事务内软删清单内全部任务（进回收站），清单保留；列菜单新增「清空本列」。
+- 教训：凡是后端会拒绝的操作（收集箱、内置项），前端必须回显错误，否则用户只会看到「没反应」。

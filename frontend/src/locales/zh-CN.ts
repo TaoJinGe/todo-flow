@@ -194,6 +194,8 @@ export default {
     hideEmpty: "隐藏空列",
     deleteList: "删除本列",
   deleteListConfirm: "将删除清单「{name}」及其中的 {count} 条任务（进回收站，可恢复）。继续？",
+  clearList: "清空本列",
+  clearListConfirm: "将清空清单「{name}」中的 {count} 条任务（进回收站，可恢复），清单本身保留。继续？",
   ungrouped: "未分组",
     deleteSectionConfirm: "删除分组后，组内任务会移到未分组。继续？",
     showEmpty: "显示空列",

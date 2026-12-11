@@ -32,7 +32,7 @@ var trayIcon []byte
 var appIcon []byte
 
 // version 由构建时 -ldflags "-X main.version=x.y.z" 注入。
-var version = "0.2.25"
+var version = "0.2.26"
 
 func main() {
 	dataDir := platform.DefaultDataDir()

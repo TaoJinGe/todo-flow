@@ -195,6 +195,8 @@ export default {
     hideEmpty: "Ocultar columnas vacías",
     deleteList: "Eliminar esta columna",
   deleteListConfirm: "Se eliminará la lista «{name}» y sus {count} tareas (van a la papelera, recuperables). ¿Continuar?",
+  clearList: "Vaciar esta columna",
+  clearListConfirm: "Se moverán las {count} tareas de «{name}» a la papelera (recuperables) y la lista se conserva. ¿Continuar?",
   ungrouped: "Sin grupo",
     deleteSectionConfirm: "Las tareas de esta sección pasarán a Sin grupo. ¿Eliminarla?",
     showEmpty: "Mostrar columnas vacías",

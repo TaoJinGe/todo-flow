@@ -39,6 +39,7 @@ export interface PlatformAdapter {
     update(input: model.ListInput): Promise<model.List>;
     remove(id: string): Promise<void>;
     removeWithTasks(id: string): Promise<number>;
+    clearTasks(id: string): Promise<number>;
     reorder(ids: string[]): Promise<void>;
   };
   sections: {
