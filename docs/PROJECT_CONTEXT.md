@@ -509,3 +509,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 看板查询加 `includeSubtasks: true`；`BoardView.columns` 把子任务从列里摘出，按 `parentId` 归到 `children`，列只保留顶层任务（已完成子任务不参与）。
 - `BoardColumn` 把 `children[task.id].slice(0,3)` 作为 `preview` 传给 `TaskCard`；卡片下方渲染缩进浅灰行（`.preview`），勾选框仅作装饰、不可点击。
 - 详情面板的添加控件改成与看板同款的「添加任务」浅灰条（`SubtaskList.add-line`），回车后输入框保持打开以连续添加。
+## 41. 编辑浮窗四项调整（2026-12-11，v0.2.21）
+
+- `DetailTitle` 去掉标题前的 `TaskCheckbox`（勾选属于看板/列表操作）。
+- `SubtaskList` 把「添加任务」条挪到待办行之前（模板顺序调换，`margin-bottom` 替代 `margin-top`）。
+- `NotesEditor` 高度上限 420 → 320px，`overflow: hidden` → `overflow-y: auto`，并加 `word-break: break-word`，超长内容内部滚动。
+- `TaskDetail` 给 `.due-row :deep(.due)` 加描边胶囊样式，无日期时显示「设置日期」，仍复用同一个 `DatePickerPopover`。

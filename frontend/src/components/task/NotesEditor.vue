@@ -56,12 +56,13 @@ function onBeforeUnload() {
   void flush();
 }
 
-// 随内容长高，避免固定 5 行造成的空白
+// 随内容长高；超过上限后固定高度并出现滚动条，正文再长也不会把弹窗撑爆
 function autosize() {
   const el = box.value;
   if (!el) return;
   el.style.height = "auto";
-  el.style.height = `${Math.min(el.scrollHeight, 420)}px`;
+  const next = Math.min(el.scrollHeight, 320);
+  el.style.height = `${next}px`;
 }
 
 function scheduleSave() {
@@ -99,6 +100,7 @@ async function save() {
 .notes-input {
   width: 100%;
   min-height: 56px;
+  max-height: 320px;
   padding: 0;
   border: none;
   background: transparent;
@@ -107,7 +109,9 @@ async function save() {
   color: var(--text);
   resize: none;
   outline: none;
-  overflow: hidden;
+  /* 内容超过 320px 时内部滚动，右侧出现滚动条 */
+  overflow-y: auto;
+  word-break: break-word;
 }
 .notes-input::placeholder {
   color: var(--text-muted);

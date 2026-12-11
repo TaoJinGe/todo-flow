@@ -154,6 +154,19 @@ async function togglePin() {
   display: flex;
   align-items: center;
 }
+/* 弹窗里的日期做成明显的胶囊按钮：没有日期时也能一眼看到「设置日期」 */
+.due-row :deep(.due) {
+  padding: 3px 9px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+}
+.due-row :deep(.due:hover) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .placeholder {
   height: 100%;
   display: flex;

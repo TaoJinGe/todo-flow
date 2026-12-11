@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.21](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.21) | 2026-12-11 | 编辑浮窗四项调整：去勾选、添加条上移、正文滚动、日期胶囊 |
 | [v0.2.20](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.20) | 2026-12-11 | 子任务回到看板（缩进预览 + 无框勾选） |
 | [v0.2.19](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.19) | 2026-12-11 | 详情去掉「更多」、正文化、删 5 个无入口组件 |
 | [v0.2.18](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.18) | 2026-12-11 | 改名框与添加分组框统一 |

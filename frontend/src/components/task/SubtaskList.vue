@@ -74,21 +74,7 @@ async function onDrop() {
     @dragleave="dropActive = false"
     @drop.prevent="onDrop"
   >
-    <div
-      v-for="subtask in subtasks"
-      :key="subtask.id"
-      class="line"
-      draggable="true"
-      @dragstart="onDragStart(subtask, $event)"
-      @dragend="drag.end()"
-    >
-      <TaskCheckbox :done="subtask.status === 'done'" @toggle="toggle(subtask)" />
-      <button type="button" class="text" @click="tasks.select(subtask.id)">{{ subtask.title }}</button>
-      <button type="button" class="remove" :title="t('common.delete')" @click="remove(subtask)">
-        <AppIcon name="x" :size="13" />
-      </button>
-    </div>
-
+    <!-- 添加条放在待办行上面 -->
     <div v-if="adding" class="line">
       <span class="box-placeholder" />
       <input
@@ -107,6 +93,21 @@ async function onDrop() {
       <span>{{ t("board.addTask") }}</span>
       <span v-if="subtasks.length" class="progress">{{ done }}/{{ subtasks.length }}</span>
     </button>
+
+    <div
+      v-for="subtask in subtasks"
+      :key="subtask.id"
+      class="line"
+      draggable="true"
+      @dragstart="onDragStart(subtask, $event)"
+      @dragend="drag.end()"
+    >
+      <TaskCheckbox :done="subtask.status === 'done'" @toggle="toggle(subtask)" />
+      <button type="button" class="text" @click="tasks.select(subtask.id)">{{ subtask.title }}</button>
+      <button type="button" class="remove" :title="t('common.delete')" @click="remove(subtask)">
+        <AppIcon name="x" :size="13" />
+      </button>
+    </div>
   </div>
 </template>
 
@@ -169,7 +170,7 @@ async function onDrop() {
   gap: 6px;
   padding: 7px 9px;
   border-radius: 8px;
-  margin-top: 4px;
+  margin-bottom: 4px;
   font-size: 12px;
   color: var(--text-secondary);
   background: var(--bg-sidebar);

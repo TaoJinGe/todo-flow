@@ -4,7 +4,6 @@ import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
 import { taskInput } from "../../utils/inputs";
 import { useTasksStore } from "../../stores/tasks";
-import TaskCheckbox from "./TaskCheckbox.vue";
 import AppIcon from "../common/AppIcon.vue";
 
 const props = defineProps<{ task: Task }>();
@@ -47,7 +46,6 @@ async function toggle() {
 
 <template>
   <div class="title-block">
-    <TaskCheckbox :done="done" :title="t('task.complete')" @toggle="toggle" />
     <textarea
       ref="input"
       v-model="draft"
