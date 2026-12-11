@@ -168,3 +168,8 @@ docs/releases/v0.2.27/README.en.md —— v0.2.27 English release notes (publish
 docs/releases/v0.2.27/README.es.md —— v0.2.27 notas de versión en español (publicadas)
 docs/releases/v0.2.27/README.zh-TW.md —— v0.2.27 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.27/README.ja.md —— v0.2.27 日本語リリースノート（公開済み）
+docs/releases/v0.2.28/README.md —— v0.2.28 简体中文发布说明：浮窗正文混排（已发布）
+docs/releases/v0.2.28/README.en.md —— v0.2.28 English release notes (published)
+docs/releases/v0.2.28/README.es.md —— v0.2.28 notas de versión en español (publicadas)
+docs/releases/v0.2.28/README.zh-TW.md —— v0.2.28 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.28/README.ja.md —— v0.2.28 日本語リリースノート（公開済み）

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
 import { taskInput } from "../../utils/inputs";
@@ -23,6 +23,22 @@ watch(
   },
 );
 
+// 标题随手打随手长：不限行数，超过弹窗高度时由外层 .title-area 滚动
+function autosize() {
+  const el = input.value;
+  if (!el) return;
+  el.style.height = "auto";
+  el.style.height = `${el.scrollHeight}px`;
+}
+
+watch(
+  () => [props.task.id, props.task.title],
+  async () => {
+    await nextTick();
+    autosize();
+  },
+  { immediate: true },
+);
 const done = computed(() => props.task.status === "done");
 
 async function saveTitle() {
@@ -52,6 +68,7 @@ async function toggle() {
       class="title-input"
       rows="1"
       :class="{ done }"
+      @input="autosize"
       @blur="saveTitle"
       @keydown.enter.exact.prevent="saveTitle"
     />
@@ -77,6 +94,10 @@ async function toggle() {
   padding: 0;
   box-shadow: none;
   min-height: 26px;
+  /* 不限行数：高度由内容决定，外层负责在过长时滚动 */
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 .title-input:focus {
   box-shadow: none;

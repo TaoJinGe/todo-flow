@@ -224,6 +224,23 @@ func tickTickReminder(reminders []model.Reminder, taskID string) string {
 	return ""
 }
 
+// 正文里的子任务标记是应用内部的行内占位（[[tf:<id>]]），导出时必须剔掉，
+// 子任务本身会作为独立的行（带 parentId）导出。
+func stripBodyMarks(notes string) string {
+	if !strings.Contains(notes, "[[tf:") {
+		return notes
+	}
+	lines := strings.Split(notes, "\n")
+	kept := make([]string, 0, len(lines))
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "[[tf:") && strings.HasSuffix(trimmed, "]]") {
+			continue
+		}
+		kept = append(kept, line)
+	}
+	return strings.TrimRight(strings.Join(kept, "\n"), "\n ")
+}
 func boolText(v bool) string {
 	if v {
 		return "true"

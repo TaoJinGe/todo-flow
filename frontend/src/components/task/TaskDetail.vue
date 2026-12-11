@@ -8,8 +8,7 @@ import { useUiStore } from "../../stores/ui";
 import { taskInput } from "../../utils/inputs";
 import DetailTitle from "./DetailTitle.vue";
 import DueDateChip from "./DueDateChip.vue";
-import SubtaskList from "./SubtaskList.vue";
-import NotesEditor from "./NotesEditor.vue";
+import BodyEditor from "./BodyEditor.vue";
 import AppIcon from "../common/AppIcon.vue";
 
 const tasks = useTasksStore();
@@ -76,14 +75,15 @@ async function togglePin() {
       </button>
     </div>
 
-    <div class="body scroll">
-      <DetailTitle :task="detail.task" />
+    <div class="doc">
+      <!-- 标题区：随内容长高，长到一定程度才内部滚动，始终给正文留出空间 -->
+      <div class="title-area">
+        <DetailTitle :task="detail.task" />
+      </div>
       <div class="due-row">
         <DueDateChip :task="detail.task" prominent with-icon />
       </div>
-      <NotesEditor :task="detail.task" />
-      <!-- 正文里的待办行：缩进、可勾选，看起来像同一篇文档的一部分 -->
-      <SubtaskList :parent="detail.task" :subtasks="detail.subtasks ?? []" />
+      <BodyEditor :task="detail.task" :subtasks="detail.subtasks ?? []" />
     </div>
   </div>
   <div v-else class="placeholder">
@@ -141,14 +141,20 @@ async function togglePin() {
 .menu button.danger {
   color: var(--danger);
 }
-.body {
+/* 文档区：标题在上、正文紧贴其下；标题过高时自身滚动，正文保底 128px */
+.doc {
   flex: 1;
   min-height: 0;
-  padding: 2px 18px 28px;
+  padding: 2px 18px 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.title-area {
+  flex: 0 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 .due-row {
   display: flex;

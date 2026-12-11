@@ -550,3 +550,10 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 根因：`base.css` 的 `.scroll { scrollbar-width: thin }` —— 一旦设置标准属性，Chromium 会**忽略** `::-webkit-scrollbar` 自定义样式。
 - 修复：移除该属性；`board-column.css` 里 `.col-body` 用 `scrollbar-gutter: stable` 预留槽位，滑块默认透明，`.column:hover` / `.col-body.scrolling` 时才显示（`BoardColumn` 在 wheel/scroll 时加 900ms 的 `scrolling` 类）。
 - 验证提示：截图是物理像素，`devicePixelRatio` 为 1.25，裁剪坐标要乘 1.25 才对准元素。
+## 48. 浮窗标题自适应 + 正文混排（2026-12-12，v0.2.28）
+
+- 标题：`DetailTitle` 的 textarea 自动长高（`scrollHeight`），外层 `.title-area { flex: 0 1 auto; min-height: 0; overflow-y: auto }` 负责"长到一定程度才滚动"。
+- 正文：`BodyEditor.vue` 把 notes 解析成有序块（`utils/bodyDoc.ts`），文字块渲染成 textarea、子任务块渲染成勾选行；行首 `+` 在 afterIndex 处插入 `[[tf:<id>]]` 标记并创建子任务。
+- 保底：`.doc-body { flex: 1 1 auto; min-height: 128px }`，实测超长标题时正文恰好 128px。
+- 兼容：导出 CSV 时 `stripBodyMarks` 剔除标记，子任务仍按 parentId 独立成行；打开旧任务时子任务自动补到正文末尾。
+- 教训：Vue 模板里写了组件标签但忘了改 import，会渲染成未解析的自定义元素（`<bodyeditor>`），build 与 vue-tsc 都不报错 —— 改完组件名要顺手核对 import。
