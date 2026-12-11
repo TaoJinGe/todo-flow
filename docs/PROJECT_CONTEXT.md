@@ -518,3 +518,11 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 ## 42. 添加条与正文间距（2026-12-11，v0.2.22）
 
 - `.add-line` 改 `margin: 12px 0 4px`，正文底到添加条的实测间距 8px → 20px。
+## 43. 滴答清单 CSV 双向兼容（2026-12-11，v0.2.23）
+
+- 真实备份格式（v7.2）：3 条元信息 + 25 列表头（Folder/List/Title/Kind/Tags/Content/Is Check list/Start/Due/Reminder/Repeat/Priority/Status/Created/Completed/Order/Timezone/Is All Day/Is Floating/Column Name/Column Order/View Mode/taskId/parentId/projectKind）。
+- 解析：`import_csv_parse.go` 不再用「第一列非空」判有效行（滴答的 Folder Name 常整列为空）。
+- 映射：`import_csv_map.go` —— Status(2=完成) → done；时间戳换算本地时区再取日期；`Column Name` → section；`FREQ=...` → `repeat.Rule` JSON；`Kind=CHECKLIST` 的 `▫` 行（含 `\r` 分隔）→ 子任务；Start Date、Tags 一并映射。
+- 导出：`export.go` ToCSV 改为滴答清单 v7.2 原生格式（元信息 + 官方表头 + RRULE），往返一致；`dump.go` 新增 Sections()。
+- 顺带修前端重复规则：`DatePickerPopover` 原来写纯关键字，后端要求 JSON，保存必失败。
+- 验证：`app/backup/import_dida_real_test.go`（`TF_DIDA_CSV` 指定文件，未设置则跳过），真实 761 行备份 → 753 任务 / 38 分组 / 0 错误，往返 748→748。

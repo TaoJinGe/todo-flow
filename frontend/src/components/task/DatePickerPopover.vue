@@ -3,6 +3,7 @@
 // 用 Teleport 挂到 body 并按锚点定位，避免被列表/看板的 overflow 裁切。
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { parseRepeat, serializeRepeat } from "../../utils/repeat";
 import type { Task } from "../../types";
 import { useTasksStore } from "../../stores/tasks";
 import { addDays, todayString } from "../../utils/date";
@@ -21,7 +22,7 @@ const draftDate = ref(props.task.dueDate || "");
 const draftStart = ref(props.task.startTime || "");
 const draftDue = ref(props.task.dueTime || "");
 const draftAllDay = ref<boolean>(props.task.allDay ?? true);
-const draftRepeat = ref(props.task.repeatRule || "");
+const draftRepeat = ref(parseRepeat(props.task.repeatRule)?.freq ?? "");
 const panel = ref<HTMLElement | null>(null);
 const position = ref({ left: "0px", top: "0px" });
 
@@ -53,7 +54,9 @@ async function apply() {
     dueTime: draftAllDay.value ? "" : draftDue.value,
     startTime: draftAllDay.value ? "" : draftStart.value,
     allDay: draftAllDay.value,
-    repeatRule: draftRepeat.value,
+    repeatRule: draftRepeat.value
+      ? serializeRepeat({ freq: draftRepeat.value as "daily", interval: 1, byWeekday: [], until: "" })
+      : "",
   });
   emit("close");
 }

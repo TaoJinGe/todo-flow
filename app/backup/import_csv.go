@@ -2,27 +2,25 @@ package backup
 
 import (
 	"fmt"
-	"strconv"
 	"strings"
-	"time"
 
 	"github.com/TaoJinGe/todo-flow/app/model"
 	"github.com/TaoJinGe/todo-flow/app/store"
-	"github.com/TaoJinGe/todo-flow/app/util"
 )
 
 // TickTickCSVImporter 导入滴答清单 / TickTick 的 CSV 备份。
-// 真实导出格式包含若干行元信息，然后是以 Folder Name、List Name、Title 开头的表头。
-// 参考：https://github.com/OpenTodoApp/OpenTodo/blob/main/docs/import.md
+// 真实备份（v7.2）结构：3 条元信息（Date / Version / Status）→ 表头 → 任务行。
+// Column Name 是清单内的看板列，对应本项目的分组（section）。
 type TickTickCSVImporter struct {
-	lists *store.ListStore
-	tags  *store.TagStore
-	tasks *store.TaskStore
+	lists    *store.ListStore
+	tags     *store.TagStore
+	tasks    *store.TaskStore
+	sections *store.SectionStore
 }
 
 // NewTickTickCSVImporter 创建 CSV 导入器。
-func NewTickTickCSVImporter(lists *store.ListStore, tags *store.TagStore, tasks *store.TaskStore) *TickTickCSVImporter {
-	return &TickTickCSVImporter{lists: lists, tags: tags, tasks: tasks}
+func NewTickTickCSVImporter(lists *store.ListStore, tags *store.TagStore, tasks *store.TaskStore, sections *store.SectionStore) *TickTickCSVImporter {
+	return &TickTickCSVImporter{lists: lists, tags: tags, tasks: tasks, sections: sections}
 }
 
 // Import 执行导入；apply=false 时只统计预览。
@@ -39,8 +37,10 @@ func (im *TickTickCSVImporter) Import(path string, apply bool) (ImportResult, er
 	folderIDs := map[string]string{}
 	listIDs := map[string]string{}
 	tagIDs := map[string]string{}
+	sectionIDs := map[string]string{} // listID + "\x00" + 列名
 	oldToNew := map[string]string{}
 	pendingParents := map[string]string{}
+	pendingChecklists := map[int][]string{} // 行号 -> 清单条目
 
 	existingFolders, _ := im.lists.List(true, false)
 	for _, l := range existingFolders {
@@ -52,56 +52,45 @@ func (im *TickTickCSVImporter) Import(path string, apply bool) (ImportResult, er
 	}
 
 	var firstErr error
-	for _, row := range rows {
+	for rowIndex, row := range rows {
 		title := row["title"]
 		if title == "" {
 			continue
 		}
-		listName := row["list name"]
-		if listName == "" {
-			listName = "Inbox"
-		}
-		folderName := row["folder name"]
-		folderID := ""
-		if folderName != "" {
-			if id, ok := folderIDs[folderName]; ok {
-				folderID = id
-			} else {
-				folder, err := im.lists.Create(model.ListInput{Name: &folderName, Kind: strPtr("folder")})
-				if err != nil {
-					result.Errors = append(result.Errors, err.Error())
-					continue
-				}
-				folderIDs[folderName] = folder.ID
-				folderID = folder.ID
-				result.Lists++
+		listID, ok, err := im.ensureList(row, folderIDs, listIDs, &result)
+		if err != nil {
+			if firstErr == nil {
+				firstErr = err
 			}
+			continue
 		}
-		listID, ok := listIDs[listName]
 		if !ok {
-			name := listName
-			kind := "list"
-			view := "board"
-			if strings.EqualFold(row["view mode"], "kanban") {
-				view = "board"
-			}
-			folder := folderID
-			created, err := im.lists.Create(model.ListInput{Name: &name, Kind: &kind, FolderID: &folder, ViewMode: &view})
-			if err != nil {
-				result.Errors = append(result.Errors, err.Error())
-				continue
-			}
-			listIDs[listName] = created.ID
-			listID = created.ID
-			result.Lists++
+			continue
 		}
-		task := model.TaskInput{Title: &title, ListID: &listID}
+		sectionID := im.ensureSection(row["column name"], listID, sectionIDs, &result)
+
 		notes := row["content"]
-		task.Notes = &notes
+		kind := strings.ToUpper(strings.TrimSpace(row["kind"]))
+		if kind == "CHECKLIST" || parseBool(row["is check list"]) {
+			var items []string
+			notes, items = splitChecklist(row["content"])
+			if len(items) > 0 {
+				pendingChecklists[rowIndex] = items
+			}
+		}
+
 		priority := parsePriority(row["priority"])
-		task.Priority = &priority
+		task := model.TaskInput{Title: &title, ListID: &listID, Notes: &notes, Priority: &priority}
+		if sectionID != "" {
+			task.SectionID = &sectionID
+		}
 		dueDate, dueTime, allDay := parseDue(row["due date"], row["is all day"])
-		if exists, checkErr := im.tasks.ExistsByTitleDueInList(listID, title, dueDate); checkErr == nil && exists {
+		done := statusDone(row["status"], row["is checked"])
+		statusKey := model.StatusTodo
+		if done {
+			statusKey = model.StatusDone
+		}
+		if exists, checkErr := im.tasks.ExistsByTitleDueInListStatus(listID, title, dueDate, statusKey); checkErr == nil && exists {
 			result.Skipped++
 			continue
 		}
@@ -110,37 +99,23 @@ func (im *TickTickCSVImporter) Import(path string, apply bool) (ImportResult, er
 			if dueTime != "" {
 				task.DueTime = &dueTime
 			}
-		}
-		if allDay {
 			task.AllDay = &allDay
 		}
-		if isChecked(row["is checked"]) {
+		if startDate, startTime, _ := parseDue(row["start date"], row["is all day"]); startDate != "" {
+			task.StartDate = &startDate
+			if startTime != "" {
+				task.StartTime = &startTime
+			}
+		}
+		if repeat := parseRepeat(row["repeat"]); repeat != "" {
+			task.RepeatRule = &repeat
+		}
+		if statusDone(row["status"], row["is checked"]) {
 			status := model.StatusDone
 			task.Status = &status
 		}
-		var pendingTags []string
-		if raw := row["tags"]; raw != "" {
-			for _, name := range strings.Split(raw, ",") {
-				name = strings.TrimSpace(name)
-				if name == "" {
-					continue
-				}
-				id, ok := tagIDs[name]
-				if !ok {
-					created, err := im.tags.Create(model.TagInput{Name: &name})
-					if err != nil {
-						result.Errors = append(result.Errors, err.Error())
-						continue
-					}
-					tagIDs[name] = created.ID
-					id = created.ID
-					result.Tags++
-				}
-				pendingTags = append(pendingTags, id)
-			}
-		}
-		if len(pendingTags) > 0 {
-			task.TagIDs = &pendingTags
+		if tagIDs := im.ensureTags(row["tags"], tagIDs, &result); len(tagIDs) > 0 {
+			task.TagIDs = &tagIDs
 		}
 		created, err := im.tasks.Create(task, false)
 		if err != nil {
@@ -157,6 +132,10 @@ func (im *TickTickCSVImporter) Import(path string, apply bool) (ImportResult, er
 		if parent := row["parentid"]; parent != "" {
 			pendingParents[created.ID] = parent
 		}
+		if items, ok := pendingChecklists[rowIndex]; ok {
+			delete(pendingChecklists, rowIndex)
+			im.createChecklistItems(created.ID, listID, sectionID, items, &result)
+		}
 	}
 	// 第二轮：补父子关系。
 	for childID, legacyParent := range pendingParents {
@@ -172,60 +151,106 @@ func (im *TickTickCSVImporter) Import(path string, apply bool) (ImportResult, er
 	return result, nil
 }
 
-func parsePriority(raw string) int {
-	n, err := strconv.Atoi(strings.TrimSpace(raw))
-	if err != nil {
-		return model.PriorityNone
+// ensureList 复用已有清单，缺目录/清单时创建。
+func (im *TickTickCSVImporter) ensureList(row map[string]string, folderIDs, listIDs map[string]string, result *ImportResult) (string, bool, error) {
+	listName := row["list name"]
+	if listName == "" {
+		listName = "Inbox"
 	}
-	switch n {
-	case 5:
-		return model.PriorityHigh
-	case 3:
-		return model.PriorityMedium
-	case 1:
-		return model.PriorityLow
-	default:
-		return model.PriorityNone
+	if id, ok := listIDs[listName]; ok {
+		return id, true, nil
 	}
-}
-
-// parseDue 兼容滴答清单多种日期写法，返回本地日期、时间与是否全天。
-func parseDue(raw, allDayRaw string) (string, string, bool) {
-	if raw == "" {
-		return "", "", false
-	}
-	trimmed := strings.TrimSpace(raw)
-	allDay := strings.EqualFold(allDayRaw, "true") || strings.EqualFold(allDayRaw, "1")
-	layouts := []string{
-		"2006-01-02T15:04:05.000-0700",
-		"2006-01-02T15:04:05-0700",
-		"2006-01-02T15:04:05.000Z0700",
-		"2006-01-02T15:04:05Z07:00",
-		"2006-01-02 15:04:05",
-		"2006-01-02T15:04:05",
-		"2006-01-02 15:04",
-		"2006-01-02",
-	}
-	for _, layout := range layouts {
-		if t, err := time.ParseInLocation(layout, trimmed, time.Local); err == nil {
-			if strings.Contains(layout, "15:04") {
-				if allDay {
-					return t.Format(util.DateLayout), "", true
-				}
-				return t.Format(util.DateLayout), t.Format("15:04"), false
+	folderName := row["folder name"]
+	folderID := ""
+	if folderName != "" {
+		if id, ok := folderIDs[folderName]; ok {
+			folderID = id
+		} else {
+			folder, err := im.lists.Create(model.ListInput{Name: &folderName, Kind: strPtr("folder")})
+			if err != nil {
+				result.Errors = append(result.Errors, err.Error())
+				return "", false, err
 			}
-			return t.Format(util.DateLayout), "", true
+			folderIDs[folderName] = folder.ID
+			folderID = folder.ID
+			result.Lists++
 		}
 	}
-	return "", "", false
-}
-
-func isChecked(raw string) bool {
-	switch strings.ToLower(strings.TrimSpace(raw)) {
-	case "true", "1", "yes", "checked", "completed":
-		return true
+	name := listName
+	kind := "list"
+	view := "board"
+	if strings.EqualFold(row["view mode"], "board") || strings.EqualFold(row["view mode"], "kanban") {
+		view = "board"
 	}
-	return false
+	created, err := im.lists.Create(model.ListInput{Name: &name, Kind: &kind, FolderID: &folderID, ViewMode: &view})
+	if err != nil {
+		result.Errors = append(result.Errors, err.Error())
+		return "", false, err
+	}
+	listIDs[listName] = created.ID
+	result.Lists++
+	return created.ID, true, nil
 }
 
-func strPtr(s string) *string { return &s }
+// ensureSection 按「Column Name」创建/复用清单内的分组。
+func (im *TickTickCSVImporter) ensureSection(name, listID string, cache map[string]string, result *ImportResult) string {
+	name = strings.TrimSpace(name)
+	if name == "" || im.sections == nil {
+		return ""
+	}
+	key := listID + "\x00" + name
+	if id, ok := cache[key]; ok {
+		return id
+	}
+	created, err := im.sections.Create(listID, name)
+	if err != nil {
+		result.Errors = append(result.Errors, fmt.Sprintf("分组「%s」: %v", name, err))
+		return ""
+	}
+	cache[key] = created.ID
+	result.Sections++
+	return created.ID
+}
+
+// ensureTags 按逗号拆分标签名并复用/创建。
+func (im *TickTickCSVImporter) ensureTags(raw string, cache map[string]string, result *ImportResult) []string {
+	if raw == "" {
+		return nil
+	}
+	ids := []string{}
+	for _, name := range strings.Split(raw, ",") {
+		name = strings.TrimSpace(name)
+		if name == "" {
+			continue
+		}
+		id, ok := cache[name]
+		if !ok {
+			created, err := im.tags.Create(model.TagInput{Name: &name})
+			if err != nil {
+				result.Errors = append(result.Errors, err.Error())
+				continue
+			}
+			cache[name] = created.ID
+			id = created.ID
+			result.Tags++
+		}
+		ids = append(ids, id)
+	}
+	return ids
+}
+
+// createChecklistItems 把清单条目建成本任务的子任务。
+func (im *TickTickCSVImporter) createChecklistItems(parentID, listID, sectionID string, items []string, result *ImportResult) {
+	for _, item := range items {
+		title := item
+		child := model.TaskInput{Title: &title, ListID: &listID, ParentID: &parentID}
+		if sectionID != "" {
+			child.SectionID = &sectionID
+		}
+		if _, err := im.tasks.Create(child, false); err != nil {
+			result.Errors = append(result.Errors, fmt.Sprintf("「%s」: %v", title, err))
+			continue
+		}
+		result.Tasks++
+	}
+}

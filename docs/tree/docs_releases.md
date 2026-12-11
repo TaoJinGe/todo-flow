@@ -143,3 +143,8 @@ docs/releases/v0.2.22/README.en.md —— v0.2.22 English release notes (publish
 docs/releases/v0.2.22/README.es.md —— v0.2.22 notas de versión en español (publicadas)
 docs/releases/v0.2.22/README.zh-TW.md —— v0.2.22 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.22/README.ja.md —— v0.2.22 日本語リリースノート（公開済み）
+docs/releases/v0.2.23/README.md —— v0.2.23 简体中文发布说明：滴答清单 CSV 兼容（已发布）
+docs/releases/v0.2.23/README.en.md —— v0.2.23 English release notes (published)
+docs/releases/v0.2.23/README.es.md —— v0.2.23 notas de versión en español (publicadas)
+docs/releases/v0.2.23/README.zh-TW.md —— v0.2.23 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.23/README.ja.md —— v0.2.23 日本語リリースノート（公開済み）

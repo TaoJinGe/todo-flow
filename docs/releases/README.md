@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.23](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.23) | 2026-12-11 | 滴答清单 CSV 双向兼容（导入/导出） |
 | [v0.2.22](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.22) | 2026-12-11 | 添加条与正文拉开间距 |
 | [v0.2.21](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.21) | 2026-12-11 | 编辑浮窗四项调整：去勾选、添加条上移、正文滚动、日期胶囊 |
 | [v0.2.20](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.20) | 2026-12-11 | 子任务回到看板（缩进预览 + 无框勾选） |

@@ -56,6 +56,8 @@ func (d *Desktop) PickImportFile() (string, error) {
 	dialog := d.App.Dialog.OpenFile()
 	dialog.SetTitle("选择导入文件")
 	dialog.AddFilter("Todo Flow 导入", "*.json;*.csv;*.ics")
+	dialog.AddFilter("滴答清单备份", "*.csv")
+	dialog.AddFilter("所有文件", "*.*")
 	if d.Window != nil {
 		dialog.AttachToWindow(d.Window)
 	}

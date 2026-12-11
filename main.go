@@ -32,7 +32,7 @@ var trayIcon []byte
 var appIcon []byte
 
 // version 由构建时 -ldflags "-X main.version=x.y.z" 注入。
-var version = "0.2.22"
+var version = "0.2.23"
 
 func main() {
 	dataDir := platform.DefaultDataDir()
@@ -93,7 +93,7 @@ func main() {
 	backupManager := backup.NewManager(database, settingsStore, dataDir)
 	exporter := backup.NewExporter(dump, settingsStore)
 	importer := backup.NewImporter(database, changes, settingsStore)
-	csvImporter := backup.NewTickTickCSVImporter(lists, tags, tasks)
+	csvImporter := backup.NewTickTickCSVImporter(lists, tags, tasks, sectionStore)
 	icsImporter := backup.NewICSImporter(lists, tasks)
 	backupService := service.NewBackupService(backupManager, exporter, importer, csvImporter, icsImporter,
 		settingsStore, hub, dataDir, desktop, version)

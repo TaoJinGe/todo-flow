@@ -204,3 +204,23 @@ func (s *DumpStore) FocusSessions() ([]model.FocusSession, error) {
 	}
 	return out, rows.Err()
 }
+
+// Sections 返回全部未删除的分组（看板列），供 CSV/JSON 导出使用。
+func (s *DumpStore) Sections() ([]model.TaskSection, error) {
+	rows, err := s.db.SQL.Query(`SELECT id, list_id, name, sort_order, created_at, updated_at, deleted_at, version
+		FROM task_sections WHERE deleted_at = '' ORDER BY list_id, sort_order, created_at`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []model.TaskSection{}
+	for rows.Next() {
+		var item model.TaskSection
+		if err := rows.Scan(&item.ID, &item.ListID, &item.Name, &item.SortOrder,
+			&item.CreatedAt, &item.UpdatedAt, &item.DeletedAt, &item.Version); err != nil {
+			return nil, err
+		}
+		out = append(out, item)
+	}
+	return out, rows.Err()
+}

@@ -52,8 +52,10 @@ func ParseTickTickCSV(path string) ([]map[string]string, error) {
 			if normalized == "" {
 				continue
 			}
-			item[normalized] = strings.TrimSpace(strings.TrimPrefix(row[i], "\uFEFF"))
-			if i == 0 && item[normalized] != "" {
+			value := strings.TrimSpace(strings.TrimPrefix(row[i], "\uFEFF"))
+			item[normalized] = value
+			// 滴答清单备份里 Folder Name 常常整列为空，不能用第一列判断有效性
+			if value != "" {
 				nonEmpty = true
 			}
 		}

@@ -18,6 +18,7 @@ type env struct {
 	tags     *store.TagStore
 	settings *store.SettingsStore
 	habits   *store.HabitStore
+	sections *store.SectionStore
 	changes  *store.ChangeStore
 	dataDir  string
 }
@@ -42,6 +43,7 @@ func setup(t *testing.T) *env {
 		tags:     store.NewTagStore(database, changes),
 		settings: store.NewSettingsStore(database, changes),
 		habits:   store.NewHabitStore(database, changes),
+		sections: store.NewSectionStore(database, changes),
 		changes:  changes,
 		dataDir:  dir,
 	}
@@ -178,7 +180,7 @@ func TestTickTickCSVImport(t *testing.T) {
 		t.Fatalf("rows=%d", len(rows))
 	}
 	e := setup(t)
-	importer := backup.NewTickTickCSVImporter(e.lists, e.tags, e.tasks)
+	importer := backup.NewTickTickCSVImporter(e.lists, e.tags, e.tasks, e.sections)
 	result, err := importer.Import(csvPath, true)
 	if err != nil {
 		t.Fatalf("import: %v", err)

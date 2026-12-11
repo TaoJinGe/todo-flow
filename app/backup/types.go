@@ -16,6 +16,7 @@ type ExportData struct {
 	Lists       []model.List         `json:"lists"`
 	Tags        []model.Tag          `json:"tags"`
 	Tasks       []model.Task         `json:"tasks"`
+	Sections    []model.TaskSection  `json:"sections"`
 	Reminders   []model.Reminder     `json:"reminders"`
 	Attachments []model.Attachment   `json:"attachments"`
 	Habits      []model.Habit        `json:"habits"`
@@ -35,6 +36,7 @@ type BackupFile struct {
 // ImportResult 是导入统计。
 type ImportResult struct {
 	Lists      int      `json:"lists"`
+	Sections   int      `json:"sections"`
 	Tags       int      `json:"tags"`
 	Tasks      int      `json:"tasks"`
 	Habits     int      `json:"habits"`

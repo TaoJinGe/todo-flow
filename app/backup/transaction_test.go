@@ -43,7 +43,7 @@ func TestCSVImportSkipsDuplicateTitleAndDue(t *testing.T) {
 	if err := os.WriteFile(path, []byte(csv), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	importer := backup.NewTickTickCSVImporter(e.lists, e.tags, e.tasks)
+	importer := backup.NewTickTickCSVImporter(e.lists, e.tags, e.tasks, e.sections)
 	result, err := importer.Import(path, true)
 	if err != nil {
 		t.Fatalf("import: %v", err)

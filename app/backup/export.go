@@ -43,6 +43,9 @@ func (e *Exporter) Collect() (ExportData, error) {
 	if data.Tasks, err = e.dump.Tasks(false); err != nil {
 		return data, err
 	}
+	if data.Sections, err = e.dump.Sections(); err != nil {
+		return data, err
+	}
 	if data.Reminders, err = e.dump.Reminders(); err != nil {
 		return data, err
 	}
@@ -77,53 +80,79 @@ func (e *Exporter) ToJSON(path string) (int, error) {
 	return len(raw), writeFile(path, raw)
 }
 
-// ToCSV 导出任务 CSV（UTF-8 BOM，便于 Excel 直接打开）。
+// ToCSV 导出为滴答清单 v7.2 兼容的 CSV（UTF-8 BOM）：
+// 3 条元信息 + 官方表头 + 任务行，滴答清单与本项目都能直接导入。
 func (e *Exporter) ToCSV(path string) (int, error) {
 	data, err := e.Collect()
 	if err != nil {
 		return 0, err
 	}
-	lists := map[string]string{}
+	folders := map[string]string{}
+	lists := map[string]model.List{}
 	for _, l := range data.Lists {
-		lists[l.ID] = l.Name
+		if l.Kind == "folder" {
+			folders[l.ID] = l.Name
+		} else {
+			lists[l.ID] = l
+		}
 	}
 	tags := map[string]string{}
 	for _, t := range data.Tags {
 		tags[t.ID] = t.Name
 	}
+	sections := map[string]model.TaskSection{}
+	for _, s := range data.Sections {
+		sections[s.ID] = s
+	}
 	var b strings.Builder
 	b.WriteString("\uFEFF")
 	w := csv.NewWriter(&b)
-	header := []string{"Folder Name", "List Name", "Title", "Content", "Is Checked", "Priority",
-		"Due Date", "Is All Day", "Tags", "Status", "Created At", "Completed At", "Repeat Rule", "parentId"}
-	if err := w.Write(header); err != nil {
+	if err := writeTickTickHeader(w, data.ExportedAt); err != nil {
 		return 0, err
 	}
 	for _, t := range data.Tasks {
+		list := lists[t.ListID]
 		tagNames := []string{}
 		for _, id := range t.TagIDs {
 			if name, ok := tags[id]; ok {
 				tagNames = append(tagNames, name)
 			}
 		}
-		checked := "false"
+		status := "0"
 		if t.Status == model.StatusDone {
-			checked = "true"
+			status = "2"
 		}
-		allDay := "false"
-		if t.AllDay {
-			allDay = "true"
+		kind := "TEXT"
+		checked := "N"
+		sortOrder := fmt.Sprintf("%.0f", t.SortOrder)
+		row := []string{
+			folders[list.FolderID], // Folder Name
+			list.Name,              // List Name
+			t.Title,                // Title
+			kind,                   // Kind
+			strings.Join(tagNames, ","),
+			t.Notes,        // Content
+			checked,        // Is Check list
+			tickTickStamp(t.StartDate, t.StartTime, t.AllDay),
+			tickTickStamp(t.DueDate, t.DueTime, t.AllDay),
+			tickTickReminder(data.Reminders, t.ID),
+			expandRepeat(t.RepeatRule),
+			fmt.Sprintf("%d", t.Priority),
+			status,
+			tickTickStampOf(t.CreatedAt),
+			tickTickStampOf(t.CompletedAt),
+			sortOrder,
+			time.Local.String(),
+			boolText(t.AllDay),
+			"false",
+			sections[t.SectionID].Name,
+			"",
+			"list",
+			t.ID,
+			t.ParentID,
+			"TASK",
 		}
-		due := t.DueDate
-		if t.DueTime != "" {
-			due = t.DueDate + "T" + t.DueTime + ":00"
-		}
-		err := w.Write([]string{
-			"", lists[t.ListID], t.Title, t.Notes, checked,
-			fmt.Sprintf("%d", t.Priority), due, allDay, strings.Join(tagNames, ","),
-			t.Status, t.CreatedAt, t.CompletedAt, t.RepeatRule, t.ParentID,
-		})
-		if err != nil {
+		if err := w.Write(row); err != nil {
 			return 0, err
 		}
 	}
@@ -132,6 +161,74 @@ func (e *Exporter) ToCSV(path string) (int, error) {
 		return 0, err
 	}
 	return len(b.String()), writeFile(path, []byte(b.String()))
+}
+
+// writeTickTickHeader 写滴答清单的元信息与表头。
+func writeTickTickHeader(w *csv.Writer, exportedAt string) error {
+	stamp := tickTickStampOf(exportedAt)
+	status := "Status: \n0 Normal\n-1 Abandoned \n2 Completed"
+	rows := [][]string{
+		{"Date: " + stamp},
+		{"Version: 7.2"},
+		{status},
+		{"Folder Name", "List Name", "Title", "Kind", "Tags", "Content", "Is Check list",
+			"Start Date", "Due Date", "Reminder", "Repeat", "Priority", "Status", "Created Time",
+			"Completed Time", "Order", "Timezone", "Is All Day", "Is Floating", "Column Name",
+			"Column Order", "View Mode", "taskId", "parentId", "projectKind"},
+	}
+	for _, row := range rows {
+		if err := w.Write(row); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// tickTickStamp 把日期/时间拼成滴答清单的写法；全天任务写本地零点。
+func tickTickStamp(date, clock string, allDay bool) string {
+	if date == "" {
+		return ""
+	}
+	if clock == "" || allDay {
+		return date + "T00:00:00+0800"
+	}
+	return date + "T" + clock + ":00+0800"
+}
+
+// tickTickStampOf 把库内时间戳（YYYY-MM-DD HH:MM:SS）转成滴答清单写法。
+func tickTickStampOf(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	layouts := []string{"2006-01-02 15:04:05", "2006-01-02T15:04:05", "2006-01-02"}
+	for _, layout := range layouts {
+		if t, err := time.ParseInLocation(layout, raw, time.Local); err == nil {
+			return t.Format("2006-01-02T15:04:05-0700")
+		}
+	}
+	return raw
+}
+
+// tickTickReminder 取该任务的第一个提醒，写成 TRIGGER 偏移。
+func tickTickReminder(reminders []model.Reminder, taskID string) string {
+	for _, r := range reminders {
+		if r.TaskID != taskID {
+			continue
+		}
+		if r.OffsetMinutes > 0 {
+			return fmt.Sprintf("-PT%dM", r.OffsetMinutes)
+		}
+		return "PT0S"
+	}
+	return ""
+}
+
+func boolText(v bool) string {
+	if v {
+		return "true"
+	}
+	return "false"
 }
 
 // ToICS 导出带日期的任务为日历事件。
