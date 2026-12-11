@@ -36,8 +36,8 @@ func TestImportRealDidaBackup(t *testing.T) {
 	if len(result.Errors) > 0 {
 		t.Fatalf("unexpected errors: %v", result.Errors)
 	}
-	if result.Sections < 10 {
-		t.Fatalf("expected the kanban columns to become sections, got %d", result.Sections)
+	if result.Lists < 10 {
+		t.Fatalf("expected the kanban columns to become lists, got %d", result.Lists)
 	}
 
 	tasks, err := e.tasks.List(model.TaskQuery{IncludeCompleted: true, IncludeSubtasks: true, Limit: 5000})
@@ -67,8 +67,8 @@ func TestImportRealDidaBackup(t *testing.T) {
 	if done == 0 {
 		t.Fatal("expected completed tasks to be imported as done")
 	}
-	if withSection == 0 {
-		t.Fatal("expected Column Name to become a section")
+	if withSection != 0 {
+		t.Fatal("columns become lists now, sectionId should stay empty")
 	}
 	if withRepeat == 0 {
 		t.Fatal("expected FREQ=... to map to a repeat keyword")
@@ -124,7 +124,7 @@ func TestExportMatchesTickTick(t *testing.T) {
 	if result.Tasks != first.Tasks {
 		t.Fatalf("round trip lost tasks: %d -> %d", first.Tasks, result.Tasks)
 	}
-	if result.Sections != first.Sections {
-		t.Fatalf("round trip lost sections: %d -> %d", first.Sections, result.Sections)
+	if result.Lists != first.Lists {
+		t.Fatalf("round trip lost lists: %d -> %d", first.Lists, result.Lists)
 	}
 }

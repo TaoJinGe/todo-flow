@@ -37,7 +37,6 @@ func (im *TickTickCSVImporter) Import(path string, apply bool) (ImportResult, er
 	folderIDs := map[string]string{}
 	listIDs := map[string]string{}
 	tagIDs := map[string]string{}
-	sectionIDs := map[string]string{} // listID + "\x00" + 列名
 	oldToNew := map[string]string{}
 	pendingParents := map[string]string{}
 	pendingChecklists := map[int][]string{} // 行号 -> 清单条目
@@ -67,7 +66,8 @@ func (im *TickTickCSVImporter) Import(path string, apply bool) (ImportResult, er
 		if !ok {
 			continue
 		}
-		sectionID := im.ensureSection(row["column name"], listID, sectionIDs, &result)
+		// 列已经建成了清单，这里不再重复建分组
+		sectionID := ""
 
 		notes := row["content"]
 		kind := strings.ToUpper(strings.TrimSpace(row["kind"]))
@@ -152,8 +152,13 @@ func (im *TickTickCSVImporter) Import(path string, apply bool) (ImportResult, er
 }
 
 // ensureList 复用已有清单，缺目录/清单时创建。
+// 滴答清单的「看板列」（Column Name）在本项目里直接建成清单：
+// 本项目的看板首页就是「一个清单 = 一列」，这样导入后立刻恢复原来的列布局。
 func (im *TickTickCSVImporter) ensureList(row map[string]string, folderIDs, listIDs map[string]string, result *ImportResult) (string, bool, error) {
-	listName := row["list name"]
+	listName := strings.TrimSpace(row["column name"])
+	if listName == "" {
+		listName = row["list name"]
+	}
 	if listName == "" {
 		listName = "Inbox"
 	}

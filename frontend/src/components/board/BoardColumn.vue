@@ -163,14 +163,6 @@ function onColumnDrop(event: DragEvent) {
       @dragover.prevent
       @drop="onColumnDrop"
     >
-      <button
-        type="button"
-        class="collapse"
-        :title="props.collapsed ? t('view.expandAll') : t('view.collapseAll')"
-        @click.stop="emit('toggleCollapse', column.key)"
-      >
-        <AppIcon :name="props.collapsed ? 'chevronRight' : 'chevronDown'" :size="13" />
-      </button>
       <input
         v-if="!props.collapsed && renaming"
         :data-rename="column.key"

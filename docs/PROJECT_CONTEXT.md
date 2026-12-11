@@ -526,3 +526,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 导出：`export.go` ToCSV 改为滴答清单 v7.2 原生格式（元信息 + 官方表头 + RRULE），往返一致；`dump.go` 新增 Sections()。
 - 顺带修前端重复规则：`DatePickerPopover` 原来写纯关键字，后端要求 JSON，保存必失败。
 - 验证：`app/backup/import_dida_real_test.go`（`TF_DIDA_CSV` 指定文件，未设置则跳过），真实 761 行备份 → 753 任务 / 38 分组 / 0 错误，往返 748→748。
+## 44. 导入按看板列分列 + 列头去折叠（2026-12-11，v0.2.24）
+
+- 教训：本项目看板首页按「清单」分列（`ListView` 无 listId 时 `groupBy = "list"`），分组（section）默认不展示。把滴答的 `Column Name` 建成 section 会导致导入后只有一列。
+- 修正：`ensureList` 优先用 `column name` 作为清单名（一个清单 = 看板一列），不再创建 section。
+- 判重随列分开（不同列的同名同日任务不再互相判重）。
+- `BoardColumn.vue` 删除 `.collapse` 按钮，列不可折叠。
