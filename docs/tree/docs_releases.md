@@ -118,3 +118,8 @@ docs/releases/v0.2.17/README.en.md —— v0.2.17 English release notes (publish
 docs/releases/v0.2.17/README.es.md —— v0.2.17 notas de versión en español (publicadas)
 docs/releases/v0.2.17/README.zh-TW.md —— v0.2.17 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.17/README.ja.md —— v0.2.17 日本語リリースノート（公開済み）
+docs/releases/v0.2.18/README.md —— v0.2.18 简体中文发布说明：改名输入框统一（已发布）
+docs/releases/v0.2.18/README.en.md —— v0.2.18 English release notes (published)
+docs/releases/v0.2.18/README.es.md —— v0.2.18 notas de versión en español (publicadas)
+docs/releases/v0.2.18/README.zh-TW.md —— v0.2.18 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.18/README.ja.md —— v0.2.18 日本語リリースノート（公開済み）

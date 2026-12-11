@@ -174,6 +174,7 @@ function onColumnDrop(event: DragEvent) {
         v-if="!props.collapsed && renaming"
         :data-rename="column.key"
         v-model="nameDraft"
+        type="text"
         class="rename-input"
         @keydown.enter.prevent="submitRename"
         @keydown.esc="renaming = false"

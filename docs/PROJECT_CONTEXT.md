@@ -493,3 +493,8 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 现在的做法：`.column.empty` 不再有任何背景；`.add-block` 无边框；`.add-row` 用 `var(--bg-sidebar)` 无描边填充。
 - 实测：列背景 `rgba(0,0,0,0)`、`.add-block` 边框 `0px`、添加条 `rgb(247,247,247)` + `box-shadow:none`、页面 `rgb(255,255,255)`。
 - 教训：把中文注释写进 CSS 时用 `edit`/`write` 工具，别用 PowerShell 字符串过滤（会截断注释头，产生 `Unexpected '/'` 构建错误）。
+## 38. 改名输入框统一（2026-12-11，v0.2.18）
+
+- 根因：`.rename-input` 与 `.group-input` 都没有 `type="text"`，而 base.css 的输入框基础样式用的是 `input[type="text"]` 等属性选择器，于是两者都落到浏览器默认样式（`inset` 粗边框 + `outline: auto`），改名框因此又小又黑。
+- 修复：两处模板补 `type="text"`；`.rename-input` 改为 `flex:1; min-width:0; height:30px; padding:0 9px; border-radius:8px; font-size:12px`，与 `.group-input` 一致；`:focus` 只保留边框变色。
+- 实测两者计算样式完全一致（高 30、内距 0 9px、圆角 8、字号 12、白底、0.8px solid、聚焦 accent、无 box-shadow、无 outline）。

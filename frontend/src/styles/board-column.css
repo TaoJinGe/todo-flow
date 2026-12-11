@@ -174,9 +174,16 @@
 .col-menu button.danger {
   color: var(--danger);
 }
+/* 就地改名沿用「添加分组」输入框的样式：同高、同圆角、同字号，只在列头里横向自适应 */
 .rename-input {
-  width: 130px;
-  height: 26px;
-  font-size: 14px;
-  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.rename-input:focus {
+  box-shadow: none;
 }

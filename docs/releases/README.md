@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.18](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.18) | 2026-12-11 | 改名框与添加分组框统一 |
 | [v0.2.17](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.17) | 2026-12-11 | 撤销列内分割线，改为浅灰条+纯白分隔 |
 | [v0.2.16](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.16) | 2026-12-11 | 添加任务与任务区之间补分割线 |
 | [v0.2.15](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.15) | 2026-12-11 | 详情极简化、子任务可拖进拖出 |

@@ -313,6 +313,7 @@ async function onColumnDrop(targetKey: string) {
           v-if="groupAdding"
           ref="groupInput"
           v-model="groupDraft"
+          type="text"
           class="group-input"
           :placeholder="t('board.addGroup')"
           @keydown.enter.prevent="submitGroup"
