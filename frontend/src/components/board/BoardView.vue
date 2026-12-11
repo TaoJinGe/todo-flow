@@ -139,6 +139,23 @@ async function removeSection(id: string) {
   if (props.groupBy === "list") {
     const list = lists.byId(id);
     const count = list?.count ?? 0;
+    // 收集箱是内置清单、数据上不能真删：改为「清空任务 + 从看板隐藏这一列」
+    if (id === "inbox") {
+      const ok = await ui.askConfirm({
+        title: t("board.deleteList"),
+        message: t("board.deleteInboxConfirm", { count }),
+        danger: true,
+      });
+      if (!ok) return;
+      try {
+        if (count > 0) await lists.clearTasks(id);
+        await hideList(id);
+        await reload();
+      } catch (error) {
+        ui.toast(errorText(error), "error");
+      }
+      return;
+    }
     const ok = await ui.askConfirm({
       title: t("board.deleteList"),
       message: t("board.deleteListConfirm", { name: list?.name ?? "", count }),
@@ -315,8 +332,43 @@ const columns = computed(() =>
   }),
 );
 
+// 被隐藏的列（例如用户"删除"了收集箱）：纯前端视图偏好，存 localStorage，重启后依旧隐藏
+const HIDDEN_KEY = "tf.hiddenColumns";
+const hiddenLists = ref<string[]>(readHidden());
+
+function readHidden(): string[] {
+  try {
+    const raw = localStorage.getItem(HIDDEN_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function persistHidden() {
+  try {
+    localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenLists.value));
+  } catch {
+    // 忽略隐私模式下的写入失败
+  }
+}
+
+async function hideList(id: string) {
+  if (!id || hiddenLists.value.includes(id)) return;
+  hiddenLists.value = [...hiddenLists.value, id];
+  persistHidden();
+}
+
+async function unhideLists() {
+  hiddenLists.value = [];
+  persistHidden();
+}
+
 const visibleColumns = computed(() =>
-  columns.value.filter((column) => !hideEmpty.value || (column.tasks ?? []).length > 0),
+  columns.value
+    .filter((column) => !hiddenLists.value.includes(column.key))
+    .filter((column) => !hideEmpty.value || (column.tasks ?? []).length > 0),
 );
 
 function onColumnDragEnd() {
@@ -376,11 +428,16 @@ async function onColumnDrop(targetKey: string, side: "before" | "after" = "befor
         @rename-section="renameSection"
         @remove-section="removeSection"
         @clear-section="clearSection"
+        @hide-column="hideList"
         @add-task="(title) => addTo(column.key, title)"
         @toggle="toggle"
         @select="tasks.select($event)"
       />
       <!-- 跟在最后一列后面：按清单分组时新建一列清单，按分组时新建一个分组 -->
+      <button v-if="hiddenLists.length" type="button" class="restore-columns" @click="unhideLists">
+        <AppIcon name="refresh" :size="14" />
+        <span>{{ t("board.restoreColumns", { count: hiddenLists.length }) }}</span>
+      </button>
       <div v-if="canAddGroup" class="add-column" :style="{ width: `${settings.boardColumnWidth}px` }">
         <input
           v-if="groupAdding"

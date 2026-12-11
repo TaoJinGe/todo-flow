@@ -38,6 +38,7 @@ const emit = defineEmits<{
   renameSection: [id: string, name: string];
   removeSection: [id: string];
   clearSection: [id: string];
+  hideColumn: [id: string];
 }>();
 
 const { t } = useI18n();
@@ -75,6 +76,11 @@ function openMenuAt() {
 function remove() {
   menuOpen.value = false;
   emit("removeSection", props.column.key);
+}
+
+function hide() {
+  menuOpen.value = false;
+  emit("hideColumn", props.column.key);
 }
 
 function clear() {
@@ -253,6 +259,7 @@ function onColumnDragEnd() {
         <div v-if="menuOpen" class="col-menu">
           <button type="button" @click="beginRename">{{ t("common.edit") }}</button>
           <button v-if="listMode" type="button" @click="clear">{{ t("board.clearList") }}</button>
+          <button v-if="listMode" type="button" @click="hide">{{ t("board.hideList") }}</button>
           <button type="button" class="danger" @click="remove">
             {{ listMode ? t("board.deleteList") : t("common.delete") }}
           </button>

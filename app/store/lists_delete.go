@@ -11,7 +11,7 @@ import (
 // Delete 删除清单：任务移动到收集箱，清单软删除；文件夹删除后其子项回到根级。
 func (s *ListStore) Delete(id string) error {
 	if id == model.ListInbox {
-		return fmt.Errorf("收集箱不能删除")
+		return fmt.Errorf("收集箱不能删除（可在看板上删除该列，效果是清空并隐藏）")
 	}
 	now := db.Now()
 	return s.db.Tx(func(tx *sql.Tx) error {

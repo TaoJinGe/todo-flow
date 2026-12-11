@@ -563,3 +563,10 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 排序：`onColumnDrop(key, side)` 先按去源后的顺序定位目标下标，`after` 时 `+1`，再按分组方式写库（list → `lists.reorder`，section → `sections.reorder`，跳过 `ungrouped`）。
 - 反馈：`.column.dragging { opacity: .4; transform: scale(.98) }`，`setDragImage` 用列自身。
 - 注意：`.column` 需要 `position: relative` 才能让吸附条贴边定位。
+## 50. 收集箱可"删除"与列隐藏（2026-12-12，v0.2.30）
+
+- 现象：右键删除 Inbox → 弹「收集箱不能删除」，什么都没发生（v0.2.26 已加提示，但仍是死路）。
+- 修复：`BoardView.removeSection` 对 `id === "inbox"` 走「清空任务（clearTasks）+ 从看板隐藏」，文案说明无法真正删除。
+- 新增「隐藏本列」：任意清单列可隐藏，不删数据。
+- 隐藏状态存 `localStorage["tf.hiddenColumns"]`（纯视图偏好，不写库、不同步）；看板末尾出现「已隐藏 N 列，点这里恢复」。
+- 教训：`settings.set` 只接受 schema 内已知键，未知键会返回「未知设置项」而被静默吞掉——纯前端偏好别硬塞进 settings，用 localStorage。
