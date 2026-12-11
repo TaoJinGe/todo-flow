@@ -504,3 +504,8 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - `SubtaskList` 重写为正文里的待办行（缩进、勾选、可拖、末尾内联新增），不再有独立区块标题。
 - 删除零引用组件：`ReminderList.vue`、`AttachmentList.vue`、`DetailSchedule.vue`、`TagPicker.vue`、`TimePickerPopover.vue`。
 - 全量扫描结论：`views/` 无孤立文件；`components/` 仅上述 5 个组件无引用（已删）。提醒/附件/标签/四象限的后端接口与数据结构保留（同步与数据迁移依赖），因此 store 与 platform 的同名方法暂未删除。
+## 40. 看板子任务预览（2026-12-11，v0.2.20）
+
+- 看板查询加 `includeSubtasks: true`；`BoardView.columns` 把子任务从列里摘出，按 `parentId` 归到 `children`，列只保留顶层任务（已完成子任务不参与）。
+- `BoardColumn` 把 `children[task.id].slice(0,3)` 作为 `preview` 传给 `TaskCard`；卡片下方渲染缩进浅灰行（`.preview`），勾选框仅作装饰、不可点击。
+- 详情面板的添加控件改成与看板同款的「添加任务」浅灰条（`SubtaskList.add-line`），回车后输入框保持打开以连续添加。

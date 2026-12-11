@@ -103,8 +103,8 @@ async function onDrop() {
       />
     </div>
     <button v-else type="button" class="add-line" @click="beginAdd">
-      <AppIcon name="plus" :size="13" />
-      <span>{{ t("task.addSubtask") }}</span>
+      <AppIcon name="plus" :size="14" />
+      <span>{{ t("board.addTask") }}</span>
       <span v-if="subtasks.length" class="progress">{{ done }}/{{ subtasks.length }}</span>
     </button>
   </div>
@@ -162,19 +162,22 @@ async function onDrop() {
   border-radius: 6px;
   font-size: 13px;
 }
+/* 与看板上的「添加任务」整条同款：浅灰底、圆角、点开变输入框 */
 .add-line {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 4px;
-  border-radius: 6px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  margin-top: 4px;
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
+  background: var(--bg-sidebar);
   text-align: left;
 }
 .add-line:hover {
   background: var(--bg-hover);
-  color: var(--text-secondary);
+  color: var(--text);
 }
 .progress {
   margin-left: auto;

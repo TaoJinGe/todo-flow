@@ -9,7 +9,7 @@ import DueDateChip from "./DueDateChip.vue";
 import AppIcon from "../common/AppIcon.vue";
 import { useTaskMenu } from "../../composables/useTaskMenu";
 
-const props = defineProps<{ task: Task; selected?: boolean }>();
+const props = withDefaults(defineProps<{ task: Task; selected?: boolean; preview?: Task[] }>(), { preview: () => [] });
 const emit = defineEmits<{ toggle: []; select: []; dropOn: [] }>();
 
 const { t } = useI18n();
@@ -63,6 +63,12 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
         </template>
       </p>
     </div>
+    <ul v-if="props.preview.length" class="preview">
+      <li v-for="child in props.preview" :key="child.id">
+        <span class="box" />
+        <span class="preview-title">{{ child.title }}</span>
+      </li>
+    </ul>
     <footer class="meta">
       <DueDateChip v-if="fields.includes('date')" :task="task" with-icon />
       <span v-if="fields.includes('priority') && task.priority > 0" class="meta-item" :class="`p${task.priority}`">
@@ -99,6 +105,37 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
   cursor: pointer;
   box-shadow: var(--shadow-sm);
   transition: border-color var(--motion, 0.12s) ease, background var(--motion, 0.12s) ease;
+}
+/* 纯展示的未完成子任务：浅灰、缩进、不可勾选，点卡片进详情后才能操作 */
+.preview {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.preview li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  min-width: 0;
+}
+.preview .box {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.55;
+}
+.preview-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .card:hover {
   border-color: var(--border-strong);

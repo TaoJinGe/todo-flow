@@ -15,6 +15,7 @@ const props = withDefaults(
     collapsed?: boolean;
     sectionMode?: boolean;
     listMode?: boolean;
+    children?: Record<string, import("../../types").Task[]>;
   }>(),
   { showCount: true, showCompleted: false, draggableColumn: false, collapsed: false, sectionMode: false, listMode: false },
 );
@@ -228,6 +229,7 @@ function onColumnDrop(event: DragEvent) {
       >
         <TaskCard
           :task="task"
+          :preview="(props.children?.[task.id] ?? []).slice(0, 3)"
           @toggle="emit('toggle', task.id)"
           @select="emit('select', task.id)"
           @drop-on="emit('dropOnCard', task.id)"

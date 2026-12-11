@@ -132,6 +132,8 @@ const query = computed<TaskQuery>(() =>
     listId: props.listId || (props.view === "inbox" ? "inbox" : ""),
     // 看板始终取回已完成任务，由每列收进底部折叠区（不在待办里混排）
     includeCompleted: true,
+    // 子任务一并取出，用于在父卡片下方预览（未完成的前几条）
+    includeSubtasks: true,
     completedOnly: props.view === "completed",
     sortBy: props.sortBy,
     groupBy: props.groupBy,
@@ -262,7 +264,19 @@ async function toggle(taskId: string) {
   if (task) await tasks.toggleDone(task);
 }
 
-const columns = computed(() => tasks.groups);
+// 看板列：只展示顶层任务，子任务收进 children 供父卡片下方预览（只给未完成的，最多 3 条）
+const columns = computed(() =>
+  tasks.groups.map((column) => {
+    const all = column.tasks ?? [];
+    const children: Record<string, typeof all> = {};
+    for (const item of all) {
+      if (!item.parentId || item.status === "done") continue;
+      if (!children[item.parentId]) children[item.parentId] = [];
+      children[item.parentId].push(item);
+    }
+    return { ...column, tasks: all.filter((item) => !item.parentId), children };
+  }),
+);
 
 const visibleColumns = computed(() =>
   columns.value.filter((column) => !hideEmpty.value || (column.tasks ?? []).length > 0),
@@ -293,6 +307,7 @@ async function onColumnDrop(targetKey: string) {
         :draggable-column="groupBy === 'list'"
         :section-mode="groupBy === 'section'"
         :list-mode="groupBy === 'list'"
+        :children="column.children"
         :collapsed="Boolean(collapsed[column.key])"
         @drag-start="startDrag"
         @drag-end="endDrag"
