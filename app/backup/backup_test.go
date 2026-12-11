@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/TaoJinGe/todo-flow/app/backup"
 	"github.com/TaoJinGe/todo-flow/app/db"
@@ -167,6 +168,10 @@ func TestICSExportAndImport(t *testing.T) {
 }
 
 func TestTickTickCSVImport(t *testing.T) {
+	// 备份里的时间戳带 +0800 偏移，导入会换算成本地时间；固定时区后断言才与机器时区无关。
+	oldLocal := time.Local
+	time.Local = time.FixedZone("CST", 8*3600)
+	t.Cleanup(func() { time.Local = oldLocal })
 	csvPath := filepath.Join(t.TempDir(), "ticktick.csv")
 	content := "\uFEFFDate: 2026-01-01\nVersion: 1\n\"Folder Name\",\"List Name\",\"Title\",\"Content\",\"Is Checked\",\"Priority\",\"Due Date\",\"Is All Day\",\"Tags\",\"taskId\",\"parentId\"\n\"工作\",\"项目 A\",\"写方案\",\"说明\",\"false\",\"5\",\"2026-01-10T09:00:00+0800\",\"false\",\"重要,计划\",\"t1\",\"\"\n\"工作\",\"项目 A\",\"子任务一\",\"\",\"true\",\"0\",\"\",\"false\",\"\",\"t2\",\"t1\"\n"
 	if err := os.WriteFile(csvPath, []byte(content), 0o600); err != nil {
