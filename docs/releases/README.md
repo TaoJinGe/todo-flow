@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.33](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.33) | 2026-12-12 | 列拖拽改为浮起跟手 + 实时让位 |
 | [v0.2.32](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.32) | 2026-12-12 | 修复空列被挤窄（.empty 类冲突） |
 | [v0.2.31](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.31) | 2026-12-12 | 正文去边框、回车切行 |
 | [v0.2.30](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.30) | 2026-12-12 | 收集箱可删（清空并隐藏）、列可隐藏与恢复 |

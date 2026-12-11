@@ -582,3 +582,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 根因：`BoardColumn` 的空列带 `empty` 类，而 `board-view.css` 有一条通用 `.empty { flex: 1 }`（给整块看板空态占位用）。类选择器不区分元素，空列因此从 `flex: 0 0 auto` 变成可伸缩，溢出时被平分剩余空间。
 - 修复：空态占位改名 `.board-empty`，并加 `.column.empty { flex: 0 0 auto }` 兜底。
 - 教训：全局/页面级 CSS 里不要用 `.empty`、`.active`、`.dragging` 这种泛类名，容易跨组件误命中；要么加作用域前缀，要么起具体名字。
+## 53. 列拖拽改为浮起跟手（2026-12-12，v0.2.33）
+
+- 放弃 HTML5 原生拖拽（拖影是系统截图，无法做出"挤开"效果），改 pointerdown/move/up。
+- `BoardView`：`columnDragKey` + `previewOrder` + `floating{left,top,width,height}`；`visibleColumns` 按 previewOrder 排序；被拖列位置渲染 `.column-slot` 占位。
+- `BoardColumn`：`.column.floating` 用 `position: fixed` + transform（scale 1.02 / rotate .6deg）+ 深阴影；标题 `pointerdown` 排除 button/input/.col-menu。
+- 落点：只与"其它列"的中点比较，`previewOrder` 实时更新，`pointerup` 时按分组方式落库。

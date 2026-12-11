@@ -15,12 +15,10 @@ const props = withDefaults(
     collapsed?: boolean;
     sectionMode?: boolean;
     listMode?: boolean;
-    columnDragging?: boolean;
-    draggingColumn?: boolean;
-    dropSide?: "before" | "after" | "";
+    floating?: { left: number; top: number; width: number; height: number } | null;
     children?: Record<string, import("../../types").Task[]>;
   }>(),
-  { showCount: true, showCompleted: false, draggableColumn: false, collapsed: false, sectionMode: false, listMode: false, columnDragging: false, draggingColumn: false, dropSide: "" },
+  { showCount: true, showCompleted: false, draggableColumn: false, collapsed: false, sectionMode: false, listMode: false, floating: null },
 );
 const emit = defineEmits<{
   dragStart: [taskId: string];
@@ -29,10 +27,7 @@ const emit = defineEmits<{
   addTask: [title: string];
   toggle: [taskId: string];
   select: [taskId: string];
-  columnDragStart: [key: string];
-  columnDrop: [key: string, side: "before" | "after"];
-  columnHover: [key: string, side: "before" | "after"];
-  columnDragEnd: [];
+  columnPointerDrag: [event: PointerEvent];
   dropOnCard: [taskId: string];
   toggleCollapse: [key: string];
   renameSection: [id: string, name: string];
@@ -117,7 +112,21 @@ const allDoneTasks = computed(() =>
 );
 const doneTasks = computed(() => allDoneTasks.value.slice(0, 20));
 const doneOpen = ref(false);
-const isEmpty = computed(() => visibleTasks.value.length === 0);
+// 拖拽时整列脱离文档流浮在指针下，其余列保持原位让出空位
+const columnStyle = computed(() => {
+  const base = { width: props.collapsed ? "56px" : `${props.width}px` };
+  const f = props.floating;
+  if (!f) return base;
+  return {
+    ...base,
+    position: "fixed" as const,
+    left: `${f.left}px`,
+    top: `${f.top}px`,
+    width: `${f.width}px`,
+    height: `${f.height}px`,
+    zIndex: 60,
+  };
+});const isEmpty = computed(() => visibleTasks.value.length === 0);
 
 // 滚动时短暂显示滚动条：鼠标停在别处也知道这一列在滚
 const scrolling = ref(false);
@@ -149,28 +158,23 @@ function submit() {
 }
 
 function onDragOver(event: DragEvent) {
-  // 拖列：不进入任务拖拽高亮，改为按左右半边给出吸附位置
-  if (props.columnDragging) {
-    event.preventDefault();
-    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const side: "before" | "after" = event.clientX < rect.left + rect.width / 2 ? "before" : "after";
-    emit("columnHover", props.column.key, side);
-    return;
-  }
   event.preventDefault();
   dropActive.value = true;
 }
 
 function onDrop(event: DragEvent) {
   event.preventDefault();
-  if (props.columnDragging) {
-    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const side: "before" | "after" = event.clientX < rect.left + rect.width / 2 ? "before" : "after";
-    emit("columnDrop", props.column.key, side);
-    return;
-  }
   dropActive.value = false;
   emit("dropTask");
+}
+
+// 列拖拽：按下标题开始，移动与抬起由看板统一处理（整列浮起跟手、其它列实时让位）
+function onColumnPointerDown(event: PointerEvent) {
+  if (!props.draggableColumn || event.button !== 0) return;
+  const target = event.target as HTMLElement;
+  if (target.closest("button, input, .col-menu")) return;
+  event.preventDefault();
+  emit("columnPointerDrag", event);
 }
 
 function onDragStart(event: DragEvent, taskId: string) {
@@ -178,44 +182,14 @@ function onDragStart(event: DragEvent, taskId: string) {
   event.dataTransfer!.effectAllowed = "move";
   emit("dragStart", taskId);
 }
-
-function onColumnDragStart(event: DragEvent) {
-  if (!props.draggableColumn) return;
-  event.dataTransfer?.setData("text/plain", `column:${props.column.key}`);
-  event.dataTransfer!.effectAllowed = "move";
-  // 拖动时用列自身做拖影，宽度与真列一致，落点更直观
-  const node = event.currentTarget as HTMLElement;
-  if (node) event.dataTransfer?.setDragImage(node, 24, 16);
-  emit("columnDragStart", props.column.key);
-}
-
-function onColumnDrop(event: DragEvent) {
-  if (!props.draggableColumn) return;
-  event.preventDefault();
-  event.stopPropagation();
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  const side = event.clientX < rect.left + rect.width / 2 ? "before" : "after";
-  emit("columnDrop", props.column.key, side);
-}
-
-function onColumnDragEnd() {
-  emit("columnDragEnd");
-}
 </script>
 
 <template>
   <section
     class="column"
     :data-column-key="column.key"
-    :class="{
-      'drop-active': dropActive,
-      collapsed: props.collapsed,
-      empty: isEmpty,
-      dragging: props.draggingColumn,
-      'drop-before': props.dropSide === 'before',
-      'drop-after': props.dropSide === 'after',
-    }"
-    :style="{ width: props.collapsed ? '56px' : `${width}px` }"
+    :class="{ 'drop-active': dropActive, collapsed: props.collapsed, empty: isEmpty, floating: Boolean(props.floating) }"
+    :style="columnStyle"
     @dragover="onDragOver"
     @dragleave="dropActive = false"
     @drop="onDrop"
@@ -223,12 +197,9 @@ function onColumnDragEnd() {
     <header
       class="col-head"
       :class="{ draggable: draggableColumn }"
-      :draggable="draggableColumn"
+      @pointerdown="onColumnPointerDown"
       @contextmenu.prevent.stop="openMenuAt"
-      @dragstart="onColumnDragStart"
-      @dragend="onColumnDragEnd"
       @dragover.prevent
-      @drop="onColumnDrop"
     >
       <input
         v-if="!props.collapsed && renaming"

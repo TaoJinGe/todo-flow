@@ -16,11 +16,23 @@
   border-color: var(--accent);
   background: var(--bg-active);
 }
-/* 拖拽中的列：半透明 + 轻微缩小，明确"被抓起来了" */
-.column.dragging {
-  opacity: 0.4;
-  transform: scale(0.98);
-  transition: opacity 0.15s ease, transform 0.15s ease;
+/* 拖拽中的列：整列浮起跟手 —— 脱离文档流、放大一点、加深阴影 */
+.column.floating {
+  pointer-events: none;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  background: var(--bg);
+  transform: scale(1.02) rotate(0.6deg);
+  transition: transform 0.12s ease;
+  cursor: grabbing;
+}
+/* 被拖列的占位：其余列据此让出空位 */
+.column-slot {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  height: 60px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text-muted) 10%, transparent);
 }
 /* 吸附落点：用一条主色竖条贴在目标列的左/右侧，比整列高亮更精确 */
 .column.drop-before::before,

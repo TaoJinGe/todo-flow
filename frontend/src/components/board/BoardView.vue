@@ -32,7 +32,6 @@ const { t } = useI18n();
 
 const dragTaskId = ref("");
 const columnDragKey = ref("");
-const dropTarget = ref<{ key: string; side: "before" | "after" } | null>(null);
 const hideEmpty = ref(false);
 const collapsed = ref<Record<string, boolean>>({});
 const groupDraft = ref("");
@@ -365,74 +364,126 @@ async function unhideLists() {
   persistHidden();
 }
 
-const visibleColumns = computed(() =>
-  columns.value
+const visibleColumns = computed(() => {
+  const base = columns.value
     .filter((column) => !hiddenLists.value.includes(column.key))
-    .filter((column) => !hideEmpty.value || (column.tasks ?? []).length > 0),
-);
+    .filter((column) => !hideEmpty.value || (column.tasks ?? []).length > 0);
+  const order = previewOrder.value;
+  if (!order.length) return base;
+  // 拖拽中按预览顺序渲染：被拖的列让出空位，其它列实时挤开
+  const byKey = new Map(base.map((column) => [column.key, column]));
+  const sorted = order.map((key) => byKey.get(key)).filter((column): column is (typeof base)[number] => Boolean(column));
+  for (const column of base) {
+    if (!order.includes(column.key)) sorted.push(column);
+  }
+  return sorted;
+});
 
-function onColumnDragEnd() {
-  columnDragKey.value = "";
-  dropTarget.value = null;
+
+/* ---------- 列拖拽（指针实现：整列浮起跟手，其余列实时让位） ---------- */
+
+const previewOrder = ref<string[]>([]);
+const floating = ref<{ key: string; left: number; top: number; width: number; height: number } | null>(null);
+let dragOffset = { x: 0, y: 0 };
+
+function columnElements(): HTMLElement[] {
+  return Array.from(document.querySelectorAll<HTMLElement>(".scroller .column"));
 }
 
-async function onColumnDrop(targetKey: string, side: "before" | "after" = "before") {
-  const source = columnDragKey.value;
+function beginColumnDrag(key: string, event: PointerEvent) {
+  if (props.groupBy !== "list" && props.groupBy !== "section") return;
+  const el = (event.currentTarget as HTMLElement).closest<HTMLElement>(".column");
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  dragOffset = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  columnDragKey.value = key;
+  previewOrder.value = visibleColumns.value.map((column) => column.key);
+  floating.value = { key, left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+  window.addEventListener("pointermove", moveColumnDrag);
+  window.addEventListener("pointerup", endColumnDrag, { once: true });
+  document.body.style.cursor = "grabbing";
+}
+
+function moveColumnDrag(event: PointerEvent) {
+  if (!floating.value) return;
+  floating.value = {
+    ...floating.value,
+    left: event.clientX - dragOffset.x,
+    top: event.clientY - dragOffset.y,
+  };
+  // 用"其它列"的中点判断落点，被拖列本身不参与，避免抖动
+  const others = columnElements().filter((el) => el.dataset.columnKey !== columnDragKey.value);
+  let index = others.length;
+  for (let i = 0; i < others.length; i += 1) {
+    const rect = others[i].getBoundingClientRect();
+    if (event.clientX < rect.left + rect.width / 2) {
+      index = i;
+      break;
+    }
+  }
+  const order = others.map((el) => el.dataset.columnKey ?? "").filter(Boolean);
+  order.splice(index, 0, columnDragKey.value);
+  const withHidden = [...order, ...previewOrder.value.filter((key) => !order.includes(key))];
+  if (withHidden.join() !== previewOrder.value.join()) previewOrder.value = withHidden;
+}
+
+async function endColumnDrag() {
+  window.removeEventListener("pointermove", moveColumnDrag);
+  document.body.style.cursor = "";
+  const key = columnDragKey.value;
+  const order = previewOrder.value.slice();
   columnDragKey.value = "";
-  dropTarget.value = null;
-  if (!source || source === targetKey) return;
-  const keys = columns.value.map((column) => column.key);
-  const order = keys.filter((key) => key !== source);
-  const base = order.indexOf(targetKey);
-  if (base < 0) return;
-  // 吸附：落在目标列左半边就插到它前面，右半边插到它后面
-  order.splice(side === "after" ? base + 1 : base, 0, source);
+  previewOrder.value = [];
+  floating.value = null;
+  if (!key || order.length === 0) return;
   if (props.groupBy === "list") {
     await lists.reorder(order);
   } else if (props.groupBy === "section") {
-    await tasks.reorderSections(order.filter((key) => key !== "ungrouped"));
+    await tasks.reorderSections(order.filter((item) => item !== "ungrouped"));
   } else {
     return;
   }
   await reload();
 }
+
 </script>
 
 <template>
   <div class="board">
     <div ref="scroller" class="scroller" @pointerdown="onPointerDown" @click.capture="onClickCapture">
-      <BoardColumn
-        v-for="column in visibleColumns"
-        :key="column.key"
-        :column="column"
-        :width="settings.boardColumnWidth"
-        :show-completed="showCompleted"
-        :show-count="settings.showTaskCounts"
-        :draggable-column="groupBy === 'list' || groupBy === 'section'"
-        :section-mode="groupBy === 'section'"
-        :list-mode="groupBy === 'list'"
-        :dragging-column="columnDragKey === column.key"
-        :column-dragging="Boolean(columnDragKey)"
-        :drop-side="dropTarget && dropTarget.key === column.key ? dropTarget.side : ''"
-        :children="column.children"
-        :collapsed="Boolean(collapsed[column.key])"
-        @drag-start="startDrag"
-        @drag-end="endDrag"
-        @drop-task="dropTo(column.key)"
-        @column-drag-start="columnDragKey = $event"
-        @column-hover="(key, side) => (dropTarget = { key, side })"
-        @column-drag-end="onColumnDragEnd"
-        @column-drop="onColumnDrop"
-        @drop-on-card="dropOnCard"
-        @toggle-collapse="toggleCollapse"
-        @rename-section="renameSection"
-        @remove-section="removeSection"
-        @clear-section="clearSection"
-        @hide-column="hideList"
-        @add-task="(title) => addTo(column.key, title)"
-        @toggle="toggle"
-        @select="tasks.select($event)"
-      />
+      <template v-for="column in visibleColumns" :key="column.key">
+        <!-- 拖拽时被拖的列脱流浮起，这里留一个同宽空位让其它列让开 -->
+        <div
+          v-if="columnDragKey === column.key"
+          class="column-slot"
+          :style="{ width: `${settings.boardColumnWidth}px` }"
+        />
+        <BoardColumn
+          :column="column"
+          :width="settings.boardColumnWidth"
+          :show-completed="showCompleted"
+          :show-count="settings.showTaskCounts"
+          :draggable-column="groupBy === 'list' || groupBy === 'section'"
+          :section-mode="groupBy === 'section'"
+          :list-mode="groupBy === 'list'"
+          :children="column.children"
+          :collapsed="Boolean(collapsed[column.key])"
+          :floating="floating && floating.key === column.key ? floating : null"
+          @column-pointer-drag="beginColumnDrag(column.key, $event)"
+          @drag-start="startDrag"
+          @drag-end="endDrag"
+          @drop-task="dropTo(column.key)"
+          @drop-on-card="dropOnCard"
+          @toggle-collapse="toggleCollapse"
+          @rename-section="renameSection"
+          @remove-section="removeSection"
+          @clear-section="clearSection"
+          @hide-column="hideList"
+          @add-task="(title) => addTo(column.key, title)"
+          @toggle="toggle"
+          @select="tasks.select($event)"
+        />
+      </template>
       <!-- 跟在最后一列后面：按清单分组时新建一列清单，按分组时新建一个分组 -->
       <button v-if="hiddenLists.length" type="button" class="restore-columns" @click="unhideLists">
         <AppIcon name="refresh" :size="14" />

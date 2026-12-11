@@ -193,3 +193,8 @@ docs/releases/v0.2.32/README.en.md —— v0.2.32 English release notes (publish
 docs/releases/v0.2.32/README.es.md —— v0.2.32 notas de versión en español (publicadas)
 docs/releases/v0.2.32/README.zh-TW.md —— v0.2.32 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.32/README.ja.md —— v0.2.32 日本語リリースノート（公開済み）
+docs/releases/v0.2.33/README.md —— v0.2.33 简体中文发布说明：列拖拽浮起跟手（已发布）
+docs/releases/v0.2.33/README.en.md —— v0.2.33 English release notes (published)
+docs/releases/v0.2.33/README.es.md —— v0.2.33 notas de versión en español (publicadas)
+docs/releases/v0.2.33/README.zh-TW.md —— v0.2.33 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.33/README.ja.md —— v0.2.33 日本語リリースノート（公開済み）
