@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TaskGroup } from "../../types";
 import TaskCard from "../task/TaskCard.vue";
@@ -108,6 +108,19 @@ const doneTasks = computed(() => allDoneTasks.value.slice(0, 20));
 const doneOpen = ref(false);
 const isEmpty = computed(() => visibleTasks.value.length === 0);
 
+// 滚动时短暂显示滚动条：鼠标停在别处也知道这一列在滚
+const scrolling = ref(false);
+let scrollTimer: ReturnType<typeof setTimeout> | null = null;
+function markScrolling() {
+  scrolling.value = true;
+  if (scrollTimer) clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => {
+    scrolling.value = false;
+  }, 900);
+}
+onBeforeUnmount(() => {
+  if (scrollTimer) clearTimeout(scrollTimer);
+});
 async function beginAdd() {
   adding.value = true;
   await nextTick();
@@ -213,7 +226,13 @@ function onColumnDrop(event: DragEvent) {
         <AppIcon name="plus" :size="15" />
       </button>
     </header>
-    <div v-show="!props.collapsed" class="col-body scroll">
+    <div
+      v-show="!props.collapsed"
+      class="col-body scroll"
+      :class="{ scrolling }"
+      @wheel.passive="markScrolling"
+      @scroll.passive="markScrolling"
+    >
       <div class="add-block">
         <div v-if="adding" class="quick-add">
           <input

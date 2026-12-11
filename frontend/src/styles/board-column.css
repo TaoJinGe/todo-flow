@@ -75,6 +75,36 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* 默认隐藏滚动条：只预留槽位避免抖动，滑块透明 */
+  scrollbar-gutter: stable;
+}
+.col-body::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.col-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.col-body::-webkit-scrollbar-thumb {
+  background: transparent;
+  /* 圆角细条 + 透明边框留白，像悬浮的小滑块 */
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+/* 悬停该列、或正在滚动该列时才显示滑块 */
+.column:hover .col-body::-webkit-scrollbar-thumb,
+.col-body.scrolling::-webkit-scrollbar-thumb {
+  background: rgba(150, 158, 170, 0.55);
+  background-clip: content-box;
+}
+.column:hover .col-body::-webkit-scrollbar-thumb:hover,
+.col-body.scrolling::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 130, 145, 0.85);
+  background-clip: content-box;
+}
+.col-body::-webkit-scrollbar-corner {
+  background: transparent;
 }
 .drag-item {
   cursor: grab;

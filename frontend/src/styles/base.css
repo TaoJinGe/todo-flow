@@ -136,7 +136,7 @@ ul {
 
 .scroll {
   overflow: auto;
-  scrollbar-width: thin;
+  /* 不要设置 scrollbar-width：一旦设置，Chromium 会忽略下面的 ::-webkit-scrollbar 自定义样式 */
 }
 
 ::-webkit-scrollbar {

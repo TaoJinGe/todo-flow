@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.27](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.27) | 2026-12-11 | 列滚动条默认隐藏、悬停显示并现代化 |
 | [v0.2.26](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.26) | 2026-12-11 | 清空本列、删除失败不再静默 |
 | [v0.2.25](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.25) | 2026-12-11 | 右键删列、列宽固定、列内滚动 |
 | [v0.2.24](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.24) | 2026-12-11 | 导入按看板列分列、去掉列头折叠箭头 |

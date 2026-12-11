@@ -544,3 +544,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 修复：`BoardView.removeSection`/`clearSection` 全部 try/catch + `ui.toast(errorText(error))`。
 - 新增 `ListStore.ClearTasks` → `ListService.ClearTasks`：事务内软删清单内全部任务（进回收站），清单保留；列菜单新增「清空本列」。
 - 教训：凡是后端会拒绝的操作（收集箱、内置项），前端必须回显错误，否则用户只会看到「没反应」。
+## 47. 列滚动条悬停显示（2026-12-12，v0.2.27）
+
+- 现象：想看列内滚动条却始终是带箭头的原生样式，且常驻。
+- 根因：`base.css` 的 `.scroll { scrollbar-width: thin }` —— 一旦设置标准属性，Chromium 会**忽略** `::-webkit-scrollbar` 自定义样式。
+- 修复：移除该属性；`board-column.css` 里 `.col-body` 用 `scrollbar-gutter: stable` 预留槽位，滑块默认透明，`.column:hover` / `.col-body.scrolling` 时才显示（`BoardColumn` 在 wheel/scroll 时加 900ms 的 `scrolling` 类）。
+- 验证提示：截图是物理像素，`devicePixelRatio` 为 1.25，裁剪坐标要乘 1.25 才对准元素。
