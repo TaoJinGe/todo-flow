@@ -201,20 +201,22 @@ function onColumnDrop(event: DragEvent) {
       </button>
     </header>
     <div v-show="!props.collapsed" class="col-body scroll">
-      <div v-if="adding" class="quick-add">
-        <input
-          ref="inputRef"
-          v-model="draft"
-          type="text"
-          :placeholder="t('task.titlePlaceholder')"
-          @keydown.enter.prevent="submit"
-          @keydown.esc="adding = false"
-          @blur="submit"
-        />
+      <div class="add-block">
+        <div v-if="adding" class="quick-add">
+          <input
+            ref="inputRef"
+            v-model="draft"
+            type="text"
+            :placeholder="t('task.titlePlaceholder')"
+            @keydown.enter.prevent="submit"
+            @keydown.esc="adding = false"
+            @blur="submit"
+          />
+        </div>
+        <button v-else type="button" class="add-row" @click="beginAdd">
+          <AppIcon name="plus" :size="14" /> {{ t("board.addTask") }}
+        </button>
       </div>
-      <button v-else type="button" class="add-row" @click="beginAdd">
-        <AppIcon name="plus" :size="14" /> {{ t("board.addTask") }}
-      </button>
       <div
         v-for="task in activeTasks"
         :key="task.id"

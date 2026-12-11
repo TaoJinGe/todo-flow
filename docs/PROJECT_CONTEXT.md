@@ -481,3 +481,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - `NotesEditor` 去掉编辑/预览双标签，改为无边框 `textarea.notes-input`，随内容长高（max 420px），500ms 防抖 + 失焦落盘。
 - 新增 `composables/useTaskDrag.ts` 单例拖拽状态；`SubtaskList` 行可拖，`TaskCard` 可作落点；`BoardView.dropOnCard` 设 `parentId` + `listId`，`dropTo` 在 `parentId` 非空时额外清空（拖出即独立）。
 - 修复 `BoardColumn` 丢失的 `@dragstart`/`draggable`（卡片此前根本拖不动），新增 `dragEnd` 收尾。
+## 36. 列内分割线（2026-12-11，v0.2.16）
+
+- `BoardColumn` 把「添加任务」条/输入框包进 `.add-block`（纵向 flex + `border-bottom`），任务列表与添加区之间有一条可见分割线。
+- 空列 `.column.empty` 底色是 `#f7f7f7`，与 `.add-row` 的 `#fafafa` 太接近，因此 `.column.empty .add-block { border-bottom-color: var(--border-strong) }`（实测 `rgb(217,217,217)`）。
+- `.add-row` 描边由 `color-mix(...65%)` 提升为完整 `--border`。
+- 回归：包容器后按钮退化为按内容宽度，靠 `.add-block { display:flex; flex-direction:column }` 恢复 266px（实测条/卡片/容器 `x=68 w=266`）。

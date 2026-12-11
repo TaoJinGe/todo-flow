@@ -14,6 +14,10 @@
   border-radius: 10px;
   padding-bottom: 8px;
 }
+/* 空列底色本身是浅灰，分割线用更深一档才看得清 */
+.column.empty .add-block {
+  border-bottom-color: var(--border-strong);
+}
 .column.empty .col-head {
   padding-left: 10px;
 }
@@ -104,6 +108,14 @@
   text-align: center;
   margin: 10px 0;
 }
+/* 添加任务与下方任务区之间必须有可见分割：上块自带下边线，空列底色上也不再糊成一片 */
+.add-block {
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
 /* 添加任务固定在列体第一行，与滴答清单一致 */
 .add-row {
   display: flex;
@@ -114,7 +126,7 @@
   padding: 7px 9px;
   border-radius: 8px;
   background: var(--bg-subtle);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 65%, transparent);
+  box-shadow: inset 0 0 0 1px var(--border);
   order: -1;
 }
 .add-row:hover {
