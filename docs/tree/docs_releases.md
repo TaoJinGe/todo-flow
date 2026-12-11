@@ -138,3 +138,8 @@ docs/releases/v0.2.21/README.en.md —— v0.2.21 English release notes (publish
 docs/releases/v0.2.21/README.es.md —— v0.2.21 notas de versión en español (publicadas)
 docs/releases/v0.2.21/README.zh-TW.md —— v0.2.21 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.21/README.ja.md —— v0.2.21 日本語リリースノート（公開済み）
+docs/releases/v0.2.22/README.md —— v0.2.22 简体中文发布说明：添加条间距（已发布）
+docs/releases/v0.2.22/README.en.md —— v0.2.22 English release notes (published)
+docs/releases/v0.2.22/README.es.md —— v0.2.22 notas de versión en español (publicadas)
+docs/releases/v0.2.22/README.zh-TW.md —— v0.2.22 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.22/README.ja.md —— v0.2.22 日本語リリースノート（公開済み）

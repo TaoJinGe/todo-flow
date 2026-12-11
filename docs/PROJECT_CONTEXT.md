@@ -515,3 +515,6 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - `SubtaskList` 把「添加任务」条挪到待办行之前（模板顺序调换，`margin-bottom` 替代 `margin-top`）。
 - `NotesEditor` 高度上限 420 → 320px，`overflow: hidden` → `overflow-y: auto`，并加 `word-break: break-word`，超长内容内部滚动。
 - `TaskDetail` 给 `.due-row :deep(.due)` 加描边胶囊样式，无日期时显示「设置日期」，仍复用同一个 `DatePickerPopover`。
+## 42. 添加条与正文间距（2026-12-11，v0.2.22）
+
+- `.add-line` 改 `margin: 12px 0 4px`，正文底到添加条的实测间距 8px → 20px。

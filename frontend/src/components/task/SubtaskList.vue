@@ -170,7 +170,8 @@ async function onDrop() {
   gap: 6px;
   padding: 7px 9px;
   border-radius: 8px;
-  margin-bottom: 4px;
+  /* 与正文拉开一点距离，别占正文的视觉空间 */
+  margin: 12px 0 4px;
   font-size: 12px;
   color: var(--text-secondary);
   background: var(--bg-sidebar);
