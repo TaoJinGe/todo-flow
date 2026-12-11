@@ -576,3 +576,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 行模型：`bodyDoc.parseBody` 改为**按换行符切行**，每行一个文字块；`serializeBody` 每块一行、裁掉末尾空行。
 - 交互：`.notes-input` 的 `keydown.enter` → 新建空行并聚焦；空行 `backspace` → 删行并把焦点移到上一行末尾。
 - 教训：全局表单样式里的 `:focus` 很容易在"无边框输入区"上翻车，做只读样式时必须连 `:focus` 一起重置。
+## 52. 空列被挤窄（.empty 类冲突，2026-12-12，v0.2.32）
+
+- 现象：看板横向溢出时，没有任务的列被压到 ~110px。
+- 根因：`BoardColumn` 的空列带 `empty` 类，而 `board-view.css` 有一条通用 `.empty { flex: 1 }`（给整块看板空态占位用）。类选择器不区分元素，空列因此从 `flex: 0 0 auto` 变成可伸缩，溢出时被平分剩余空间。
+- 修复：空态占位改名 `.board-empty`，并加 `.column.empty { flex: 0 0 auto }` 兜底。
+- 教训：全局/页面级 CSS 里不要用 `.empty`、`.active`、`.dragging` 这种泛类名，容易跨组件误命中；要么加作用域前缀，要么起具体名字。

@@ -49,7 +49,8 @@
 .group-input:focus {
   box-shadow: none;
 }
-.empty {
+/* 空看板占位：类名要足够具体，别再用 .empty —— 看板列的 empty 修饰类会误命中这边 */
+.board-empty {
   flex: 1;
 }
 

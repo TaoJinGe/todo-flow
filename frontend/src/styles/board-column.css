@@ -249,3 +249,9 @@
 .rename-input:focus {
   box-shadow: none;
 }
+
+/* 空列也必须与其它列同宽：显式挡住任何 "空状态" 通用规则 */
+.column.empty {
+  flex: 0 0 auto;
+  width: auto;
+}

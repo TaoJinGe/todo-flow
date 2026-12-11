@@ -455,7 +455,7 @@ async function onColumnDrop(targetKey: string, side: "before" | "after" = "befor
           <span>{{ t("board.addGroup") }}</span>
         </button>
       </div>
-      <div v-if="visibleColumns.length === 0" class="empty">
+      <div v-if="visibleColumns.length === 0" class="board-empty">
         <EmptyState :title="t('task.noTasks')" :hint="t('task.noTasksHint')" />
       </div>
     </div>
