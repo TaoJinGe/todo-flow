@@ -113,3 +113,8 @@ docs/releases/v0.2.16/README.en.md —— v0.2.16 English release notes (publish
 docs/releases/v0.2.16/README.es.md —— v0.2.16 notas de versión en español (publicadas)
 docs/releases/v0.2.16/README.zh-TW.md —— v0.2.16 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.16/README.ja.md —— v0.2.16 日本語リリースノート（公開済み）
+docs/releases/v0.2.17/README.md —— v0.2.17 简体中文发布说明：撤销分割线，改为色差分隔（已发布）
+docs/releases/v0.2.17/README.en.md —— v0.2.17 English release notes (published)
+docs/releases/v0.2.17/README.es.md —— v0.2.17 notas de versión en español (publicadas)
+docs/releases/v0.2.17/README.zh-TW.md —— v0.2.17 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.17/README.ja.md —— v0.2.17 日本語リリースノート（公開済み）

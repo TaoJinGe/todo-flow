@@ -487,3 +487,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 空列 `.column.empty` 底色是 `#f7f7f7`，与 `.add-row` 的 `#fafafa` 太接近，因此 `.column.empty .add-block { border-bottom-color: var(--border-strong) }`（实测 `rgb(217,217,217)`）。
 - `.add-row` 描边由 `color-mix(...65%)` 提升为完整 `--border`。
 - 回归：包容器后按钮退化为按内容宽度，靠 `.add-block { display:flex; flex-direction:column }` 恢复 266px（实测条/卡片/容器 `x=68 w=266`）。
+## 37. 撤销列内分割线（2026-12-11，v0.2.17）
+
+- 上一版（v0.2.16）把空列整列铺 `#f7f7f7` 并在添加区下方画 1px 线，属于理解偏差：需求是「添加条自身浅灰、下方纯白」的色差分隔。
+- 现在的做法：`.column.empty` 不再有任何背景；`.add-block` 无边框；`.add-row` 用 `var(--bg-sidebar)` 无描边填充。
+- 实测：列背景 `rgba(0,0,0,0)`、`.add-block` 边框 `0px`、添加条 `rgb(247,247,247)` + `box-shadow:none`、页面 `rgb(255,255,255)`。
+- 教训：把中文注释写进 CSS 时用 `edit`/`write` 工具，别用 PowerShell 字符串过滤（会截断注释头，产生 `Unexpected '/'` 构建错误）。
