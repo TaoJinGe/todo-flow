@@ -131,8 +131,8 @@ func (e *Exporter) ToCSV(path string) (int, error) {
 			t.Title,                // Title
 			kind,                   // Kind
 			strings.Join(tagNames, ","),
-			t.Notes,        // Content
-			checked,        // Is Check list
+			t.Notes, // Content
+			checked, // Is Check list
 			tickTickStamp(t.StartDate, t.StartTime, t.AllDay),
 			tickTickStamp(t.DueDate, t.DueTime, t.AllDay),
 			tickTickReminder(data.Reminders, t.ID),

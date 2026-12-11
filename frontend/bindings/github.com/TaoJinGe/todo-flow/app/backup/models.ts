@@ -16,6 +16,7 @@ export interface BackupFile {
  */
 export interface ImportResult {
     "lists": number;
+    "sections": number;
     "tags": number;
     "tasks": number;
     "habits": number;
