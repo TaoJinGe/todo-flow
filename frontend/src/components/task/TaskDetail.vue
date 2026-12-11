@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 极简任务详情：标题 + 日期 + 正文 + 子任务；提醒/附件/清单等收进「更多选项」。
+// 极简任务详情：标题 + 日期 + 正文 + 正文里的可勾选待办行。
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useTasksStore } from "../../stores/tasks";
@@ -7,12 +7,9 @@ import { useSettingsStore } from "../../stores/settings";
 import { useUiStore } from "../../stores/ui";
 import { taskInput } from "../../utils/inputs";
 import DetailTitle from "./DetailTitle.vue";
-import DetailSchedule from "./DetailSchedule.vue";
 import DueDateChip from "./DueDateChip.vue";
 import SubtaskList from "./SubtaskList.vue";
 import NotesEditor from "./NotesEditor.vue";
-import ReminderList from "./ReminderList.vue";
-import AttachmentList from "./AttachmentList.vue";
 import AppIcon from "../common/AppIcon.vue";
 
 const tasks = useTasksStore();
@@ -21,7 +18,6 @@ const ui = useUiStore();
 const { t } = useI18n();
 
 const menuOpen = ref(false);
-const moreOpen = ref(false);
 const detail = computed(() => tasks.detail);
 
 async function remove() {
@@ -86,17 +82,8 @@ async function togglePin() {
         <DueDateChip :task="detail.task" prominent with-icon />
       </div>
       <NotesEditor :task="detail.task" />
+      <!-- 正文里的待办行：缩进、可勾选，看起来像同一篇文档的一部分 -->
       <SubtaskList :parent="detail.task" :subtasks="detail.subtasks ?? []" />
-
-      <button type="button" class="more-toggle" @click="moreOpen = !moreOpen">
-        <AppIcon :name="moreOpen ? 'chevronDown' : 'chevronRight'" :size="12" />
-        <span>{{ t("common.more") }}</span>
-      </button>
-      <div v-if="moreOpen" class="more-body">
-        <ReminderList :task="detail.task" :reminders="detail.reminders ?? []" />
-        <AttachmentList :task="detail.task" :attachments="detail.attachments ?? []" />
-        <DetailSchedule :task="detail.task" />
-      </div>
     </div>
   </div>
   <div v-else class="placeholder">
@@ -160,32 +147,12 @@ async function togglePin() {
   padding: 2px 18px 28px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   overflow-y: auto;
 }
 .due-row {
   display: flex;
   align-items: center;
-}
-.more-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  align-self: flex-start;
-  font-size: 12px;
-  color: var(--text-muted);
-  padding: 4px 0;
-  margin-top: 6px;
-}
-.more-toggle:hover {
-  color: var(--text-secondary);
-}
-.more-body {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-top: 4px;
-  border-top: 1px solid var(--border);
 }
 .placeholder {
   height: 100%;

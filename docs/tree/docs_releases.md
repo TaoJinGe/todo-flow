@@ -123,3 +123,8 @@ docs/releases/v0.2.18/README.en.md —— v0.2.18 English release notes (publish
 docs/releases/v0.2.18/README.es.md —— v0.2.18 notas de versión en español (publicadas)
 docs/releases/v0.2.18/README.zh-TW.md —— v0.2.18 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.18/README.ja.md —— v0.2.18 日本語リリースノート（公開済み）
+docs/releases/v0.2.19/README.md —— v0.2.19 简体中文发布说明：详情极简化与代码清理（已发布）
+docs/releases/v0.2.19/README.en.md —— v0.2.19 English release notes (published)
+docs/releases/v0.2.19/README.es.md —— v0.2.19 notas de versión en español (publicadas)
+docs/releases/v0.2.19/README.zh-TW.md —— v0.2.19 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.19/README.ja.md —— v0.2.19 日本語リリースノート（公開済み）

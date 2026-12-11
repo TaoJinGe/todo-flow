@@ -498,3 +498,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 根因：`.rename-input` 与 `.group-input` 都没有 `type="text"`，而 base.css 的输入框基础样式用的是 `input[type="text"]` 等属性选择器，于是两者都落到浏览器默认样式（`inset` 粗边框 + `outline: auto`），改名框因此又小又黑。
 - 修复：两处模板补 `type="text"`；`.rename-input` 改为 `flex:1; min-width:0; height:30px; padding:0 9px; border-radius:8px; font-size:12px`，与 `.group-input` 一致；`:focus` 只保留边框变色。
 - 实测两者计算样式完全一致（高 30、内距 0 9px、圆角 8、字号 12、白底、0.8px solid、聚焦 accent、无 box-shadow、无 outline）。
+## 39. 详情正文化 + 死代码清理（2026-12-11，v0.2.19）
+
+- `TaskDetail` 去掉「更多」折叠区，body 只剩 `title-block / due-row / notes-input / checklist` 四段。
+- `SubtaskList` 重写为正文里的待办行（缩进、勾选、可拖、末尾内联新增），不再有独立区块标题。
+- 删除零引用组件：`ReminderList.vue`、`AttachmentList.vue`、`DetailSchedule.vue`、`TagPicker.vue`、`TimePickerPopover.vue`。
+- 全量扫描结论：`views/` 无孤立文件；`components/` 仅上述 5 个组件无引用（已删）。提醒/附件/标签/四象限的后端接口与数据结构保留（同步与数据迁移依赖），因此 store 与 platform 的同名方法暂未删除。

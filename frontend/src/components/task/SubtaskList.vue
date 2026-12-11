@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 子任务列表：拖拽既可以把外部任务拖进来变成子任务，也可以把子任务拖出去变成独立任务。
+// 正文里的待办行：缩进显示、可勾选、可拖拽；末尾一行「添加待办」直接输入，回车即可新增。
 import { computed, nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
@@ -56,7 +56,6 @@ function onDragStart(subtask: Task, event: DragEvent) {
   drag.start({ id: subtask.id, parentId: props.parent.id, title: subtask.title });
 }
 
-// 从别处拖到「子任务」区域：挂到当前任务下面
 async function onDrop() {
   dropActive.value = false;
   const item = drag.dragging.value;
@@ -68,92 +67,75 @@ async function onDrop() {
 </script>
 
 <template>
-  <section class="subtasks" :class="{ 'drop-active': dropActive }" @dragover.prevent="dropActive = true" @dragleave="dropActive = false" @drop.prevent="onDrop">
-    <header class="head">
-      <span class="label">{{ t("task.subtasks") }}</span>
-      <span v-if="subtasks.length" class="progress">{{ done }}/{{ subtasks.length }}</span>
-      <button type="button" class="add" @click="beginAdd">
-        <AppIcon name="plus" :size="14" /> {{ t("task.addSubtask") }}
-      </button>
-    </header>
+  <div
+    class="checklist"
+    :class="{ 'drop-active': dropActive }"
+    @dragover.prevent="dropActive = true"
+    @dragleave="dropActive = false"
+    @drop.prevent="onDrop"
+  >
     <div
       v-for="subtask in subtasks"
       :key="subtask.id"
-      class="item"
+      class="line"
       draggable="true"
       @dragstart="onDragStart(subtask, $event)"
       @dragend="drag.end()"
     >
       <TaskCheckbox :done="subtask.status === 'done'" @toggle="toggle(subtask)" />
-      <button type="button" class="title" @click="tasks.select(subtask.id)">
-        {{ subtask.title }}
-      </button>
+      <button type="button" class="text" @click="tasks.select(subtask.id)">{{ subtask.title }}</button>
       <button type="button" class="remove" :title="t('common.delete')" @click="remove(subtask)">
         <AppIcon name="x" :size="13" />
       </button>
     </div>
-    <div v-if="adding" class="item">
-      <span class="dot-placeholder" />
+
+    <div v-if="adding" class="line">
+      <span class="box-placeholder" />
       <input
         ref="inputRef"
         v-model="draft"
         type="text"
+        class="line-input"
         :placeholder="t('task.subtaskPlaceholder')"
         @keydown.enter.prevent="add"
         @keydown.esc="adding = false"
         @blur="add"
       />
     </div>
-  </section>
+    <button v-else type="button" class="add-line" @click="beginAdd">
+      <AppIcon name="plus" :size="13" />
+      <span>{{ t("task.addSubtask") }}</span>
+      <span v-if="subtasks.length" class="progress">{{ done }}/{{ subtasks.length }}</span>
+    </button>
+  </div>
 </template>
 
 <style scoped>
-.subtasks {
+/* 缩进对齐正文，视觉上就是正文里的一串待办行 */
+.checklist {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
+  padding-left: 2px;
   border-radius: 8px;
-  transition: background-color 0.12s ease;
 }
-.subtasks.drop-active {
+.checklist.drop-active {
   background: var(--bg-active);
   outline: 1px dashed var(--accent);
   outline-offset: 3px;
 }
-.head {
+.line {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 2px;
-}
-.label {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-.progress {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-.add {
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--text-muted);
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-.item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 2px;
+  padding: 3px 4px;
   border-radius: 6px;
   cursor: grab;
 }
-.item:hover {
+.line:hover {
   background: var(--bg-hover);
 }
-.title {
+.text {
   flex: 1;
   text-align: left;
   font-size: 13px;
@@ -166,11 +148,36 @@ async function onDrop() {
   opacity: 0;
   cursor: pointer;
 }
-.item:hover .remove {
+.line:hover .remove {
   opacity: 1;
 }
-.dot-placeholder {
+.box-placeholder {
   width: 18px;
   flex: none;
+}
+.line-input {
+  flex: 1;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.add-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: left;
+}
+.add-line:hover {
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+}
+.progress {
+  margin-left: auto;
+  font-size: 11px;
 }
 </style>
