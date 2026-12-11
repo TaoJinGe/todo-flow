@@ -570,3 +570,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 新增「隐藏本列」：任意清单列可隐藏，不删数据。
 - 隐藏状态存 `localStorage["tf.hiddenColumns"]`（纯视图偏好，不写库、不同步）；看板末尾出现「已隐藏 N 列，点这里恢复」。
 - 教训：`settings.set` 只接受 schema 内已知键，未知键会返回「未知设置项」而被静默吞掉——纯前端偏好别硬塞进 settings，用 localStorage。
+## 51. 正文去边框与按行模型（2026-12-12，v0.2.31）
+
+- 边框根因：`base.css` 的 `textarea:focus` 加了 `border-color` + 3px `box-shadow`，正文与子任务标题只设了 `border: none`，聚焦光圈还在。现在两处都写 `:focus { border:none; outline:none; box-shadow:none; background:transparent }`。
+- 行模型：`bodyDoc.parseBody` 改为**按换行符切行**，每行一个文字块；`serializeBody` 每块一行、裁掉末尾空行。
+- 交互：`.notes-input` 的 `keydown.enter` → 新建空行并聚焦；空行 `backspace` → 删行并把焦点移到上一行末尾。
+- 教训：全局表单样式里的 `:focus` 很容易在"无边框输入区"上翻车，做只读样式时必须连 `:focus` 一起重置。

@@ -6,7 +6,7 @@ import { useI18n } from "vue-i18n";
 import type { Task } from "../../types";
 import { taskInput } from "../../utils/inputs";
 import { useTasksStore } from "../../stores/tasks";
-import { parseBody, serializeBody, type BodyBlock } from "../../utils/bodyDoc";
+import { nextBlockId, parseBody, serializeBody, type BodyBlock } from "../../utils/bodyDoc";
 import AppIcon from "../common/AppIcon.vue";
 
 const props = defineProps<{ task: Task; subtasks: Task[] }>();
@@ -124,6 +124,32 @@ async function focusTextAfter(index: number) {
   textRefs.value[id]?.focus();
 }
 
+/** 回车：在当前行之后新建一行纯文字，并把光标移过去（自动换行不算新行） */
+async function newLineAfter(index: number) {
+  const next = blocks.value.slice();
+  next.splice(index + 1, 0, { kind: "text", id: nextBlockId(), text: "" });
+  blocks.value = next;
+  saveNotes();
+  await nextTick();
+  const created = next[index + 1];
+  if (created?.kind === "text") textRefs.value[created.id]?.focus();
+}
+
+/** 空行退格：删掉这一行，焦点回到上一行末尾 */
+async function removeLineAt(index: number) {
+  if (blocks.value.length <= 1) return;
+  const next = blocks.value.slice();
+  next.splice(index, 1);
+  blocks.value = next;
+  saveNotes();
+  await nextTick();
+  const prev = next[Math.max(index - 1, 0)];
+  if (prev?.kind === "text") {
+    const el = textRefs.value[prev.id];
+    el?.focus();
+    el?.setSelectionRange(el.value.length, el.value.length);
+  }
+}
 function onTextInput(block: Extract<BodyBlock, { kind: "text" }>, event: Event) {
   block.text = (event.target as HTMLTextAreaElement).value;
   autosize(event.target as HTMLTextAreaElement);
@@ -189,6 +215,8 @@ async function removeSubtask(subtask: Task) {
             :placeholder="index === 0 ? t('task.notesPlaceholder') : ''"
             @input="onTextInput(block, $event)"
             @focus="autosize($event.target as HTMLTextAreaElement)"
+            @keydown.enter.exact.prevent="newLineAfter(index)"
+            @keydown.backspace="block.text || removeLineAt(index)"
           />
         </div>
       </template>
@@ -248,15 +276,25 @@ async function removeSubtask(subtask: Task) {
 .notes-input {
   display: block;
   width: 100%;
+  /* 纯打字区：不要边框、背景和聚焦光圈 */
   border: none;
+  border-radius: 0;
   background: transparent;
+  box-shadow: none;
   font-size: 13px;
   line-height: 1.65;
   color: var(--text);
   padding: 0;
+  margin: 0;
   resize: none;
   overflow: hidden;
   word-break: break-word;
+}
+.notes-input:focus {
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
 }
 .task-row {
   flex: 1;
@@ -276,11 +314,20 @@ async function removeSubtask(subtask: Task) {
   flex: 1;
   min-width: 0;
   border: none;
+  border-radius: 0;
   background: transparent;
+  box-shadow: none;
   font-size: 13px;
   line-height: 1.65;
   color: var(--text);
   padding: 0;
+  margin: 0;
+}
+.task-title:focus {
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
 }
 .task-title.done {
   color: var(--text-muted);

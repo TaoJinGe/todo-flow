@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.31](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.31) | 2026-12-12 | 正文去边框、回车切行 |
 | [v0.2.30](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.30) | 2026-12-12 | 收集箱可删（清空并隐藏）、列可隐藏与恢复 |
 | [v0.2.29](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.29) | 2026-12-11 | 看板列拖拽排序（含吸附落点） |
 | [v0.2.28](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.28) | 2026-12-11 | 浮窗标题自适应、正文混排子任务 |
