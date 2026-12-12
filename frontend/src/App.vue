@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useUiStore } from "./stores/ui";
+import SettingsOverlay from "./components/settings/SettingsOverlay.vue";
 import { useTasksStore } from "./stores/tasks";
 import { useSettingsStore, errorText } from "./stores/settings";
 import { useSyncStore } from "./stores/sync";
@@ -63,7 +64,8 @@ const pageTitle = computed(() => {
 <template>
   <div v-if="!ready" class="boot" />
   <WebLoginView v-else-if="showLogin" />
-  <div v-else class="app" :style="layoutStyle">
+  <SettingsOverlay v-if="ui.settingsOpen" />
+<div v-else class="app" :style="layoutStyle">
     <SidebarRail />
     <main class="main">
       <TopBar :title="pageTitle" />

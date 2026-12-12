@@ -32,7 +32,7 @@ export const useSettingsStore = defineStore("settings", {
       return state.values["appearance.density"] || "normal";
     },
     boardColumnWidth(state): number {
-      return Number(state.values["appearance.boardColumnWidth"] || "282") || 282;
+      return Number(state.values["appearance.boardColumnWidth"] || "320") || 320;
     },
     cardFields(state): string[] {
       try {

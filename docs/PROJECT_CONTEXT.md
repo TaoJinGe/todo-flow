@@ -588,3 +588,10 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - `BoardView`：`columnDragKey` + `previewOrder` + `floating{left,top,width,height}`；`visibleColumns` 按 previewOrder 排序；被拖列位置渲染 `.column-slot` 占位。
 - `BoardColumn`：`.column.floating` 用 `position: fixed` + transform（scale 1.02 / rotate .6deg）+ 深阴影；标题 `pointerdown` 排除 button/input/.col-menu。
 - 落点：只与"其它列"的中点比较，`previewOrder` 实时更新，`pointerup` 时按分组方式落库。
+## 54. 列菜单单例化 + 设置悬浮窗（2026-12-12，v0.2.34）
+
+- 列菜单：从 `BoardColumn` 内部移到 `BoardColumnMenu.vue`（`Teleport to body` + `position: fixed` + 视口夹取），状态由 `BoardView` 的 `colMenu` 单例持有；`pointerdown` 捕获阶段判断外部点击即关闭，另支持 Esc。
+- 重命名：菜单在父级，故改为 `renamingColumn` 布尔 prop + `renameDone` 事件驱动列内输入框。
+- 列宽默认 282 → 320（`app/settings/schema.go` 与 `stores/settings.ts` 同步）。
+- 设置：删除 `/settings` 路由与 `views/settings/SettingsView.vue`；新增 `components/settings/SettingsPanel.vue`（复用原分区组件，section 存 ui store）与 `SettingsOverlay.vue`（遮罩 + 可拖动窗口 + ✕/Esc/点外部关闭）；`ui.openSettings()/closeSettings()`。
+- 教训：菜单/浮层类 UI 一律 Teleport + fixed，别留在会被 `overflow` 裁切的容器里。

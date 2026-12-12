@@ -42,6 +42,8 @@ export const useUiStore = defineStore("ui", {
     detailVisible: localStorage.getItem("tf.detail") !== "false",
     detailWidth: savedNumber("tf.detailWidth", 380),
     quickAddOpen: false,
+    settingsOpen: false,
+    settingsSection: "general",
     quickAddPresetListId: "",
     quickAddPresetDate: "",
     toasts: [] as Toast[],
@@ -51,6 +53,14 @@ export const useUiStore = defineStore("ui", {
     windowHidden: false,
   }),
   actions: {
+    // 设置改成可移动的悬浮窗：任意位置都能打开，不需要路由
+    openSettings(section = "general") {
+      this.settingsSection = section;
+      this.settingsOpen = true;
+    },
+    closeSettings() {
+      this.settingsOpen = false;
+    },
     toggleSidebar() {
       this.sidebarVisible = !this.sidebarVisible;
       localStorage.setItem("tf.sidebar", String(this.sidebarVisible));

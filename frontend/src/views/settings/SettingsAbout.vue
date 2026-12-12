@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // 关于：应用与构建信息、仓库链接、许可证、第三方依赖与更新记录入口。
 import { computed, onMounted, ref } from "vue";
-import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import AppIcon from "../../components/common/AppIcon.vue";
 import type { InfoItem } from "../../components/settings/catalog";
@@ -19,7 +18,6 @@ const ISSUES = `${REPOSITORY}/issues`;
 const LICENSE = `${REPOSITORY}/blob/main/LICENSE`;
 
 const { t } = useI18n();
-const router = useRouter();
 const ui = useUiStore();
 
 const info = ref<AppInfo | null>(null);
@@ -73,7 +71,7 @@ async function open(url: string) {
 }
 
 function openUpdates() {
-  router.push("/settings/update");
+  ui.openSettings("update");
 }
 </script>
 

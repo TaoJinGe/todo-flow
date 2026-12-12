@@ -12,6 +12,7 @@ import { listInput, taskInput, taskQuery } from "../../utils/inputs";
 import { addDays, todayString } from "../../utils/date";
 import { useTaskDrag } from "../../composables/useTaskDrag";
 import BoardColumn from "./BoardColumn.vue";
+import BoardColumnMenu from "./BoardColumnMenu.vue";
 import EmptyState from "../common/EmptyState.vue";
 import AppIcon from "../common/AppIcon.vue";
 
@@ -382,6 +383,32 @@ const visibleColumns = computed(() => {
 
 /* ---------- 列拖拽（指针实现：整列浮起跟手，其余列实时让位） ---------- */
 
+// 列菜单：全局只有一个，Teleport 到 body 并按视口夹取位置
+const colMenu = ref<{ key: string; x: number; y: number } | null>(null);
+const renamingKey = ref("");
+
+function openColumnMenu(key: string, event: MouseEvent) {
+  const rect = (event.currentTarget as HTMLElement | null)?.getBoundingClientRect();
+  const x = event.clientX || (rect ? rect.left : 0);
+  const y = event.clientY || (rect ? rect.bottom + 4 : 0);
+  colMenu.value = { key, x, y };
+}
+
+function menuColumn() {
+  const key = colMenu.value?.key ?? "";
+  return visibleColumns.value.find((column) => column.key === key);
+}
+
+function menuAction(action: "edit" | "clear" | "hide" | "remove") {
+  const key = colMenu.value?.key ?? "";
+  colMenu.value = null;
+  if (!key) return;
+  if (action === "edit") renamingKey.value = key;
+  else if (action === "clear") void clearSection(key);
+  else if (action === "hide") void hideList(key);
+  else void removeSection(key);
+}
+
 const previewOrder = ref<string[]>([]);
 const floating = ref<{ key: string; left: number; top: number; width: number; height: number } | null>(null);
 let dragOffset = { x: 0, y: 0 };
@@ -479,12 +506,27 @@ async function endColumnDrag() {
           @remove-section="removeSection"
           @clear-section="clearSection"
           @hide-column="hideList"
+          @request-menu="openColumnMenu"
+          :renaming-column="renamingKey === column.key"
+          @rename-done="renamingKey = ''"
           @add-task="(title) => addTo(column.key, title)"
           @toggle="toggle"
           @select="tasks.select($event)"
         />
       </template>
       <!-- 跟在最后一列后面：按清单分组时新建一列清单，按分组时新建一个分组 -->
+      <BoardColumnMenu
+        v-if="colMenu"
+        :x="colMenu.x"
+        :y="colMenu.y"
+        :list-mode="groupBy === 'list'"
+        :is-inbox="colMenu.key === 'inbox'"
+        @edit="menuAction('edit')"
+        @clear="menuAction('clear')"
+        @hide="menuAction('hide')"
+        @remove="menuAction('remove')"
+        @close="colMenu = null"
+      />
       <button v-if="hiddenLists.length" type="button" class="restore-columns" @click="unhideLists">
         <AppIcon name="refresh" :size="14" />
         <span>{{ t("board.restoreColumns", { count: hiddenLists.length }) }}</span>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TaskGroup } from "../../types";
 import TaskCard from "../task/TaskCard.vue";
@@ -16,9 +16,10 @@ const props = withDefaults(
     sectionMode?: boolean;
     listMode?: boolean;
     floating?: { left: number; top: number; width: number; height: number } | null;
+    renamingColumn?: boolean;
     children?: Record<string, import("../../types").Task[]>;
   }>(),
-  { showCount: true, showCompleted: false, draggableColumn: false, collapsed: false, sectionMode: false, listMode: false, floating: null },
+  { showCount: true, showCompleted: false, draggableColumn: false, collapsed: false, sectionMode: false, listMode: false, floating: null, renamingColumn: false },
 );
 const emit = defineEmits<{
   dragStart: [taskId: string];
@@ -34,6 +35,8 @@ const emit = defineEmits<{
   removeSection: [id: string];
   clearSection: [id: string];
   hideColumn: [id: string];
+  requestMenu: [key: string, event: MouseEvent];
+  renameDone: [];
 }>();
 
 const { t } = useI18n();
@@ -41,46 +44,40 @@ const adding = ref(false);
 const draft = ref("");
 const inputRef = ref<HTMLInputElement | null>(null);
 const dropActive = ref(false);
-const menuOpen = ref(false);
 const renaming = ref(false);
 const nameDraft = ref("");
 
 // 只有真实分组（非系统分组）才允许改名
 const canRename = computed(() => (props.sectionMode || props.listMode) && props.column.key !== "ungrouped");
 
-async function beginRename() {
+// 菜单由看板统一渲染：既不会被列容器裁切，也不会同时冒出多个
+function requestMenu(event: MouseEvent) {
   if (!canRename.value) return;
-  menuOpen.value = false;
-  renaming.value = true;
-  nameDraft.value = props.column.label;
-  await nextTick();
-  (document.querySelector(`[data-rename="${props.column.key}"]`) as HTMLInputElement | null)?.focus();
+  emit("requestMenu", props.column.key, event);
 }
+
+// 父级菜单点「编辑」后，把这一列切进重命名态
+watch(
+  () => props.renamingColumn,
+  async (active) => {
+    if (!active || !canRename.value) return;
+    renaming.value = true;
+    nameDraft.value = props.column.label;
+    await nextTick();
+    (document.querySelector(`[data-rename="${props.column.key}"]`) as HTMLInputElement | null)?.focus();
+  },
+);
 
 function submitRename() {
   const name = nameDraft.value.trim();
   renaming.value = false;
+  emit("renameDone");
   if (name && name !== props.column.label) emit("renameSection", props.column.key, name);
 }
 
-function openMenuAt() {
-  if (!canRename.value) return;
-  menuOpen.value = true;
-}
-
-function remove() {
-  menuOpen.value = false;
-  emit("removeSection", props.column.key);
-}
-
-function hide() {
-  menuOpen.value = false;
-  emit("hideColumn", props.column.key);
-}
-
-function clear() {
-  menuOpen.value = false;
-  emit("clearSection", props.column.key);
+function cancelRename() {
+  renaming.value = false;
+  emit("renameDone");
 }
 
 const label = computed(() => {
@@ -198,7 +195,7 @@ function onDragStart(event: DragEvent, taskId: string) {
       class="col-head"
       :class="{ draggable: draggableColumn }"
       @pointerdown="onColumnPointerDown"
-      @contextmenu.prevent.stop="openMenuAt"
+      @contextmenu.prevent.stop="requestMenu"
       @dragover.prevent
     >
       <input
@@ -208,7 +205,7 @@ function onDragStart(event: DragEvent, taskId: string) {
         type="text"
         class="rename-input"
         @keydown.enter.prevent="submitRename"
-        @keydown.esc="renaming = false"
+        @keydown.esc="cancelRename"
         @blur="submitRename"
       />
       <span
@@ -216,7 +213,7 @@ function onDragStart(event: DragEvent, taskId: string) {
         class="name"
         :class="{ editable: canRename }"
         :title="canRename ? t('common.edit') : undefined"
-        @click.stop="beginRename"
+        @click.stop="requestMenu"
       >{{ label }}</span>
       <span v-if="!props.collapsed && showCount" class="count">{{ activeTasks.length }}</span>
       <div
@@ -224,17 +221,9 @@ function onDragStart(event: DragEvent, taskId: string) {
         class="col-menu-wrap"
         @click.stop
       >
-        <button type="button" class="more" :title="t('common.more')" @click="menuOpen = !menuOpen">
+        <button type="button" class="more" :title="t('common.more')" @click="requestMenu">
           <AppIcon name="more" :size="15" />
         </button>
-        <div v-if="menuOpen" class="col-menu">
-          <button type="button" @click="beginRename">{{ t("common.edit") }}</button>
-          <button v-if="listMode" type="button" @click="clear">{{ t("board.clearList") }}</button>
-          <button v-if="listMode" type="button" @click="hide">{{ t("board.hideList") }}</button>
-          <button type="button" class="danger" @click="remove">
-            {{ listMode ? t("board.deleteList") : t("common.delete") }}
-          </button>
-        </div>
       </div>
       <button v-if="!props.collapsed" type="button" class="add" :title="t('board.addTask')" @click="beginAdd">
         <AppIcon name="plus" :size="15" />

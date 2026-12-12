@@ -5,10 +5,12 @@ import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import RailIcon from "./RailIcon.vue";
 import AppLogo from "../common/AppLogo.vue";
+import { useUiStore } from "../../stores/ui";
 
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
+const ui = useUiStore();
 
 // 最左侧图标栏：待办看板 + 其余视图入口；底部为 已完成 / 回收站 / 设置。
 // 今日与收集箱页面已移除，看板里已按清单分列展示。
@@ -23,15 +25,21 @@ const items = computed(() => [
 const bottom = computed(() => [
   { path: "/completed", icon: "completed", label: t("nav.completed") },
   { path: "/trash", icon: "trash", label: t("nav.trash") },
-  { path: "/settings/general", icon: "settings", label: t("nav.settings") },
+  { path: "__settings__", icon: "settings", label: t("nav.settings") },
 ]);
 
 function isActive(path: string) {
+  if (path === "__settings__") return ui.settingsOpen;
   if (path === "/") return route.path === "/";
   return route.path === path || route.path.startsWith(`${path}/`);
 }
 
 function go(path: string) {
+  // 设置不再是独立页面：点图标直接弹悬浮窗
+  if (path === "__settings__") {
+    ui.openSettings();
+    return;
+  }
   router.push(path);
 }
 

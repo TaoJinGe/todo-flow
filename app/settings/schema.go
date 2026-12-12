@@ -94,7 +94,7 @@ var Items = []Item{
 	s("appearance.density", "string", "normal", ScopeSynced, CategoryAppearance),
 	s("appearance.sidebarVisible", "boolean", "true", ScopeSynced, CategoryAppearance),
 	s("appearance.detailVisible", "boolean", "true", ScopeSynced, CategoryAppearance),
-	s("appearance.boardColumnWidth", "number", "282", ScopeSynced, CategoryAppearance),
+	s("appearance.boardColumnWidth", "number", "320", ScopeSynced, CategoryAppearance),
 	s("appearance.cardFields", "json", `["date","priority","tags","subtasks"]`, ScopeSynced, CategoryAppearance),
 	s("appearance.showTaskCounts", "boolean", "true", ScopeSynced, CategoryAppearance),
 	s("appearance.showCompleted", "boolean", "true", ScopeSynced, CategoryAppearance),
