@@ -43,7 +43,7 @@
 - 对应 FLOW_TREE 文件：`/docs/flow-tree/board.md`
 - 主要入口页面：`/today`、`/inbox`、`/all`、`/list/:id` 切换到看板模式。
 - 高影响提示：写 `tasks`/`task_tags`/`changes`；拖拽只在手动排序或对应分组维度下生效，会刷新 `tasks.groups` 与 `tasks.counts`。
-- 关联 FLOW_ID：BOARD_LOAD_001、BOARD_DRAG_001、BOARD_QUICK_ADD_001、BOARD_SECTION_001、BOARD_MENU_001、BOARD_PAN_001。
+- 关联 FLOW_ID：BOARD_LOAD_001、BOARD_DRAG_001、BOARD_QUICK_ADD_001、BOARD_SECTION_001、BOARD_MENU_001、BOARD_PAN_001、BOARD_EDGE_SCROLL_001。
 
 ## 设置中心
 - 功能域：13 个设置分类的读取、修改、恢复默认、搜索跳转与语言切换。

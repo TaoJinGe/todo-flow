@@ -75,3 +75,17 @@
 - 关联功能：BOARD_LOAD_001、BOARD_DRAG_001
 - 风险等级：低
 - 验证方式：在列间缝隙按下并向左拖 220px，断言 `scrollLeft` 由 0 增大并被 `scrollWidth-clientWidth` 夹住；鼠标在中部断言无 `bar-visible`，靠近底部/触发 Shift+滚轮断言有；`pointerleave` 后断言隐藏。
+## BOARD_EDGE_SCROLL_001
+- FLOW_ID：BOARD_EDGE_SCROLL_001
+- 功能名称：拖动列到看板左右边缘时自动横向滚动
+- 入口页面：看板视图（拖列进行中）
+- 触发点：列拖拽 `pointermove` 进入看板左右 80px 敏感区；`pointerup`/`Esc` 退出
+- 前端文件：`frontend/src/components/board/BoardView.vue`
+- 前端函数或事件：`moveColumnDrag()` → `updateAutoScroll()` → `startAutoScroll()`/`stopAutoScroll()`；每帧 `scrollLeft += dir * speed`，随后 `updateDropPreview()` 重算落点
+- API/后端入口：无（仅前端滚动，落库仍走 `lists.reorder` / `sections.reorder`）
+- 后端核心文件：无
+- 数据影响：滚动本身不写库；松手时按预览顺序写列排序
+- 状态变化：`.scroller.scrollLeft` 变化；`previewOrder` 随滚动实时更新；`autoScrollRaf` 帧循环启停
+- 关联功能：BOARD_DRAG_001、BOARD_PAN_001
+- 风险等级：中
+- 验证方式：把最右列拖到左边缘悬停 1.2s，断言 `scrollLeft` 由最大值降到 0、虚位变成第 1 位、松手后顺序落库；再拖到右边缘，断言松手后 600ms `scrollLeft` 不再变化。

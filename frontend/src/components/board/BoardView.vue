@@ -490,6 +490,10 @@ onBeforeUnmount(() => {
 const previewOrder = ref<string[]>([]);
 const floating = ref<{ key: string; left: number; top: number; width: number; height: number } | null>(null);
 let dragOffset = { x: 0, y: 0 };
+let autoScrollRaf = 0;
+let autoScrollDir = 0;
+let autoScrollSpeed = 0;
+let lastPointerX: number | null = null;
 
 function columnElements(): HTMLElement[] {
   return Array.from(document.querySelectorAll<HTMLElement>(".scroller .column"));
@@ -504,27 +508,80 @@ function beginColumnDrag(key: string, event: PointerEvent) {
   columnDragKey.value = key;
   previewOrder.value = visibleColumns.value.map((column) => column.key);
   floating.value = { key, left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+  lastPointerX = event.clientX;
   window.addEventListener("pointermove", moveColumnDrag);
   window.addEventListener("pointerup", endColumnDrag, { once: true });
   document.body.style.cursor = "grabbing";
 }
 
+// 拖到看板左右边缘时自动横向滚动，让远处的列也能拖到最前/最后
+function updateAutoScroll(clientX: number) {
+  const el = scroller.value;
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  const EDGE = 80;
+  const MAX = 14;
+  const MIN = 2;
+  let dir = 0;
+  let speed = 0;
+  if (clientX < rect.left + EDGE) {
+    dir = -1;
+    speed = MIN + (MAX - MIN) * Math.min(1, (rect.left + EDGE - clientX) / EDGE);
+  } else if (clientX > rect.right - EDGE) {
+    dir = 1;
+    speed = MIN + (MAX - MIN) * Math.min(1, (clientX - (rect.right - EDGE)) / EDGE);
+  }
+  autoScrollDir = dir;
+  autoScrollSpeed = speed;
+  if (dir !== 0) startAutoScroll();
+  else stopAutoScroll();
+}
+
+function startAutoScroll() {
+  if (autoScrollRaf) return;
+  const step = () => {
+    const el = scroller.value;
+    if (!el || autoScrollDir === 0) {
+      autoScrollRaf = 0;
+      return;
+    }
+    const before = el.scrollLeft;
+    el.scrollLeft = before + autoScrollDir * autoScrollSpeed;
+    if (el.scrollLeft !== before && lastPointerX !== null) {
+      // 滚动后列位置变了，落点要按新的位置重算
+      updateDropPreview(lastPointerX);
+    }
+    autoScrollRaf = requestAnimationFrame(step);
+  };
+  autoScrollRaf = requestAnimationFrame(step);
+}
+
+function stopAutoScroll() {
+  autoScrollDir = 0;
+  if (autoScrollRaf) {
+    cancelAnimationFrame(autoScrollRaf);
+    autoScrollRaf = 0;
+  }
+}
+
 function moveColumnDrag(event: PointerEvent) {
+  lastPointerX = event.clientX;
+  updateAutoScroll(event.clientX);
+  updateDropPreview(event.clientX);
+}
+
+function updateDropPreview(clientX: number) {
   if (!floating.value) return;
   floating.value = {
     ...floating.value,
-    left: event.clientX - dragOffset.x,
-    top: event.clientY - dragOffset.y,
+    left: clientX - dragOffset.x,
+    top: floating.value.top,
   };
-  // 用"其它列"的中点判断落点，被拖列本身不参与，避免抖动
   const others = columnElements().filter((el) => el.dataset.columnKey !== columnDragKey.value);
   let index = others.length;
   for (let i = 0; i < others.length; i += 1) {
     const rect = others[i].getBoundingClientRect();
-    if (event.clientX < rect.left + rect.width / 2) {
-      index = i;
-      break;
-    }
+    if (clientX < rect.left + rect.width / 2) { index = i; break; }
   }
   const order = others.map((el) => el.dataset.columnKey ?? "").filter(Boolean);
   order.splice(index, 0, columnDragKey.value);
@@ -533,6 +590,8 @@ function moveColumnDrag(event: PointerEvent) {
 }
 
 async function endColumnDrag() {
+  stopAutoScroll();
+  lastPointerX = null;
   window.removeEventListener("pointermove", moveColumnDrag);
   document.body.style.cursor = "";
   const key = columnDragKey.value;

@@ -606,3 +606,10 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 滚动条：`.scroller` 默认 thumb 透明，`.bar-visible` 才上色；触发条件为指针进入底部 56px（`onBoardPointerMove`）、正在平移（`panning`）、Shift+滚轮（`onBoardWheel`，1 秒后淡出）。
 - 注意：不要在 `.scroller` 上设置 `scrollbar-width`，否则 `::-webkit-scrollbar` 自定义失效（见 §50 的教训）。
 - 新 FLOW_ID：BOARD_PAN_001（已登记 flow-tree/board.md 与 FLOW_ROOT_MAP_desktop.md）。
+## 57. 拖列边缘自动滚动（2026-12-13，v0.2.37）
+
+- 需求：把靠后的列拖到最前时，看板要跟着指针滚，否则够不到。
+- 实现：`moveColumnDrag()` 里 `updateAutoScroll(clientX)` 计算方向与速度（边缘 80px，速度 2~14px/帧，线性）；`startAutoScroll()` 用 `requestAnimationFrame` 每帧改 `scrollLeft`，随后调用 `updateDropPreview(lastPointerX)` 重算落点，保证虚位跟着最新布局走。
+- 停止：`stopAutoScroll()` 在 `endColumnDrag()` 里调用；方向为 0 时自然停。
+- 注意：落点必须用"最后已知指针 X"重算，不能依赖 `pointermove` 事件（指针停住时不会再有事件）。
+- 新 FLOW_ID：BOARD_EDGE_SCROLL_001。
