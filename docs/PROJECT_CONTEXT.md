@@ -595,3 +595,8 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 列宽默认 282 → 320（`app/settings/schema.go` 与 `stores/settings.ts` 同步）。
 - 设置：删除 `/settings` 路由与 `views/settings/SettingsView.vue`；新增 `components/settings/SettingsPanel.vue`（复用原分区组件，section 存 ui store）与 `SettingsOverlay.vue`（遮罩 + 可拖动窗口 + ✕/Esc/点外部关闭）；`ui.openSettings()/closeSettings()`。
 - 教训：菜单/浮层类 UI 一律 Teleport + fixed，别留在会被 `overflow` 裁切的容器里。
+## 55. 两个回归修复（2026-12-12，v0.2.35）
+
+- 设置浮层遮挡页面：`<SettingsOverlay v-if>` 被插到 `v-if="!ready"` 与 `<div v-else class="app">` 之间，切断了 v-if/v-else 链 —— 设置打开时 `.app` 不再渲染。修复：浮层移到 `.app` 内部末尾。
+- 列菜单全部失效：`BoardColumnMenu.run()` 先 `emit("close")` 后 `emit(action)`，父级 `@close` 立即清空 `colMenu`，`menuAction` 读到空 key 直接 return。修复：先动作后关闭。
+- 教训：① Vue 里往 `v-if/v-else` 之间插节点会静默改变整棵树的渲染条件；② 事件顺序本身也是契约，"先关后做"必须显式设计。

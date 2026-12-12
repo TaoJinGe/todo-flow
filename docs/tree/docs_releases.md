@@ -203,3 +203,8 @@ docs/releases/v0.2.34/README.en.md —— v0.2.34 English release notes (publish
 docs/releases/v0.2.34/README.es.md —— v0.2.34 notas de versión en español (publicadas)
 docs/releases/v0.2.34/README.zh-TW.md —— v0.2.34 繁體中文發佈說明（已發佈）
 docs/releases/v0.2.34/README.ja.md —— v0.2.34 日本語リリースノート（公開済み）
+docs/releases/v0.2.35/README.md —— v0.2.35 简体中文发布说明：回归修复（已发布）
+docs/releases/v0.2.35/README.en.md —— v0.2.35 English release notes (published)
+docs/releases/v0.2.35/README.es.md —— v0.2.35 notas de versión en español (publicadas)
+docs/releases/v0.2.35/README.zh-TW.md —— v0.2.35 繁體中文發佈說明（已發佈）
+docs/releases/v0.2.35/README.ja.md —— v0.2.35 日本語リリースノート（公開済み）

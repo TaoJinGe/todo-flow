@@ -50,12 +50,14 @@ onBeforeUnmount(() => {
   document.removeEventListener("keydown", onKey);
 });
 
+// 先派发动作、再关闭：父级就是靠动作事件去读当前菜单 key 的，
+// 提前 close 会让它读到空 key 而"点了没反应"。
 function run(action: "edit" | "clear" | "hide" | "remove") {
-  emit("close");
   if (action === "edit") emit("edit");
   else if (action === "clear") emit("clear");
   else if (action === "hide") emit("hide");
   else emit("remove");
+  emit("close");
 }
 </script>
 

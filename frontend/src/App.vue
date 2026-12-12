@@ -64,8 +64,7 @@ const pageTitle = computed(() => {
 <template>
   <div v-if="!ready" class="boot" />
   <WebLoginView v-else-if="showLogin" />
-  <SettingsOverlay v-if="ui.settingsOpen" />
-<div v-else class="app" :style="layoutStyle">
+  <div v-else class="app" :style="layoutStyle">
     <SidebarRail />
     <main class="main">
       <TopBar :title="pageTitle" />
@@ -79,6 +78,8 @@ const pageTitle = computed(() => {
     <ConfirmDialog />
     <TaskContextMenu />
     <WebSyncStatus v-if="isWeb" />
+    <!-- 设置悬浮窗：盖在当前页面上方，背后的页面可见但不可点 -->
+    <SettingsOverlay v-if="ui.settingsOpen" />
   </div>
 </template>
 
