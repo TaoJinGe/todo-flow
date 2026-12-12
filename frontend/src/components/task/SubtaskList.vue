@@ -139,7 +139,7 @@ async function onDrop() {
 .text {
   flex: 1;
   text-align: left;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   color: var(--text);
   padding: 2px 0;
 }
@@ -161,7 +161,7 @@ async function onDrop() {
   height: 24px;
   padding: 0 6px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 /* 与看板上的「添加任务」整条同款：浅灰底、圆角、点开变输入框 */
 .add-line {
@@ -172,7 +172,7 @@ async function onDrop() {
   border-radius: 8px;
   /* 与正文拉开一点距离，别占正文的视觉空间 */
   margin: 12px 0 4px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
   background: var(--bg-sidebar);
   text-align: left;
@@ -183,6 +183,6 @@ async function onDrop() {
 }
 .progress {
   margin-left: auto;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
 }
 </style>

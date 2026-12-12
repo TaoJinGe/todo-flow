@@ -147,7 +147,7 @@ function onDrop(event: DragEvent, date: string) {
   padding: 0 1px;
 }
 .weekday {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
   text-align: center;
   padding: 2px 0;
@@ -210,7 +210,7 @@ function onDrop(event: DragEvent, date: string) {
   justify-content: center;
   min-width: 20px;
   height: 20px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   font-weight: 600;
   color: var(--text-secondary);
   border-radius: 50%;
@@ -220,7 +220,7 @@ function onDrop(event: DragEvent, date: string) {
   color: var(--accent-contrast);
 }
 .note {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale, 1));
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -276,7 +276,7 @@ function onDrop(event: DragEvent, date: string) {
     gap: 2px;
   }
   .note {
-    font-size: 9px;
+    font-size: calc(9px * var(--fs-scale, 1));
   }
 }
 </style>

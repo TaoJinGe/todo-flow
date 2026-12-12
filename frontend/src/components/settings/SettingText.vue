@@ -59,10 +59,10 @@ async function commit() {
 .input {
   height: 30px;
   padding: 4px 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 </style>

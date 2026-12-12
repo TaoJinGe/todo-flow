@@ -80,26 +80,26 @@ onMounted(() => {
   min-width: 0;
 }
 .brand-text strong {
-  font-size: 14px;
+  font-size: calc(14px * var(--fs-scale, 1));
 }
 .brand-text span {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 h1 {
   margin: 0;
-  font-size: 18px;
+  font-size: calc(18px * var(--fs-scale, 1));
   font-weight: 600;
 }
 .subtitle {
   margin: 6px 0 14px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale, 1));
   line-height: 1.55;
   color: var(--text-secondary);
 }
 .foot {
   margin: 12px 0 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   line-height: 1.5;
   color: var(--text-muted);
 }

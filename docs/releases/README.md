@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.38](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.38) | 2026-12-13 | 字体大小设置全局生效 |
 | [v0.2.37](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.37) | 2026-12-13 | 拖动列到边缘自动横向滚动 |
 | [v0.2.36](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.36) | 2026-12-12 | 空白处拖动平移、底部滚动条按需显示 |
 | [v0.2.35](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.35) | 2026-12-12 | 修复设置遮挡页面与列菜单失效 |

@@ -101,7 +101,7 @@ const autostartLabel = computed(() => {
 
 <style scoped>
 .state {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .state.on {

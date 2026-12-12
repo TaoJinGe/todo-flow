@@ -41,7 +41,7 @@ const { t, locale } = useI18n();
 <style scoped>
 .state {
   padding: 12px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .backup-row {
   display: flex;
@@ -61,14 +61,14 @@ const { t, locale } = useI18n();
   gap: 1px;
 }
 .name {
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale, 1));
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .sub {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .actions {
@@ -77,7 +77,7 @@ const { t, locale } = useI18n();
   flex: none;
 }
 .actions button {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   display: inline-flex;
   align-items: center;
   gap: 4px;

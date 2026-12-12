@@ -89,11 +89,11 @@ async function resetAll() {
   padding-bottom: 10px;
 }
 .head h2 {
-  font-size: 16px;
+  font-size: calc(16px * var(--fs-scale, 1));
 }
 .head p {
   margin: 3px 0 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .rows {
@@ -110,10 +110,10 @@ async function resetAll() {
 }
 .foot-note {
   margin: 0 auto 0 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .foot button {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   border: 1px solid var(--border);
 }
 </style>

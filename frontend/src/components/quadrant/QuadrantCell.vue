@@ -138,7 +138,7 @@ function onDrop(event: DragEvent) {
 .name {
   flex: 1;
   min-width: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -146,7 +146,7 @@ function onDrop(event: DragEvent) {
 }
 .count {
   flex: none;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -169,10 +169,10 @@ function onDrop(event: DragEvent) {
   margin-bottom: 2px;
 }
 .cell :deep(.empty .title) {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .cell :deep(.empty .hint) {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   max-width: 220px;
 }
 @media (max-width: 900px) {

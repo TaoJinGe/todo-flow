@@ -613,3 +613,10 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 停止：`stopAutoScroll()` 在 `endColumnDrag()` 里调用；方向为 0 时自然停。
 - 注意：落点必须用"最后已知指针 X"重算，不能依赖 `pointermove` 事件（指针停住时不会再有事件）。
 - 新 FLOW_ID：BOARD_EDGE_SCROLL_001。
+## 58. 字号设置全局生效（2026-12-13，v0.2.38）
+
+- 现象：设置里改「字体大小」，主页面几乎没变化。
+- 根因：只设了 `body { font-size: var(--font-size-base) }`，而组件样式里 258 处字号是写死的 px，不继承 body。
+- 修复：全量替换为 `font-size: calc(Npx * var(--fs-scale, 1))`（78 个文件 / 258 处）；`--fs-scale = fontSize / 14`，基准 14px 时与原值完全一致。
+- 另：`setMany()` 保存后立即调用 `applyPlatformEffects()`，不再依赖后端 `settings:changed` 广播。
+- 教训：新增样式时字号一律写 `calc(Xpx * var(--fs-scale, 1))`，别再直接写 px，否则下次字号设置又会漏掉。

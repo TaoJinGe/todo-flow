@@ -96,6 +96,8 @@ export const useSettingsStore = defineStore("settings", {
     async setMany(values: Record<string, string>) {
       await platform.settings.setMany(values);
       this.values = { ...this.values, ...values };
+      // 立即套用字号/主题等视觉设置，不等后端广播事件回来
+      this.applyPlatformEffects();
     },
     async reset(keys: string[]) {
       await platform.settings.reset(keys);
@@ -109,6 +111,8 @@ export const useSettingsStore = defineStore("settings", {
       const root = document.documentElement;
       root.style.setProperty("--accent", this.accent);
       root.style.setProperty("--font-size-base", `${this.fontSize}px`);
+      // 全局字号缩放：以 14px 为基准，所有写死 px 的字号都按这个比例放大/缩小
+      root.style.setProperty("--fs-scale", String(this.fontSize / 14));
       root.dataset.density = this.density;
       root.dataset.animations = this.animations ? "on" : "off";
       document.documentElement.style.zoom = String(this.zoom);

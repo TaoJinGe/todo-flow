@@ -55,12 +55,12 @@ async function choose(mode: string) {
 
 <style scoped>
 .intro h3 {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   font-weight: 500;
 }
 .intro p {
   margin: 3px 0 12px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .modes {
@@ -108,11 +108,11 @@ async function choose(mode: string) {
   background: var(--accent);
 }
 .text {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 .note {
   margin: 12px 0 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 </style>

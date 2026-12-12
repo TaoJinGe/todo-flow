@@ -62,7 +62,7 @@ async function syncNow() {
   border-radius: 999px;
   background: var(--bg-elevated);
   box-shadow: var(--shadow-md);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale, 1));
   color: var(--text-secondary);
 }
 .dot {

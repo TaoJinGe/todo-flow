@@ -207,11 +207,11 @@ const {
   font-weight: 600;
 }
 .weekday {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .month-day {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -228,7 +228,7 @@ const {
   align-items: flex-start;
   justify-content: flex-end;
   padding: 6px 6px 0 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
   border-right: 1px solid var(--border);
 }
@@ -260,7 +260,7 @@ const {
 .hour-label {
   position: absolute;
   right: 6px;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale, 1));
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -298,7 +298,7 @@ const {
     padding: 3px 6px;
   }
   .month-day {
-    font-size: 12px;
+    font-size: calc(12px * var(--fs-scale, 1));
   }
 }
 .work-band {

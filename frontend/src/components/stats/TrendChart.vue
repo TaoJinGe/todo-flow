@@ -178,10 +178,10 @@ header {
   gap: 8px;
 }
 .titles h3 {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 .titles .muted {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
 }
 .legend {
   display: inline-flex;
@@ -194,7 +194,7 @@ header {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-secondary);
   padding: 3px 8px;
   border-radius: 5px;
@@ -220,7 +220,7 @@ header {
 }
 .axis text {
   fill: var(--text-muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale, 1));
 }
 .area {
   fill: currentColor;

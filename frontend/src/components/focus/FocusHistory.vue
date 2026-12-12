@@ -72,10 +72,10 @@ header {
   border-bottom: 1px solid var(--border);
 }
 header h3 {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 header span {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
 }
 .list {
   flex: 1;
@@ -87,7 +87,7 @@ header span {
   gap: 10px;
   padding: 8px 12px;
   border-bottom: 1px solid var(--border);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .row:hover {
   background: var(--bg-hover);
@@ -98,7 +98,7 @@ header span {
   gap: 1px;
   min-width: 74px;
   font-variant-numeric: tabular-nums;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
 }
 .time strong {
   font-weight: 600;
@@ -112,7 +112,7 @@ header span {
 }
 .mode {
   align-self: flex-start;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale, 1));
   color: var(--text-secondary);
   background: var(--bg-hover);
   border-radius: 4px;
@@ -131,7 +131,7 @@ header span {
   color: var(--text-secondary);
 }
 .unfinished {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale, 1));
   color: var(--warning);
 }
 .delete {

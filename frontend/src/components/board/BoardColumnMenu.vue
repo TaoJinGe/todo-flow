@@ -96,7 +96,7 @@ function run(action: "edit" | "clear" | "hide" | "remove") {
   text-align: left;
   padding: 7px 10px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   color: var(--text-secondary);
   background: transparent;
 }

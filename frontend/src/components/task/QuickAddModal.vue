@@ -204,7 +204,7 @@ function togglePriority(value: number) {
   flex: 1;
   border: none;
   background: transparent;
-  font-size: 15px;
+  font-size: calc(15px * var(--fs-scale, 1));
   padding: 2px 0;
   box-shadow: none;
 }
@@ -212,7 +212,7 @@ function togglePriority(value: number) {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--accent);
   background: var(--bg-active);
   border-radius: 6px;
@@ -239,7 +239,7 @@ function togglePriority(value: number) {
 .date-group button,
 .prio {
   border: 1px solid var(--border);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   padding: 4px 8px;
   color: var(--text-secondary);
 }
@@ -253,12 +253,12 @@ function togglePriority(value: number) {
   color: var(--priority-high);
 }
 .hint {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .error {
   color: var(--danger);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   margin: 0;
 }
 </style>

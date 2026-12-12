@@ -116,7 +116,7 @@ function setFilter(value: "all" | "open" | "done") {
   box-shadow: none;
 }
 .box button {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   padding: 5px 10px;
 }
 .filters {
@@ -125,7 +125,7 @@ function setFilter(value: "all" | "open" | "done") {
   align-items: center;
 }
 .filters button {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
   padding: 3px 8px;
 }
@@ -135,7 +135,7 @@ function setFilter(value: "all" | "open" | "done") {
 }
 .result-count {
   margin-left: auto;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .body {

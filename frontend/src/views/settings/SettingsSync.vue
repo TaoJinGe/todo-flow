@@ -225,11 +225,11 @@ async function refreshStatus() {
   background: var(--bg-elevated);
 }
 .local-card strong {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 .local-card p {
   margin: 3px 0 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
   line-height: 1.5;
 }
@@ -240,7 +240,7 @@ async function refreshStatus() {
 }
 .web-hint {
   margin: 2px 0 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .status-actions {
@@ -251,7 +251,7 @@ async function refreshStatus() {
 .act {
   height: 30px;
   padding: 0 14px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   border: 1px solid var(--border);
   display: inline-flex;
   align-items: center;

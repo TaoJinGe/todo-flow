@@ -220,11 +220,11 @@ async function resetBackupDir() {
 <style scoped>
 .error {
   margin: 6px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--danger);
 }
 .loading {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   padding: 8px 0;
 }
 .row-actions {
@@ -235,14 +235,14 @@ async function resetBackupDir() {
 }
 .list-title {
   margin: 14px 0 2px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   font-weight: 600;
   color: var(--text-secondary);
 }
 .act {
   height: 28px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   border: 1px solid var(--border);
   display: inline-flex;
   align-items: center;

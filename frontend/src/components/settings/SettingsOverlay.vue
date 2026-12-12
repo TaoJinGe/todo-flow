@@ -120,7 +120,7 @@ onBeforeUnmount(() => {
   cursor: grabbing;
 }
 .title {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   font-weight: 600;
   color: var(--text);
 }

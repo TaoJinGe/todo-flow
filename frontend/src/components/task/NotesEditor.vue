@@ -104,7 +104,7 @@ async function save() {
   padding: 0;
   border: none;
   background: transparent;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   line-height: 1.65;
   color: var(--text);
   resize: none;

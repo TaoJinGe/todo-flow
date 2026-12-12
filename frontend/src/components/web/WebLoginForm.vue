@@ -193,7 +193,7 @@ async function testConnection() {
 .tab {
   flex: 1;
   height: 30px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale, 1));
   color: var(--text-secondary);
   border-radius: 6px;
 }
@@ -213,7 +213,7 @@ async function testConnection() {
   gap: 4px;
 }
 .field > span {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .field input {
@@ -222,7 +222,7 @@ async function testConnection() {
 }
 .hint {
   margin: 0;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale, 1));
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -230,7 +230,7 @@ async function testConnection() {
   margin: 2px 0 0;
   padding: 7px 9px;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   line-height: 1.5;
   word-break: break-word;
 }
@@ -251,7 +251,7 @@ async function testConnection() {
 }
 .actions button {
   height: 34px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 .actions .btn-ghost {
   flex: 1;

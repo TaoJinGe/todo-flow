@@ -91,11 +91,11 @@ async function commit(event: Event) {
 .input {
   height: 30px;
   padding: 4px 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   text-align: right;
 }
 .unit {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
   white-space: nowrap;
 }

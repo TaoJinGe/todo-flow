@@ -101,7 +101,7 @@ onBeforeUnmount(() => window.clearTimeout(searchTimer));
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
 }
 .search {
@@ -113,7 +113,7 @@ onBeforeUnmount(() => window.clearTimeout(searchTimer));
   border-radius: 6px;
   background: var(--bg-input);
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .search:focus-within {
   border-color: var(--accent);
@@ -123,7 +123,7 @@ onBeforeUnmount(() => window.clearTimeout(searchTimer));
   border: 0;
   background: transparent;
   padding: 6px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   box-shadow: none;
 }
 .search input:focus {
@@ -131,6 +131,6 @@ onBeforeUnmount(() => window.clearTimeout(searchTimer));
 }
 select {
   width: 100%;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 </style>

@@ -52,7 +52,7 @@ function close() {
   user-select: none;
 }
 .title {
-  font-size: 18px;
+  font-size: calc(18px * var(--fs-scale, 1));
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;

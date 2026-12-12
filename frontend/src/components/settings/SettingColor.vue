@@ -87,7 +87,7 @@ async function onHex() {
   height: 30px;
   padding: 4px 8px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   text-transform: lowercase;
 }
 </style>

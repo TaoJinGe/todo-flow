@@ -144,13 +144,13 @@ const modes: Array<{ value: CalendarMode; label: string }> = [
   padding: 0 10px;
   border: 1px solid var(--border);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 .today:hover {
   border-color: var(--border-strong);
 }
 .title {
-  font-size: 16px;
+  font-size: calc(16px * var(--fs-scale, 1));
   font-weight: 600;
   min-width: 0;
   white-space: nowrap;
@@ -158,11 +158,11 @@ const modes: Array<{ value: CalendarMode; label: string }> = [
   text-overflow: ellipsis;
 }
 .count {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   white-space: nowrap;
 }
 .loading {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   white-space: nowrap;
 }
 .segmented {
@@ -176,7 +176,7 @@ const modes: Array<{ value: CalendarMode; label: string }> = [
   min-width: 40px;
   height: 26px;
   padding: 0 10px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   color: var(--text-secondary);
 }
 .segmented button.active {
@@ -192,7 +192,7 @@ const modes: Array<{ value: CalendarMode; label: string }> = [
   padding: 0 8px;
   border: 1px solid var(--border);
   border-radius: 7px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
 }
 .switch.on {

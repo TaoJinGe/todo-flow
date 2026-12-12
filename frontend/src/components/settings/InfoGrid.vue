@@ -31,14 +31,14 @@ defineProps<{ items: InfoItem[] }>();
 dt {
   flex: none;
   width: 132px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 dd {
   margin: 0;
   flex: 1;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale, 1));
   color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -46,6 +46,6 @@ dd {
 }
 dd.mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 </style>

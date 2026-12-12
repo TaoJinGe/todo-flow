@@ -139,7 +139,7 @@ const emptyHint = computed(() =>
   border-bottom: 1px solid var(--border);
   background: color-mix(in srgb, var(--danger) 10%, transparent);
   color: var(--danger);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .error-text {
   flex: 1;
@@ -150,7 +150,7 @@ const emptyHint = computed(() =>
   padding: 2px 8px;
   border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
   color: var(--danger);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .empty-overlay {
   position: absolute;

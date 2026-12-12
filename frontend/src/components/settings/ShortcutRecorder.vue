@@ -156,7 +156,7 @@ onBeforeUnmount(stop);
 }
 .accel kbd {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -167,7 +167,7 @@ onBeforeUnmount(stop);
 }
 .error {
   margin: 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--danger);
   max-width: 240px;
   text-align: right;

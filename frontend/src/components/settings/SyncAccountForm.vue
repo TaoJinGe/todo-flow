@@ -111,17 +111,17 @@ watch(
 .field-row label {
   width: 132px;
   flex: none;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .field-row input {
   flex: 1;
   height: 30px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 .error {
   margin: 2px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--danger);
 }
 .actions {
@@ -131,7 +131,7 @@ watch(
   padding-top: 4px;
 }
 .act {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   height: 30px;
   padding: 0 12px;
   border: 1px solid var(--border);

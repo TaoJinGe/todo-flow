@@ -84,13 +84,13 @@ const errors = computed(() => (props.result.errors ?? []).filter(Boolean));
 <style scoped>
 .file {
   margin: 0 0 2px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   word-break: break-all;
 }
 .source {
   margin: 0 0 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .stats {
@@ -102,7 +102,7 @@ const errors = computed(() => (props.result.errors ?? []).filter(Boolean));
 .stats li {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   padding: 5px 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -116,7 +116,7 @@ const errors = computed(() => (props.result.errors ?? []).filter(Boolean));
 .skipped,
 .note {
   margin: 0 0 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
 }
 .skipped {
@@ -128,7 +128,7 @@ const errors = computed(() => (props.result.errors ?? []).filter(Boolean));
 }
 .errors-title {
   margin: 10px 0 4px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--danger);
 }
 .error-list {
@@ -136,7 +136,7 @@ const errors = computed(() => (props.result.errors ?? []).filter(Boolean));
   margin: 0;
   padding-left: 16px;
   list-style: disc;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--danger);
   line-height: 1.5;
 }

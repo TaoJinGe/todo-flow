@@ -173,14 +173,14 @@ async function openReleasePage() {
 <style scoped>
 .version {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--fs-scale, 1));
   color: var(--text-secondary);
   margin-right: 6px;
 }
 .act {
   height: 28px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   border: 1px solid var(--border);
   display: inline-flex;
   align-items: center;
@@ -188,12 +188,12 @@ async function openReleasePage() {
 }
 .error {
   margin: 8px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--danger);
 }
 .note {
   margin: 10px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .ok {
   display: flex;
@@ -202,7 +202,7 @@ async function openReleasePage() {
   color: var(--success);
 }
 .signature {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale, 1));
   color: var(--warning);
 }
 .signature.ok {
@@ -215,6 +215,6 @@ async function openReleasePage() {
   padding-top: 12px;
 }
 .hint {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale, 1));
 }
 </style>

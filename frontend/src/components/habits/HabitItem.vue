@@ -161,19 +161,19 @@ const frequencyText = computed(() => {
   flex: none;
 }
 .name {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   font-weight: 500;
   min-width: 0;
 }
 .badge {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale, 1));
   color: var(--text-muted);
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 0 4px;
 }
 .freq {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -181,14 +181,14 @@ const frequencyText = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .metrics {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-secondary);
 }
 .progress {
@@ -215,7 +215,7 @@ const frequencyText = computed(() => {
   color: var(--danger);
 }
 .loading {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   padding: 2px 0;
 }
 </style>

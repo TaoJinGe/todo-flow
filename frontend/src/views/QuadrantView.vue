@@ -120,7 +120,7 @@ onMounted(() => void load());
 .segmented button {
   height: 26px;
   padding: 0 10px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   color: var(--text-secondary);
 }
 .segmented button.active {
@@ -129,14 +129,14 @@ onMounted(() => void load());
   box-shadow: var(--shadow-sm);
 }
 .total {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .hint {
   display: flex;
   align-items: flex-start;
   gap: 6px;
   margin: 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -155,7 +155,7 @@ onMounted(() => void load());
   border-bottom: 1px solid var(--border);
   background: color-mix(in srgb, var(--danger) 10%, transparent);
   color: var(--danger);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .error-text {
   flex: 1;
@@ -166,7 +166,7 @@ onMounted(() => void load());
   padding: 2px 8px;
   border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
   color: var(--danger);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 @media (max-width: 900px) {
   .head {
@@ -174,7 +174,7 @@ onMounted(() => void load());
     gap: 4px;
   }
   .hint {
-    font-size: 11px;
+    font-size: calc(11px * var(--fs-scale, 1));
   }
 }
 </style>

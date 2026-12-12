@@ -149,21 +149,21 @@ function openUpdates() {
   flex: none;
 }
 .hero-text h3 {
-  font-size: 14px;
+  font-size: calc(14px * var(--fs-scale, 1));
 }
 .hero-text p {
   margin: 3px 0 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   line-height: 1.5;
   color: var(--text-secondary);
 }
 .hero-text .small {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .error {
   margin: 8px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--danger);
 }
 .deps {
@@ -176,7 +176,7 @@ function openUpdates() {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
   padding: 4px 0;
   border-bottom: 1px solid var(--border);
@@ -189,7 +189,7 @@ function openUpdates() {
 .dep-version {
   color: var(--text-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   flex: none;
 }
 .links {
@@ -201,7 +201,7 @@ function openUpdates() {
 .act {
   height: 30px;
   padding: 0 12px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   border: 1px solid var(--border);
   display: inline-flex;
   align-items: center;

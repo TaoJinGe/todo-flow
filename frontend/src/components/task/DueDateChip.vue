@@ -60,7 +60,7 @@ function toggle() {
   align-items: center;
   gap: 3px;
   padding: 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
   white-space: nowrap;
   background: transparent;
@@ -78,7 +78,7 @@ function toggle() {
 .due.prominent {
   height: 28px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   border: 1px solid var(--border);
   border-radius: 7px;
   color: var(--text-secondary);

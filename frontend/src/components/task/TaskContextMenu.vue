@@ -235,7 +235,7 @@ onBeforeUnmount(() => {
   padding: 3px 6px 4px;
 }
 .row-label {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
   margin-right: auto;
 }
@@ -270,7 +270,7 @@ onBeforeUnmount(() => {
   width: 100%;
   padding: 6px 8px;
   border-radius: 7px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   color: var(--text);
   text-align: left;
 }
@@ -295,7 +295,7 @@ onBeforeUnmount(() => {
   border-left: 1px solid var(--border);
 }
 .item.sub {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   padding: 5px 8px;
 }
 .dot {

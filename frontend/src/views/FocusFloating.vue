@@ -63,7 +63,7 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
 }
 header button {
@@ -71,7 +71,7 @@ header button {
   padding: 2px;
 }
 strong {
-  font-size: 34px;
+  font-size: calc(34px * var(--fs-scale, 1));
   font-variant-numeric: tabular-nums;
   text-align: center;
   letter-spacing: 0.02em;
@@ -91,6 +91,6 @@ strong {
 small {
   text-align: center;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
 }
 </style>

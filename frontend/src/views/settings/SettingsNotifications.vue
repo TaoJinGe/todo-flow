@@ -123,7 +123,7 @@ async function testNotification() {
 .test-btn {
   height: 28px;
   padding: 0 12px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--accent);
   border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
 }

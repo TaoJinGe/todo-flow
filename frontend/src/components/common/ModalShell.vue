@@ -110,11 +110,11 @@ function overlayClick() {
 }
 .modal-header h3 {
   flex: 1;
-  font-size: 15px;
+  font-size: calc(15px * var(--fs-scale, 1));
 }
 .close {
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--fs-scale, 1));
 }
 .modal-body {
   padding: 16px;

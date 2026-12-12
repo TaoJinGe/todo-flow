@@ -108,7 +108,7 @@ async function applyImport() {
 <style scoped>
 .action {
   border: 1px solid var(--border);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   padding: 4px 12px;
   height: 28px;
 }

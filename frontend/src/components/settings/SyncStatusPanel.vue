@@ -50,7 +50,7 @@ const items = computed<InfoItem[]>(() => [
   align-items: center;
   gap: 8px;
   padding-bottom: 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 .dot {
   width: 7px;
@@ -73,7 +73,7 @@ const items = computed<InfoItem[]>(() => [
 }
 .account {
   margin-left: auto;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .error {
@@ -82,12 +82,12 @@ const items = computed<InfoItem[]>(() => [
   margin-top: 6px;
 }
 .error-title {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--danger);
 }
 .error p {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
   word-break: break-word;
 }

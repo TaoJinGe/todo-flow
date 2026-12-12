@@ -152,13 +152,13 @@ function onFocusOut(event: FocusEvent) {
   background: transparent;
   padding: 0;
   height: 28px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 .search input:focus {
   box-shadow: none;
 }
 .search kbd {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale, 1));
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 0 4px;
@@ -181,7 +181,7 @@ function onFocusOut(event: FocusEvent) {
 .no-results {
   margin: 0;
   padding: 12px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .result {
@@ -200,7 +200,7 @@ function onFocusOut(event: FocusEvent) {
 }
 .result-label {
   flex: 1;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -212,7 +212,7 @@ function onFocusOut(event: FocusEvent) {
   padding: 0 1px;
 }
 .result-section {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
   flex: none;
 }

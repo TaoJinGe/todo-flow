@@ -40,11 +40,11 @@ withDefaults(defineProps<{ icon?: string; title: string; hint?: string }>(), {
 .title {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: calc(14px * var(--fs-scale, 1));
 }
 .hint {
   margin: 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   max-width: 360px;
   line-height: 1.5;
 }

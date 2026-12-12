@@ -119,7 +119,7 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
   line-height: 1.5;
   min-width: 0;
@@ -157,7 +157,7 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
 }
 .title {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--fs-scale, 1));
   line-height: 1.35;
   word-break: break-word;
   white-space: pre-wrap;
@@ -173,7 +173,7 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .meta-item.date.late {
@@ -189,7 +189,7 @@ const hasLink = computed(() => parts.value.some((part) => /^https?:\/\//.test(pa
   color: var(--priority-low);
 }
 .tag {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale, 1));
   border: 1px solid;
   border-radius: 4px;
   padding: 0 4px;

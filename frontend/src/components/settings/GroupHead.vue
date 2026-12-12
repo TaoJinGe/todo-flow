@@ -18,13 +18,13 @@ defineProps<{ title: string; hint?: string }>();
   padding: 18px 0 4px;
 }
 .group-head h3 {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   font-weight: 600;
   color: var(--text-secondary);
   letter-spacing: 0.02em;
 }
 .hint {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 </style>

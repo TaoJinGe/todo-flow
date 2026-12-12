@@ -87,7 +87,7 @@ async function clearCache() {
 <style scoped>
 .action {
   border: 1px solid var(--border);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   padding: 4px 12px;
   height: 28px;
 }
@@ -96,7 +96,7 @@ async function clearCache() {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }

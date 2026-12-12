@@ -80,7 +80,7 @@ const cells = computed(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 .nav {
   width: 28px;
@@ -101,13 +101,13 @@ const cells = computed(() => {
 }
 .weekdays span {
   text-align: center;
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale, 1));
   color: var(--text-muted);
   padding: 2px 0;
 }
 .day {
   height: 30px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   border-radius: 6px;
   color: var(--text);
 }

@@ -76,17 +76,17 @@ const restart = computed(() => (props.settingKey ? restartForKey(settings.schema
   gap: 8px;
 }
 .label {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   color: var(--text);
 }
 .hint {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   line-height: 1.5;
   color: var(--text-muted);
 }
 .restart-badge {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--warning);
   border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
   border-radius: 999px;

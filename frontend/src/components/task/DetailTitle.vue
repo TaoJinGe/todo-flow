@@ -87,7 +87,7 @@ async function toggle() {
   flex: 1;
   border: none;
   background: transparent;
-  font-size: 17px;
+  font-size: calc(17px * var(--fs-scale, 1));
   font-weight: 600;
   line-height: 1.4;
   resize: none;

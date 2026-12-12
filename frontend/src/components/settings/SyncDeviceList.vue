@@ -45,7 +45,7 @@ const { t, locale } = useI18n();
 <style scoped>
 .state {
   padding: 10px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .device-row {
   display: flex;
@@ -70,17 +70,17 @@ const { t, locale } = useI18n();
   gap: 6px;
 }
 .name {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .sub {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .badge {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale, 1));
   line-height: 16px;
   padding: 0 6px;
   border-radius: 999px;
@@ -98,7 +98,7 @@ const { t, locale } = useI18n();
   border-color: color-mix(in srgb, var(--danger) 45%, transparent);
 }
 .revoke {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--danger);
   border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
   flex: none;

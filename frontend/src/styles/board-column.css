@@ -73,7 +73,7 @@
   padding: 9px 4px;
 }
 .name {
-  font-size: 14px;
+  font-size: calc(14px * var(--fs-scale, 1));
   font-weight: 600;
   color: var(--text);
   text-transform: none;
@@ -92,7 +92,7 @@
   background: var(--bg-hover);
 }
 .count {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   font-weight: 400;
   color: var(--text-muted);
   background: transparent;
@@ -159,14 +159,14 @@
   height: 32px;
   padding: 0 9px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .quick-add input:focus {
   box-shadow: none;
 }
 .empty-col {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   text-align: center;
   margin: 10px 0;
 }
@@ -181,7 +181,7 @@
   align-items: center;
   gap: 6px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   padding: 7px 9px;
   border-radius: 8px;
   /* 无描边，只用比白色稍深的底色，形成一条独立的浅灰条 */
@@ -204,7 +204,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-muted);
   padding: 4px 2px;
   text-align: left;
@@ -213,7 +213,7 @@
   color: var(--text-secondary);
 }
 .done-count {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .done-item {
@@ -234,7 +234,7 @@
   height: 30px;
   padding: 0 9px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .rename-input:focus {
   box-shadow: none;

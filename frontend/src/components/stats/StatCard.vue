@@ -70,7 +70,7 @@ withDefaults(
   min-width: 0;
 }
 .value {
-  font-size: 18px;
+  font-size: calc(18px * var(--fs-scale, 1));
   font-weight: 600;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -78,12 +78,12 @@ withDefaults(
 }
 .unit {
   margin-left: 2px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   font-weight: 400;
   color: var(--text-muted);
 }
 .label {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;

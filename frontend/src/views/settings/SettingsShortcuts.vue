@@ -150,7 +150,7 @@ async function onSaved() {
   padding: 10px 0 2px;
 }
 .act {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   height: 28px;
   padding: 0 10px;
   border: 1px solid var(--border);
@@ -160,7 +160,7 @@ async function onSaved() {
 }
 .banner {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   padding: 7px 10px;
   border-radius: 6px;
   line-height: 1.5;
@@ -178,7 +178,7 @@ async function onSaved() {
   margin-top: 4px;
 }
 .badge {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale, 1));
   line-height: 16px;
   padding: 0 6px;
   border-radius: 999px;
@@ -201,7 +201,7 @@ async function onSaved() {
 }
 .hint {
   margin: 12px 0 0;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 </style>

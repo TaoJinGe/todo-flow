@@ -120,14 +120,14 @@ function onDragStart(event: DragEvent) {
 }
 .time {
   flex: none;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 .title {
   flex: 1;
   min-width: 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   line-height: 1.5;
 }
 </style>

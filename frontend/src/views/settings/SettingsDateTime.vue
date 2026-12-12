@@ -66,7 +66,7 @@ const followSystem = computed(() => settings.values["datetime.followSystemTimezo
 <style scoped>
 .hint {
   margin: 10px 0 0;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 </style>

@@ -60,7 +60,7 @@ async function toggle(value: string) {
   gap: 5px;
   height: 28px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   border: 1px solid var(--border);
   border-radius: 999px;
   color: var(--text-secondary);

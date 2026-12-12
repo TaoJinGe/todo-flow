@@ -237,7 +237,7 @@ function submit() {
   align-self: flex-start;
 }
 .segmented button {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   padding: 4px 12px;
   color: var(--text-secondary);
 }
@@ -254,7 +254,7 @@ function submit() {
 .day {
   min-width: 40px;
   padding: 4px 6px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   border: 1px solid var(--border);
   color: var(--text-secondary);
 }
@@ -270,7 +270,7 @@ function submit() {
 }
 .error {
   margin: 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--danger);
 }
 </style>

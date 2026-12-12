@@ -149,7 +149,7 @@ function onDragStart(event: DragEvent) {
   gap: 2px;
 }
 .title {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   line-height: 1.4;
 }
 .meta {
@@ -157,7 +157,7 @@ function onDragStart(event: DragEvent) {
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 8px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .badge {

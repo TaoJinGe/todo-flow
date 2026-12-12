@@ -164,7 +164,7 @@ function hideTip() {
   border-radius: 6px;
   background: rgba(23, 26, 31, 0.94);
   color: #fff;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   line-height: 1.4;
   white-space: nowrap;
   pointer-events: none;

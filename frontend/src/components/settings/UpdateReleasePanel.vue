@@ -64,12 +64,12 @@ const { t, locale } = useI18n();
   gap: 8px;
 }
 .available {
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   color: var(--accent);
   font-weight: 600;
 }
 .date {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--fs-scale, 1));
   margin: 2px 0;
 }
 .notes {
@@ -77,7 +77,7 @@ const { t, locale } = useI18n();
   padding: 8px 10px;
   max-height: 140px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   line-height: 1.55;
   color: var(--text-secondary);
   background: var(--bg);
@@ -106,13 +106,13 @@ const { t, locale } = useI18n();
   transition: width 0.2s ease;
 }
 .percent {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
   white-space: nowrap;
 }
 .ready {
   margin: 6px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--success);
 }
 .release-actions {
@@ -124,7 +124,7 @@ const { t, locale } = useI18n();
 .act {
   height: 28px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   border: 1px solid var(--border);
   display: inline-flex;
   align-items: center;

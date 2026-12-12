@@ -228,7 +228,7 @@ watch(
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .today {
   display: inline-flex;
@@ -238,13 +238,13 @@ watch(
   font-weight: 500;
 }
 .summary .muted {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
 }
 .error {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--danger);
 }
 @media (max-width: 960px) {

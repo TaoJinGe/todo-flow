@@ -281,7 +281,7 @@ async function removeSubtask(subtask: Task) {
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   line-height: 1.65;
   color: var(--text);
   padding: 0;
@@ -317,7 +317,7 @@ async function removeSubtask(subtask: Task) {
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   line-height: 1.65;
   color: var(--text);
   padding: 0;
@@ -353,7 +353,7 @@ async function removeSubtask(subtask: Task) {
   flex: 1;
   text-align: left;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   line-height: 1.65;
   padding: 0;
 }

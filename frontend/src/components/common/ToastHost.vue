@@ -51,7 +51,7 @@ async function runAction(toast: Toast) {
   border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
   color: var(--text);
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 .toast.error {
   border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
@@ -64,7 +64,7 @@ async function runAction(toast: Toast) {
   flex: 1;
 }
 .action {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--accent);
   border: 1px solid var(--border);
   padding: 2px 8px;

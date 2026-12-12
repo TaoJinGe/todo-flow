@@ -116,7 +116,7 @@ ul {
 }
 
 .field > label {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
 }
 

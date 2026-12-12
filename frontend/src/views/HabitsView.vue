@@ -179,13 +179,13 @@ onMounted(load);
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .toolbar button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .list {
   display: flex;
@@ -198,7 +198,7 @@ onMounted(load);
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--danger);
 }
 </style>

@@ -81,11 +81,11 @@ function cellStyle(cell: HeatCell): Record<string, string> | undefined {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-secondary);
 }
 .head .muted {
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale, 1));
 }
 .grid {
   display: grid;

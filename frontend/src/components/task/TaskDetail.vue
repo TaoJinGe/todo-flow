@@ -135,7 +135,7 @@ async function togglePin() {
   display: block;
   width: 100%;
   text-align: left;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   padding: 6px 8px;
 }
 .menu button.danger {
@@ -163,7 +163,7 @@ async function togglePin() {
 /* 弹窗里的日期做成明显的胶囊按钮：没有日期时也能一眼看到「设置日期」 */
 .due-row :deep(.due) {
   padding: 3px 9px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   border: 1px solid var(--border);
   border-radius: 6px;
   color: var(--text-secondary);
@@ -181,6 +181,6 @@ async function togglePin() {
   justify-content: center;
   gap: 8px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 </style>

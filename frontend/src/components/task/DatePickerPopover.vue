@@ -189,7 +189,7 @@ onBeforeUnmount(() => {
 .tabs button {
   flex: 1;
   height: 26px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   border-radius: 6px;
   color: var(--text-muted);
 }
@@ -213,7 +213,7 @@ onBeforeUnmount(() => {
   padding: 5px 0;
   border-radius: 8px;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: calc(10px * var(--fs-scale, 1));
 }
 .quick button:hover {
   background: var(--bg-hover);
@@ -229,7 +229,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
 }
 .field input {
@@ -239,7 +239,7 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
 }
 .row {
@@ -247,7 +247,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   width: 100%;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
   padding: 5px 0;
   text-align: left;
@@ -262,7 +262,7 @@ onBeforeUnmount(() => {
 }
 .row-control {
   flex: 1;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   text-align: right;
 }
 .actions {
@@ -274,7 +274,7 @@ onBeforeUnmount(() => {
   flex: 1;
   height: 30px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 .actions .ok {
   background: var(--accent);

@@ -120,7 +120,7 @@ function navigate(target: string) {
   padding: 7px 9px;
   border-radius: 6px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   text-align: left;
 }
 .nav-item:hover {

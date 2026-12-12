@@ -128,7 +128,7 @@ watch(
   gap: 8px;
   align-items: center;
   padding: 6px 14px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
   background: var(--bg-sidebar);
   position: sticky;
@@ -136,7 +136,7 @@ watch(
   z-index: 2;
 }
 .count {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 </style>
@@ -144,7 +144,7 @@ watch(
 .load-more {
   margin: 10px auto;
   padding: 6px 16px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
   border: 1px solid var(--border);
   background: var(--bg-elevated);
@@ -166,11 +166,11 @@ watch(
   height: 30px;
   padding: 0 16px 0 36px;
   color: var(--text);
-  font-size: 14px;
+  font-size: calc(14px * var(--fs-scale, 1));
   font-weight: 600;
 }
 .section-count {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   font-weight: 400;
   color: var(--text-muted);
 }
@@ -185,7 +185,7 @@ watch(
   height: 30px;
   padding: 0 16px 0 36px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
   text-align: left;
   border-radius: 0;
 }

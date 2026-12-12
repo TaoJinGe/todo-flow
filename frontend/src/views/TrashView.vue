@@ -79,10 +79,10 @@ async function empty() {
   background: var(--bg-elevated);
 }
 .head h2 {
-  font-size: 16px;
+  font-size: calc(16px * var(--fs-scale, 1));
 }
 .count {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .body {
@@ -97,19 +97,19 @@ async function empty() {
   padding: 8px 14px;
   border-bottom: 1px solid var(--border);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: calc(13px * var(--fs-scale, 1));
 }
 .title {
   flex: 1;
   color: var(--text);
 }
 .date {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
 }
 .restore,
 .danger {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   padding: 3px 8px;
   border: 1px solid var(--border);
 }

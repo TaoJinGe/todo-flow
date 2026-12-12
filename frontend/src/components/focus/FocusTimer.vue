@@ -129,7 +129,7 @@ const modeOptions = computed<Array<{ value: FocusMode; label: string; icon: stri
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
   padding: 5px 10px;
 }
@@ -176,18 +176,18 @@ const modeOptions = computed<Array<{ value: FocusMode; label: string; icon: stri
   gap: 2px;
 }
 .phase {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
 }
 .time {
-  font-size: 40px;
+  font-size: calc(40px * var(--fs-scale, 1));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
   letter-spacing: 0.5px;
 }
 .sub {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-muted);
   max-width: 150px;
   text-align: center;
@@ -195,7 +195,7 @@ const modeOptions = computed<Array<{ value: FocusMode; label: string; icon: stri
 }
 .round {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   color: var(--text-secondary);
   background: var(--bg-hover);
   border-radius: 10px;
@@ -211,7 +211,7 @@ const modeOptions = computed<Array<{ value: FocusMode; label: string; icon: stri
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 .actions .ghost {
   color: var(--text-muted);

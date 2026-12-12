@@ -86,7 +86,7 @@ function submitGroup() {
   flex-wrap: wrap;
 }
 .title-row h2 {
-  font-size: 20px;
+  font-size: calc(20px * var(--fs-scale, 1));
   font-weight: 600;
 }
 
@@ -111,7 +111,7 @@ function submitGroup() {
   box-shadow: var(--shadow-sm);
 }
 .mini {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-scale, 1));
   padding: 2px 5px;
   max-width: 118px;
   border-color: transparent;
@@ -119,14 +119,14 @@ function submitGroup() {
   color: var(--text-muted);
 }
 .add-group {
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
   color: var(--text-secondary);
   padding: 4px 8px;
 }
 .group-input {
   width: 150px;
   height: 28px;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-scale, 1));
 }
 @media (max-width: 900px) {
   .title-row {
