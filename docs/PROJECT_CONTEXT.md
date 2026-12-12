@@ -600,3 +600,9 @@ Todo Flow 已具备日常使用的完整功能与可复现验证记录，Windows
 - 设置浮层遮挡页面：`<SettingsOverlay v-if>` 被插到 `v-if="!ready"` 与 `<div v-else class="app">` 之间，切断了 v-if/v-else 链 —— 设置打开时 `.app` 不再渲染。修复：浮层移到 `.app` 内部末尾。
 - 列菜单全部失效：`BoardColumnMenu.run()` 先 `emit("close")` 后 `emit(action)`，父级 `@close` 立即清空 `colMenu`，`menuAction` 读到空 key 直接 return。修复：先动作后关闭。
 - 教训：① Vue 里往 `v-if/v-else` 之间插节点会静默改变整棵树的渲染条件；② 事件顺序本身也是契约，"先关后做"必须显式设计。
+## 56. 看板空白拖动平移与滚动条按需显示（2026-12-12，v0.2.36）
+
+- 平移：`.scroller` 上 `pointerdown` → `isBlankBoardArea()`（不在 `.column` 内，或在 `.col-body` 空白处但不在卡片/按钮/输入框上）→ `beginBoardPan()`；`moveBoardPan()` 用 `scrollLeft = startLeft - (clientX - startX)`，实现"抓画布"式拖动。
+- 滚动条：`.scroller` 默认 thumb 透明，`.bar-visible` 才上色；触发条件为指针进入底部 56px（`onBoardPointerMove`）、正在平移（`panning`）、Shift+滚轮（`onBoardWheel`，1 秒后淡出）。
+- 注意：不要在 `.scroller` 上设置 `scrollbar-width`，否则 `::-webkit-scrollbar` 自定义失效（见 §50 的教训）。
+- 新 FLOW_ID：BOARD_PAN_001（已登记 flow-tree/board.md 与 FLOW_ROOT_MAP_desktop.md）。

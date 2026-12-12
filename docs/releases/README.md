@@ -16,6 +16,7 @@
 
 | 版本 | 发布日期 | 说明 |
 | --- | --- | --- |
+| [v0.2.36](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.36) | 2026-12-12 | 空白处拖动平移、底部滚动条按需显示 |
 | [v0.2.35](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.35) | 2026-12-12 | 修复设置遮挡页面与列菜单失效 |
 | [v0.2.34](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.34) | 2026-12-12 | 列菜单单例化、列宽 320、设置改悬浮窗 |
 | [v0.2.33](https://github.com/TaoJinGe/todo-flow/releases/tag/v0.2.33) | 2026-12-12 | 列拖拽改为浮起跟手 + 实时让位 |

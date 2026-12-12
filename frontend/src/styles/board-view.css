@@ -79,3 +79,28 @@
   border: 1px dashed var(--border-strong);
   background: color-mix(in srgb, var(--text-muted) 6%, transparent);
 }
+/* 底部横向滚动条：默认隐藏，靠近底部 / 拖动 / Shift+滚轮时显现，滑块加粗便于抓取 */
+.scroller::-webkit-scrollbar {
+  height: 16px;
+}
+.scroller::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroller::-webkit-scrollbar-thumb {
+  background: transparent;
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+  transition: background-color 0.15s ease;
+}
+.scroller.bar-visible::-webkit-scrollbar-thumb {
+  background: rgba(140, 148, 160, 0.55);
+  background-clip: content-box;
+}
+.scroller.bar-visible::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 120, 135, 0.85);
+  background-clip: content-box;
+}
+.scroller.panning {
+  cursor: grabbing;
+}

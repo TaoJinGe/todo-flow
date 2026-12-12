@@ -61,3 +61,17 @@
 - 状态变化：列=分组；未分组固定首列；删除分组后任务回未分组；列表分组头同步显示。
 - 风险等级：中
 - 验证方式：`go test ./app/store -run TestTaskSections`；UI 创建分组、向组内添加任务、拖到未分组后查 SQLite `section_id`。
+## BOARD_PAN_001
+- FLOW_ID：BOARD_PAN_001
+- 功能名称：看板空白处按住拖动平移 + 底部横向滚动条按需显示
+- 入口页面：看板视图（所有列组合）
+- 触发点：列间缝隙/列体空白处按下并拖动；鼠标靠近看板底部 56px；Shift+滚轮；正在平移
+- 前端文件：`frontend/src/components/board/BoardView.vue`、`frontend/src/styles/board-view.css`
+- 前端函数或事件：`onPointerDown()` → `isBlankBoardArea()` → `beginBoardPan()`/`moveBoardPan()`/`endBoardPan()`；`onBoardPointerMove()`、`onBoardWheel()` 控制 `.bar-visible`、`.panning`
+- API/后端入口：无（纯前端滚动与视觉）
+- 后端核心文件：无
+- 数据影响：不读写数据库，不产生 `changes`
+- 状态变化：`.scroller.scrollLeft` 变化；`barVisible`/`panning` 切换；拖动中 `body.cursor = grabbing`
+- 关联功能：BOARD_LOAD_001、BOARD_DRAG_001
+- 风险等级：低
+- 验证方式：在列间缝隙按下并向左拖 220px，断言 `scrollLeft` 由 0 增大并被 `scrollWidth-clientWidth` 夹住；鼠标在中部断言无 `bar-visible`，靠近底部/触发 Shift+滚轮断言有；`pointerleave` 后断言隐藏。

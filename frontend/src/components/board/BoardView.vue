@@ -40,11 +40,15 @@ const groupAdding = ref(false);
 const groupInput = ref<HTMLInputElement | null>(null);
 const baseListID = computed(() => props.listId || (props.view === "inbox" ? "inbox" : ""));
 const hasSectionList = computed(() => Boolean(baseListID.value));
-const scroller = ref<HTMLElement | null>(null);
 let pointerDrag: { id: string; x: number; y: number; active: boolean } | null = null;
 let suppressClick = false;
 
 function onPointerDown(event: PointerEvent) {
+  // 空白区域按下：进入"抓取画布"平移模式（不触发卡片/列的点击）
+  if (isBlankBoardArea(event.target)) {
+    beginBoardPan(event);
+    return;
+  }
   if (event.button !== 0) return;
   const card = (event.target as HTMLElement | null)?.closest<HTMLElement>(".card");
   if (!card?.dataset.taskId) return;
@@ -409,6 +413,80 @@ function menuAction(action: "edit" | "clear" | "hide" | "remove") {
   else void removeSection(key);
 }
 
+/* ---------- 底部横向滚动条：按需显示 + 空白处按住拖动平移 ---------- */
+
+const scroller = ref<HTMLElement | null>(null);
+const barVisible = ref(false);
+const panning = ref(false);
+let shiftTimer: ReturnType<typeof setTimeout> | null = null;
+let panStart = { x: 0, left: 0, active: false };
+
+// 鼠标靠近看板底部 / 正在拖动 / Shift+滚轮时，把横向滚动条亮出来
+function onBoardPointerMove(event: PointerEvent) {
+  const el = scroller.value;
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  const nearBottom = event.clientY > rect.bottom - 56;
+  if (nearBottom && !barVisible.value) barVisible.value = true;
+  else if (!nearBottom && !panning.value && barVisible.value) barVisible.value = false;
+}
+
+function onBoardPointerLeave() {
+  if (!panning.value) barVisible.value = false;
+}
+
+function onBoardWheel(event: WheelEvent) {
+  if (!event.shiftKey) return;
+  barVisible.value = true;
+  if (shiftTimer) clearTimeout(shiftTimer);
+  shiftTimer = setTimeout(() => {
+    if (!panning.value) barVisible.value = false;
+  }, 1000);
+}
+
+// 空白处（列与列之间的缝隙、列外层空白）按住就能左右拖动看板
+function isBlankBoardArea(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el || !el.closest) return false;
+  if (!el.closest(".column")) return true;
+  // 列内部：只认列体的空白处，卡片、标题、按钮等交互元素仍然正常点击
+  const body = el.closest(".col-body");
+  if (!body) return false;
+  return !el.closest(".card, .add-block, .quick-add, input, button, .doc-row");
+}
+
+function beginBoardPan(event: PointerEvent) {
+  if (event.button !== 0) return;
+  const el = scroller.value;
+  if (!el) return;
+  panStart = { x: event.clientX, left: el.scrollLeft, active: true };
+  panning.value = true;
+  barVisible.value = true;
+  document.body.style.cursor = "grabbing";
+  window.addEventListener("pointermove", moveBoardPan);
+  window.addEventListener("pointerup", endBoardPan, { once: true });
+}
+
+function moveBoardPan(event: PointerEvent) {
+  const el = scroller.value;
+  if (!el || !panStart.active) return;
+  // 手指往左拖 → 内容跟着往左走（scrollLeft 变大），和按住画布拖动一致
+  el.scrollLeft = panStart.left - (event.clientX - panStart.x);
+}
+
+function endBoardPan() {
+  panStart.active = false;
+  panning.value = false;
+  document.body.style.cursor = "";
+  window.removeEventListener("pointermove", moveBoardPan);
+  if (!barVisible.value) barVisible.value = false;
+}
+
+onBeforeUnmount(() => {
+  window.removeEventListener("pointermove", moveBoardPan);
+  if (shiftTimer) clearTimeout(shiftTimer);
+});
+
 const previewOrder = ref<string[]>([]);
 const floating = ref<{ key: string; left: number; top: number; width: number; height: number } | null>(null);
 let dragOffset = { x: 0, y: 0 };
@@ -477,7 +555,16 @@ async function endColumnDrag() {
 
 <template>
   <div class="board">
-    <div ref="scroller" class="scroller" @pointerdown="onPointerDown" @click.capture="onClickCapture">
+    <div
+      ref="scroller"
+      class="scroller"
+      :class="{ 'bar-visible': barVisible, panning }"
+      @pointerdown="onPointerDown"
+      @pointermove="onBoardPointerMove"
+      @pointerleave="onBoardPointerLeave"
+      @wheel.passive="onBoardWheel"
+      @click.capture="onClickCapture"
+    >
       <template v-for="column in visibleColumns" :key="column.key">
         <!-- 拖拽时被拖的列脱流浮起，这里留一个同宽空位让其它列让开 -->
         <div
